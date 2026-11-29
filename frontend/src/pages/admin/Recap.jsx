@@ -44,7 +44,7 @@ export default function Recap() {
   const salahRentang = !awal || !akhir ? 'Pilih tanggal awal dan akhir'
     : hari < 1 ? 'Tanggal akhir tidak boleh sebelum tanggal awal'
       : hari > MAKS_HARI ? `Rentang maksimal ${MAKS_HARI} hari` : ''
-  const query = `from=${awal}&to=${akhir}&period=${periode}`
+  const query = new URLSearchParams({ from: awal, to: akhir, period: periode }).toString()
 
   useEffect(() => {
     if (salahRentang) return
