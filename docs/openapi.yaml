@@ -1450,7 +1450,7 @@ paths:
         (`invoice_sent_at` terisi).
         Omzet dan ongkir per pengiriman dari `recap_deliveries` (dikelompokkan per `delivery_date`, D02);
         diskon, pembayaran, dan sisa tagihan per pesanan dari `recap_orders`.
-        **[Usulan Rama, menunggu persetujuan Daffa]** kolom per pesanan dikelompokkan menurut
+        Disepakati di FS #38 & #71: kolom per pesanan dikelompokkan menurut
         `first_delivery_date`.
       security:
         - cookieAuth: []
