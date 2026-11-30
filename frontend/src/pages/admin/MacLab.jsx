@@ -13,6 +13,8 @@ const ITEM_TYPES = [['menu', 'Menu standar'], ['item_bebas', 'Item bebas'], ['bu
 const JENIS_CLS = { menu: 'text-ungu', bonus: 'text-[#15803d]' }
 const angka = (s) => String(s).replace(/\D/g, '').slice(0, 9)
 const kecil = 'h-10 w-full min-w-0 rounded-[8px] bg-white px-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-ungu'
+// Isian di kartu putih memakai latar krem supaya terlihat; isian di dalam kotak krem tetap putih
+const kecilKrem = kecil.replace('bg-white', 'bg-krem-field')
 const errCls = 'mt-1 text-xs font-semibold text-[#dc2626]'
 const Svg = ({ d, className = 'size-4' }) => (
   <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
@@ -211,13 +213,13 @@ export default function MacLab() {
           </section>
 
           {/* Item */}
-          <section className="rounded-[20px] bg-white p-5 lg:bg-krem-field lg:p-6" aria-labelledby="judul-item">
+          <section className="rounded-[20px] bg-white p-5 lg:p-6" aria-labelledby="judul-item">
             <h2 id="judul-item" className="text-lg font-bold lg:sr-only">Item</h2>
             {errors.items && <p className={errCls}>{errors.items}</p>}
             <div className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.1fr)_minmax(0,1.2fr)_70px_minmax(0,1fr)_minmax(0,1fr)_32px] gap-3 px-1 pb-2 text-xs font-semibold text-abu lg:grid">
               <span>Item</span><span>Jenis</span><span>Kirim</span><span>Qty</span><span>Harga</span><span>Subtotal</span><span />
             </div>
-            <ul className="flex flex-col divide-y divide-krem-field lg:divide-white/70">
+            <ul className="flex flex-col divide-y divide-krem-field">
               {items.map((it, i) => {
                 const err = (f) => errors[`items.${i}.${f}`]
                 const menu = it.item_type === 'menu' ? menuById.get(Number(it.menu_id)) : null
@@ -230,12 +232,12 @@ export default function MacLab() {
                       <div className="col-span-2 lg:col-span-1">
                         <label htmlFor={it.item_type === 'menu' ? `i-menu-${i}` : `i-name-${i}`} className="mb-1 block text-xs font-bold lg:sr-only">Item {i + 1}</label>
                         {it.item_type === 'menu' ? (
-                          <select id={`i-menu-${i}`} className={`${kecil} font-bold max-lg:bg-krem-field`} value={it.menu_id} onChange={(e) => setItem(i, { menu_id: e.target.value, option_ids: [] })}>
+                          <select id={`i-menu-${i}`} className={`${kecilKrem} font-bold`} value={it.menu_id} onChange={(e) => setItem(i, { menu_id: e.target.value, option_ids: [] })}>
                             <option value="">Pilih menu…</option>
                             {menus.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
                           </select>
                         ) : (
-                          <input id={`i-name-${i}`} className={`${kecil} font-bold max-lg:bg-krem-field`} value={it.custom_name} maxLength={100} placeholder="Nama item, mis. Nutrimac Small"
+                          <input id={`i-name-${i}`} className={`${kecilKrem} font-bold`} value={it.custom_name} maxLength={100} placeholder="Nama item, mis. Nutrimac Small"
                             onChange={(e) => setItem(i, { custom_name: e.target.value })} />
                         )}
                         {(err('menu_id') || err('custom_name')) && <p className={errCls}>{err('menu_id') || err('custom_name')}</p>}
@@ -250,40 +252,40 @@ export default function MacLab() {
                       </div>
                       <div>
                         <label htmlFor={`i-type-${i}`} className="mb-1 block text-xs font-bold lg:sr-only">Jenis</label>
-                        <select id={`i-type-${i}`} className={`${kecil} text-xs font-bold max-lg:bg-krem-field ${JENIS_CLS[it.item_type] || ''}`} value={it.item_type}
+                        <select id={`i-type-${i}`} className={`${kecilKrem} text-xs font-bold ${JENIS_CLS[it.item_type] || ''}`} value={it.item_type}
                           onChange={(e) => setItem(i, { item_type: e.target.value, menu_id: '', option_ids: [] })}>
                           {ITEM_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                         </select>
                       </div>
                       <div>
                         <label htmlFor={`i-del-${i}`} className="mb-1 block text-xs font-bold lg:sr-only">Dikirim di</label>
-                        <select id={`i-del-${i}`} className={`${kecil} max-lg:bg-krem-field`} value={it.delivery_index} onChange={(e) => setItem(i, { delivery_index: Number(e.target.value) })}>
+                        <select id={`i-del-${i}`} className={`${kecilKrem}`} value={it.delivery_index} onChange={(e) => setItem(i, { delivery_index: Number(e.target.value) })}>
                           {deliveries.map((d, k) => <option key={k} value={k}>{d.delivery_date ? labelTanggal(d.delivery_date).panjang : `Pengiriman ${k + 1}`}</option>)}
                         </select>
                         {err('delivery_index') && <p className={errCls}>{err('delivery_index')}</p>}
                       </div>
                       <div>
                         <label htmlFor={`i-qty-${i}`} className="mb-1 block text-xs font-bold lg:sr-only">Qty</label>
-                        <input id={`i-qty-${i}`} inputMode="numeric" className={`${kecil} font-bold max-lg:bg-krem-field`} value={it.qty} onChange={(e) => setItem(i, { qty: angka(e.target.value).slice(0, 3) })} />
+                        <input id={`i-qty-${i}`} inputMode="numeric" className={`${kecilKrem} font-bold`} value={it.qty} onChange={(e) => setItem(i, { qty: angka(e.target.value).slice(0, 3) })} />
                         {err('qty') && <p className={errCls}>{err('qty')}</p>}
                       </div>
                       <div>
                         <label htmlFor={`i-price-${i}`} className="mb-1 block text-xs font-bold lg:sr-only">Harga satuan</label>
                         {it.item_type === 'menu'
                           ? <p id={`i-price-${i}`} className="flex h-10 items-center text-sm font-medium">{menu ? rupiah(unit) : '–'}</p>
-                          : <input id={`i-price-${i}`} inputMode="numeric" className={`${kecil} max-lg:bg-krem-field`} placeholder="Rp0" value={it.unit_price === '' ? '' : rupiah(Number(it.unit_price))}
+                          : <input id={`i-price-${i}`} inputMode="numeric" className={`${kecilKrem}`} placeholder="Rp0" value={it.unit_price === '' ? '' : rupiah(Number(it.unit_price))}
                               onChange={(e) => setItem(i, { unit_price: angka(e.target.value) })} />}
                         {err('unit_price') && <p className={errCls}>{err('unit_price')}</p>}
                       </div>
                       <p className="flex h-10 items-center text-sm font-extrabold lg:text-[15px]"><span className="mr-1 text-xs font-semibold text-abu lg:hidden">Subtotal</span>{rupiah(sub)}</p>
                       <button type="button" onClick={() => { setItems((l) => l.filter((_, k) => k !== i)); setOpen(null) }} disabled={items.length === 1}
-                        aria-label={`Hapus item ${i + 1}`} className="flex h-10 items-center justify-center rounded-[8px] text-[#dc2626] hover:bg-white disabled:opacity-30 max-lg:col-start-2 max-lg:justify-self-end max-lg:px-3">
+                        aria-label={`Hapus item ${i + 1}`} className="flex h-10 items-center justify-center rounded-[8px] text-[#dc2626] hover:bg-krem-field disabled:opacity-30 max-lg:col-start-2 max-lg:justify-self-end max-lg:px-3">
                         <Svg d="M6 6l12 12M18 6L6 18" />
                       </button>
                     </div>
 
                     {open === i && (
-                      <div className="mt-2 grid gap-3 rounded-[12px] bg-krem-field p-3 lg:bg-white">
+                      <div className="mt-2 grid gap-3 rounded-[12px] bg-krem-field p-3">
                         {menu && menu.options.length > 0 && (
                           <fieldset>
                             <legend className="mb-1.5 text-xs font-bold">Opsi (satu per kelompok)</legend>
@@ -292,7 +294,7 @@ export default function MacLab() {
                                 const on = it.option_ids.includes(o.id)
                                 return (
                                   <button key={o.id} type="button" aria-pressed={on} onClick={() => toggleOption(i, menu, o)}
-                                    className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${on ? 'bg-ungu-gelap text-white' : 'bg-white text-ungu-gelap hover:bg-[#ece4d6] lg:bg-krem-field'}`}>
+                                    className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${on ? 'bg-ungu-gelap text-white' : 'bg-white text-ungu-gelap hover:bg-[#ece4d6]'}`}>
                                     {o.name}{o.extra_price > 0 && ` +${rupiah(o.extra_price)}`}
                                   </button>
                                 )
@@ -303,7 +305,7 @@ export default function MacLab() {
                         )}
                         <div>
                           <label htmlFor={`i-note-${i}`} className="mb-1 block text-xs font-bold">Catatan (boleh kosong)</label>
-                          <input id={`i-note-${i}`} className={`${kecil} lg:bg-krem-field`} value={it.note} maxLength={500} onChange={(e) => setItem(i, { note: e.target.value })} placeholder="Mis. saus dipisah" />
+                          <input id={`i-note-${i}`} className={kecil} value={it.note} maxLength={500} onChange={(e) => setItem(i, { note: e.target.value })} placeholder="Mis. saus dipisah" />
                           {err('note') && <p className={errCls}>{err('note')}</p>}
                         </div>
                       </div>
@@ -312,28 +314,28 @@ export default function MacLab() {
                 )
               })}
             </ul>
-            <div className="mt-3 flex flex-wrap gap-2 border-t border-krem-field pt-4 text-sm font-bold text-ungu lg:border-white/70">
+            <div className="mt-3 flex flex-wrap gap-2 border-t border-krem-field pt-4 text-sm font-bold text-ungu">
               <button type="button" disabled={items.length >= 50} onClick={() => addItem('menu')} className="rounded-[10px] border-2 border-ungu/30 bg-white px-4 py-2 hover:border-ungu disabled:opacity-40">+ Menu standar</button>
               <button type="button" disabled={items.length >= 50} onClick={() => addItem('item_bebas')} className="rounded-[10px] border-2 border-ungu/30 bg-white px-4 py-2 hover:border-ungu disabled:opacity-40">+ Item bebas</button>
             </div>
           </section>
 
           {/* Tanggal kirim */}
-          <section className="rounded-[20px] bg-white p-5 lg:bg-transparent lg:p-0" aria-labelledby="judul-kirim">
+          <section className="rounded-[20px] bg-white p-5 lg:p-6" aria-labelledby="judul-kirim">
             <h2 id="judul-kirim" className="text-lg font-bold lg:text-[15px]">Tanggal kirim <span className="hidden text-xs font-medium text-abu lg:inline">Input manual · tanpa AI</span></h2>
             {errors.deliveries && <p className={errCls}>{errors.deliveries}</p>}
             <ul className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
               {deliveries.map((d, i) => {
                 const err = (f) => errors[`deliveries.${i}.${f}`]
                 return (
-                  <li key={i} className="flex flex-col gap-2 rounded-[16px] bg-krem-field p-4 lg:bg-white">
+                  <li key={i} className="flex flex-col gap-2 rounded-[16px] bg-krem-field p-4">
                     <div className="flex items-center gap-2">
                       <Svg d={TRUK} className="size-5 shrink-0 text-ungu" />
                       <label htmlFor={`d-date-${i}`} className="sr-only">Tanggal kirim {i + 1}</label>
                       <input id={`d-date-${i}`} type="date" min={todayJakarta()} value={d.delivery_date} onChange={(e) => setDelivery(i, { delivery_date: e.target.value })}
-                        className="h-9 min-w-0 flex-1 rounded-[8px] bg-transparent px-1 text-[15px] font-extrabold outline-none focus:bg-white focus:ring-2 focus:ring-ungu lg:focus:bg-krem-field" />
+                        className="h-9 min-w-0 flex-1 rounded-[8px] bg-transparent px-1 text-[15px] font-extrabold outline-none focus:bg-white focus:ring-2 focus:ring-ungu" />
                       {deliveries.length > 1 && (
-                        <button type="button" onClick={() => removeDelivery(i)} aria-label={`Hapus pengiriman ${i + 1}`} className="rounded-[8px] p-1 text-[#dc2626] hover:bg-white lg:hover:bg-krem-field"><Svg d="M6 6l12 12M18 6L6 18" /></button>
+                        <button type="button" onClick={() => removeDelivery(i)} aria-label={`Hapus pengiriman ${i + 1}`} className="rounded-[8px] p-1 text-[#dc2626] hover:bg-white"><Svg d="M6 6l12 12M18 6L6 18" /></button>
                       )}
                     </div>
                     {err('delivery_date') && <p className={errCls}>{err('delivery_date')}</p>}
@@ -341,18 +343,18 @@ export default function MacLab() {
                     {closed.includes(d.delivery_date) && <p className="text-xs font-semibold text-[#d97706]">Tanggal ini ditutup di Pengaturan. Pastikan memang mau kirim di tanggal ini.</p>}
                     <p className="text-[13px] font-medium text-abu">{isiKirim(i)}</p>
                     <label htmlFor={`d-method-${i}`} className="sr-only">Cara kirim {i + 1}</label>
-                    <select id={`d-method-${i}`} className={`${kecil} lg:bg-krem-field`} value={d.method} onChange={(e) => setDelivery(i, { method: e.target.value })}>
+                    <select id={`d-method-${i}`} className={kecil} value={d.method} onChange={(e) => setDelivery(i, { method: e.target.value })}>
                       <option value="antar_nabila">Antar ke alamat</option>
                       <option value="ambil_sendiri">Ambil sendiri</option>
                     </select>
                     {d.method === 'antar_nabila' && (
                       <>
                         <label htmlFor={`d-addr-${i}`} className="sr-only">Alamat {i + 1}</label>
-                        <input id={`d-addr-${i}`} className={`${kecil} lg:bg-krem-field`} value={d.address} maxLength={300} placeholder="Alamat antar" onChange={(e) => setDelivery(i, { address: e.target.value })} />
+                        <input id={`d-addr-${i}`} className={kecil} value={d.address} maxLength={300} placeholder="Alamat antar" onChange={(e) => setDelivery(i, { address: e.target.value })} />
                         {err('address') && <p className={errCls}>{err('address')}</p>}
                         <div className="flex items-center gap-2">
                           <label htmlFor={`d-fee-${i}`} className="shrink-0 text-sm font-bold">Ongkir</label>
-                          <input id={`d-fee-${i}`} inputMode="numeric" className={`${kecil} font-bold lg:bg-krem-field`} placeholder="Rp0" value={d.shipping_fee === '' ? '' : rupiah(Number(d.shipping_fee))}
+                          <input id={`d-fee-${i}`} inputMode="numeric" className={`${kecil} font-bold`} placeholder="Rp0" value={d.shipping_fee === '' ? '' : rupiah(Number(d.shipping_fee))}
                             onChange={(e) => setDelivery(i, { shipping_fee: angka(e.target.value) })} />
                         </div>
                         {err('shipping_fee') && <p className={errCls}>{err('shipping_fee')}</p>}
@@ -364,7 +366,7 @@ export default function MacLab() {
               {deliveries.length < 10 && (
                 <li>
                   <button type="button" onClick={() => setDeliveries((l) => [...l, newDelivery()])}
-                    className="flex h-full min-h-[64px] w-full flex-col items-center justify-center gap-1 rounded-[16px] text-[15px] font-bold text-ungu hover:bg-[#ece4d6] lg:min-h-[120px] lg:bg-krem-field">
+                    className="flex h-full min-h-[64px] w-full flex-col items-center justify-center gap-1 rounded-[16px] border-2 border-dashed border-ungu/30 text-[15px] font-bold text-ungu hover:border-ungu hover:bg-krem-field lg:min-h-[120px]">
                     <span className="text-2xl leading-none" aria-hidden="true">+</span>Tambah tanggal
                   </button>
                 </li>
