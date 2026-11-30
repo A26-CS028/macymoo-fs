@@ -2,7 +2,7 @@
 
 Sumber awal: `erd_macyourmoo.drawio` dari tim DS, direvisi sesuai catatan review DS dan KF.
 Nilai teks dan kolom disamakan dengan `docs/openapi.yaml` (kontrak API).
-Kolom dan tipe lengkap ada di `backend/migrations/001_init.sql`.
+Kolom dan tipe lengkap ada di `backend/migrations/001_init.sql` dan `003_admin_akun.sql`.
 
 ```mermaid
 erDiagram
@@ -20,6 +20,7 @@ erDiagram
   menu_options ||--o{ order_item_options : dipilih
   order_items ||--o{ order_item_labels : berlabel
   admin_users |o--o{ order_events : mencatat
+  admin_users ||--o{ admin_codes : "kode email"
 ```
 
 Tabel mandiri (tanpa relasi): `closed_dates`, `settings`, `chat_logs`, `rate_limits`.
@@ -62,3 +63,8 @@ Satu pembatalan = satu event `cancelled`. "Lewat batas bayar" tidak punya event:
 Catatan untuk backend: `order_item_options.extra_price` tidak punya default, jadi harga opsi wajib disalin saat pesan dibuat (isi 0 bila gratis). Item bertipe `menu` wajib punya `menu_id`.
 
 `rate_limits` tidak ada di ERD DS; ditambahkan karena KF bagian 11 menyimpan rate limit di database (serverless). Isinya hash alamat IP, bukan IP mentah.
+
+## Akun admin (`003_admin_akun.sql`)
+
+- `admin_users` punya `email` (email pemulihan, unik tanpa beda huruf besar/kecil, disimpan setelah kode verifikasi dimasukkan), `email_verified_at`, dan `password_changed_at`. Sesi login yang dibuat sebelum `password_changed_at` ditolak, jadi ganti atau reset kata sandi mengeluarkan perangkat lain.
+- `admin_codes` menyimpan kode 6 angka untuk `verify_email` dan `reset_password` sebagai HMAC (bukan kode asli). Berlaku 15 menit, sekali pakai, gugur setelah 5 kali salah. Terhapus otomatis bila admin dihapus (`ON DELETE CASCADE`).

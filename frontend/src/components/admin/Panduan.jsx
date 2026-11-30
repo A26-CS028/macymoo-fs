@@ -13,7 +13,7 @@ const ISI = [
 
 export default function Panduan({ onClose }) {
   return (
-    <Modal title="Panduan Dasbor Nabila" subtitle="Video singkat & buku saku PDF operasional" onClose={onClose} titleId="judul-panduan" width="lg:w-[800px]">
+    <Modal title="Panduan Dasbor Macyourmoo" subtitle="Video singkat & buku saku PDF operasional" onClose={onClose} titleId="judul-panduan" width="lg:w-[800px]">
       <div className="relative overflow-hidden rounded-[20px] bg-kuning">
         <img src={sampul} alt="" className="h-[180px] w-full object-cover lg:h-[330px]" />
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">

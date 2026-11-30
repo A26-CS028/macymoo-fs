@@ -57,9 +57,12 @@ export default function Login() {
     'w-full rounded-lg bg-krem-field px-4 py-3 text-ungu-gelap outline-none focus:ring-2 focus:ring-ungu'
 
   return (
-    <div className="flex min-h-screen flex-col bg-ungu-gelap text-ungu-gelap lg:flex-row lg:gap-8 lg:bg-krem-field lg:p-5">
+    <div className="relative isolate flex min-h-screen flex-col bg-ungu-gelap text-ungu-gelap lg:flex-row lg:gap-8 lg:bg-kuning lg:p-5">
       <meta name="robots" content="noindex, nofollow" />
       <title>Masuk Admin · Macyourmoo</title>
+      {/* Desktop: latar kuning berpola makaroni seperti hero halaman pelanggan */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 hidden bg-[length:1440px_auto] bg-repeat lg:block"
+        style={{ backgroundImage: `url("${polaDesktop}")` }} />
 
       <section className="relative isolate overflow-hidden bg-ungu-gelap px-6 pb-12 pt-10 text-white lg:flex lg:w-[54%] lg:flex-col lg:rounded-3xl lg:p-14">
         {/* Pola makaroni yang sama dengan hero halaman pelanggan, diredupkan di atas ungu */}
@@ -72,7 +75,7 @@ export default function Login() {
           Macyourmoo
         </p>
         <div className="mt-6 lg:my-auto">
-          <h1 className="text-4xl font-bold lg:text-6xl">Dapur Nabila</h1>
+          <h1 className="text-4xl font-bold lg:text-6xl">Dapur Macyourmoo</h1>
           <p className="mt-3 text-sm text-white/75 lg:text-base">
             Kelola pre-order, tagihan, dan jadwal masak Macyourmoo dari satu dasbor
           </p>
@@ -86,7 +89,7 @@ export default function Login() {
           noValidate
         >
           <h2 className="text-2xl font-bold">Masuk Admin</h2>
-          <p className="mt-1 text-sm text-abu">Khusus Nabila · sesi aman dengan cookie httpOnly</p>
+          <p className="mt-1 text-sm text-abu">Khusus admin Macyourmoo · sesi aman dengan cookie httpOnly</p>
 
           <label htmlFor="username" className="mt-6 block text-sm font-medium">Username</label>
           <input
