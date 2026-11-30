@@ -180,7 +180,7 @@ export default function AdminLayout() {
             </ul>
           </div>
         </nav>
-        <div className="relative mt-auto overflow-hidden rounded-[20px] bg-ungu-gelap p-4 pt-4 text-white">
+        <div className="relative mt-auto shrink-0 overflow-hidden rounded-[20px] bg-ungu-gelap p-4 pt-4 text-white">
           <span className="absolute -right-10 -top-10 size-32 rounded-full bg-ungu" aria-hidden="true" />
           <span className="relative flex size-8 items-center justify-center rounded-full bg-kuning text-ungu-gelap"><Ikon d="putar" fill="currentColor" className="size-3.5" /></span>
           <p className="relative mt-3 whitespace-nowrap text-[15px] font-bold">Panduan Dasbor Nabila</p>
