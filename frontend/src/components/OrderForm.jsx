@@ -134,7 +134,7 @@ export default function OrderForm({ menus, cart, setCart, onSubmitted }) {
       // Satu racikan = satu item. shortcut: kontrak belum punya catatan level pesanan, jadi catatan umum
       // ditempel di depan catatan item pertama sampai kontrak punya kolomnya.
       items: lines.flatMap((l) => l.rs).map((r, i) => {
-        const itemNote = [i === 0 && note, r.note?.trim()].filter(Boolean).join(' — ')
+        const itemNote = [i === 0 && note, r.note?.trim()].filter(Boolean).join('; ')
         return { menu_id: r.menu.id, qty: r.qty, option_ids: r.opts.map((o) => o.id), ...(itemNote && { note: itemNote }) }
       }),
       agree_rules: true,

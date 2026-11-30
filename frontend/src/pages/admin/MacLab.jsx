@@ -154,7 +154,7 @@ export default function MacLab() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[26px] font-extrabold max-lg:hidden lg:text-[30px]">MacLab</h1>
-          <p className="text-sm font-medium text-abu max-lg:hidden">Untuk kafe, kantor, atau kolaborasi — satu invoice, beberapa tanggal kirim</p>
+          <p className="text-sm font-medium text-abu max-lg:hidden">Untuk kafe, kantor, atau kolaborasi: satu invoice, beberapa tanggal kirim</p>
         </div>
       </div>
 
