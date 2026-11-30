@@ -183,7 +183,7 @@ export default function AdminLayout() {
         <div className="relative mt-auto shrink-0 overflow-hidden rounded-[20px] bg-ungu-gelap p-4 pt-4 text-white">
           <span className="absolute -right-10 -top-10 size-32 rounded-full bg-ungu" aria-hidden="true" />
           <span className="relative flex size-8 items-center justify-center rounded-full bg-kuning text-ungu-gelap"><Ikon d="putar" fill="currentColor" className="size-3.5" /></span>
-          <p className="relative mt-3 whitespace-nowrap text-[15px] font-bold">Panduan Dasbor Nabila</p>
+          <p className="relative mt-3 text-[15px] font-bold leading-snug">Panduan Dasbor Macyourmoo</p>
           <p className="relative text-xs text-abu-label">Video singkat & buku saku PDF operasional</p>
           <button type="button" onClick={() => setPanduan(true)} className="relative mt-3 h-10 w-full rounded-[10px] bg-kuning text-sm font-bold text-ungu-gelap">Buka Panduan</button>
         </div>

@@ -172,7 +172,7 @@ export default function Settings() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[26px] font-extrabold max-lg:hidden lg:text-[30px]">Bank, QRIS & Tutup Tanggal</h1>
-          <p className="text-sm font-medium text-abu max-lg:hidden">Atur cara bayar dan tanggal Nabila tidak menerima pesanan</p>
+          <p className="text-sm font-medium text-abu max-lg:hidden">Atur cara bayar dan tanggal Macyourmoo tidak menerima pesanan</p>
         </div>
         <Button type="submit" memuat={saving} teksMemuat="Menyimpan…" disabled={!berubah} className="hidden h-11 lg:inline-flex">Simpan Pengaturan</Button>
       </div>
@@ -210,10 +210,10 @@ export default function Settings() {
             </div>
             <div>
               <label htmlFor="pemilik" className={labelCls}>Atas nama</label>
-              <input id="pemilik" className={fieldCls} maxLength={100} value={form.bank_account_holder} onChange={set('bank_account_holder')} placeholder="Nabila Putri" />
+              <input id="pemilik" className={fieldCls} maxLength={100} value={form.bank_account_holder} onChange={set('bank_account_holder')} placeholder="Nama pemilik rekening" />
             </div>
             <div>
-              <label htmlFor="wa" className={labelCls}>Nomor WhatsApp Nabila</label>
+              <label htmlFor="wa" className={labelCls}>Nomor WhatsApp Macyourmoo</label>
               <input id="wa" type="tel" inputMode="tel" className={fieldCls} maxLength={20} value={form.wa_number} onChange={set('wa_number')} placeholder="0812…" aria-describedby="wa-info" />
               <p id="wa-info" className="mt-1 text-xs font-medium text-abu">Untuk tombol "Kabari Macyourmoo" dan "Kirim bukti via WA" di halaman pelanggan</p>
             </div>
