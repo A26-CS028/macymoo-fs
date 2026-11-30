@@ -166,7 +166,7 @@ export default function Recap() {
         </Kartu>
         <Kartu q="DS Q3" judul="Lebih banyak antar atau ambil?">
           <div className="mt-4 flex gap-8">
-            <p><span className="block text-[40px] font-extrabold leading-none text-ungu">—%</span><span className="text-sm font-semibold">Antar oleh Nabila</span></p>
+            <p><span className="block text-[40px] font-extrabold leading-none text-ungu">—%</span><span className="text-sm font-semibold">Antar ke alamat</span></p>
             <p><span className="block text-[40px] font-extrabold leading-none text-kuning">—%</span><span className="text-sm font-semibold">Ambil sendiri</span></p>
           </div>
           <span className="mt-4 block h-3 rounded-full bg-krem-field" />

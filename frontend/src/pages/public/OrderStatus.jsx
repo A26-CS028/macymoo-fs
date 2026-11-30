@@ -105,7 +105,7 @@ function Langkah({ o }) {
         <Svg d={I.silang} className="size-4 shrink-0" />
         <span>
           <span className="xl:block">{batal ? 'Pesanan dibatalkan' : 'Dibatalkan'}</span>{' '}
-          {!batal && <span className="xl:block xl:text-[11px] xl:font-medium xl:text-abu">{o.pay_timing === 'di_muka' ? 'oleh Nabila bila lewat batas bayar' : 'hanya oleh Nabila'}</span>}
+          {!batal && <span className="xl:block xl:text-[11px] xl:font-medium xl:text-abu">{o.pay_timing === 'di_muka' ? 'oleh penjual bila lewat batas bayar' : 'hanya oleh penjual'}</span>}
         </span>
       </p>
     </>
@@ -153,10 +153,10 @@ export default function OrderStatus() {
   const rekening = (pi.bank_account_number || '').replace(/(\d{4})(?=\d)/g, '$1 ')
 
   const pesan = {
-    menunggu_konfirmasi: 'Nabila sedang mengecek pesananmu. Ongkir dan tagihan dikirim lewat WhatsApp, biasanya 1–2 jam.',
+    menunggu_konfirmasi: 'Penjual sedang mengecek pesananmu. Ongkir dan tagihan dikirim lewat WhatsApp, biasanya 1–2 jam.',
     diproses: t.balance_due > 0 ? null : 'Pembayaran sudah tercatat. Pesananmu sedang disiapkan.',
     selesai: 'Pesanan selesai. Terima kasih sudah pesan di Macyourmoo!',
-    dibatalkan: t.refund_due > 0 ? `Pesanan dibatalkan. Dana ${rupiah(t.refund_due)} akan dikembalikan Nabila lewat transfer.` : 'Pesanan ini dibatalkan. Hubungi Nabila bila ada pertanyaan.',
+    dibatalkan: t.refund_due > 0 ? `Pesanan dibatalkan. Dana ${rupiah(t.refund_due)} akan dikembalikan penjual lewat transfer.` : 'Pesanan ini dibatalkan. Hubungi Macyourmoo bila ada pertanyaan.',
   }[o.status]
 
   const rincian = (
@@ -171,7 +171,7 @@ export default function OrderStatus() {
         ))}
         {antar.map((d) => (
           <div key={d.id} className="flex justify-between gap-4">
-            <dt className="text-abu">Ongkir · Antar oleh Nabila{antar.length > 1 && ` (${labelTanggal(d.delivery_date).panjang})`}</dt>
+            <dt className="text-abu">Ongkir · Antar ke alamat{antar.length > 1 && ` (${labelTanggal(d.delivery_date).panjang})`}</dt>
             <dd className="shrink-0 font-bold">{t.shipping_pending ? 'menunggu konfirmasi' : rupiah(d.shipping_fee)}</dd>
           </div>
         ))}
@@ -192,7 +192,7 @@ export default function OrderStatus() {
             <span className="block text-[15px] font-bold">
               {sisaWaktu === 'lewat' ? 'Batas bayar sudah lewat' : `Bayar sebelum ${jam.format(new Date(o.pay_deadline_at))} WIB · sisa ${sisaWaktu}`}
             </span>
-            <span className="block text-xs font-medium text-abu">{sisaWaktu === 'lewat' ? 'Hubungi Nabila lewat WhatsApp sebelum membayar' : 'Lewat batas 4 jam, Nabila bisa membatalkan pesanan'}</span>
+            <span className="block text-xs font-medium text-abu">{sisaWaktu === 'lewat' ? 'Hubungi Macyourmoo lewat WhatsApp sebelum membayar' : 'Lewat batas 4 jam, penjual bisa membatalkan pesanan'}</span>
           </span>
         </p>
       )}
@@ -201,7 +201,7 @@ export default function OrderStatus() {
 
   const wa = o.wa_link && (
     <a href={o.wa_link} target="_blank" rel="noopener" className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[10px] bg-ungu text-[15px] font-bold text-white">
-      <Svg d={I.chat} className="size-5" />{tagih ? 'Kirim Bukti via WA' : 'Hubungi Nabila via WA'}
+      <Svg d={I.chat} className="size-5" />{tagih ? 'Kirim Bukti via WA' : 'Hubungi Macyourmoo via WA'}
     </a>
   )
 
@@ -271,7 +271,7 @@ export default function OrderStatus() {
               )}
               <section className="hidden flex-1 flex-col rounded-[20px] bg-white p-6 lg:flex" aria-labelledby="judul-sudah">
                 <h2 id="judul-sudah" className="text-[19px] font-bold">Sudah bayar?</h2>
-                <p className="mt-2 text-sm font-medium text-abu">{o.status === 'diproses' ? 'Kirim bukti pelunasan ke Nabila. Sisa tagihan berkurang setelah dicek' : 'Kirim bukti transfer ke Nabila. Status berubah jadi Diproses setelah dicek'}</p>
+                <p className="mt-2 text-sm font-medium text-abu">{o.status === 'diproses' ? 'Kirim bukti pelunasan ke Macyourmoo. Sisa tagihan berkurang setelah dicek' : 'Kirim bukti transfer ke Macyourmoo. Status berubah jadi Diproses setelah dicek'}</p>
                 <div className="mt-auto pt-6">{wa}</div>
               </section>
             </div>

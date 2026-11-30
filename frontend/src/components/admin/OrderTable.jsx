@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { rupiah } from '../../utils/format'
 import { labelTanggal } from '../../utils/date'
 import { localPhoto } from '../../utils/menuPhoto'
@@ -24,6 +24,7 @@ const I = {
   tas: 'M6 8h12l-1 12H7L6 8zM9 8a3 3 0 016 0',
   dompet: 'M3 7h15a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm0 0V6a2 2 0 012-2h11v3M16 13h1',
   dokumen: 'M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5zM14 3v5h5M9 13h6M9 17h6',
+  kanan: 'M9 6l6 6-6 6',
 }
 
 // "Jum, 7 Nov" atau rentang "9–13 Nov" untuk pesanan beberapa pengiriman
@@ -79,6 +80,13 @@ function Metode({ o }) {
 const belumOngkir = (o) => o.status === 'menunggu_konfirmasi' && o.delivery_methods.includes('antar_nabila')
 
 export default function OrderTable({ orders, onAction }) {
+  const navigate = useNavigate()
+  // Seluruh baris/kartu membuka detail; klik pada tombol aksi atau link tetap menjalankan aksinya sendiri
+  const bukaDetail = (o) => (e) => {
+    if (e.target.closest('button, a')) return
+    if (window.getSelection()?.toString()) return // sedang menyalin teks
+    navigate(`/dapur/pesanan/${o.id}`)
+  }
   return (
     <>
       {/* Desktop */}
@@ -94,7 +102,7 @@ export default function OrderTable({ orders, onAction }) {
           {orders.map((o) => {
             const a = aksiUntuk(o.status, o.pay_status)
             return (
-              <tr key={o.id} className="[&>td]:px-4 [&>td]:py-4">
+              <tr key={o.id} onClick={bukaDetail(o)} className="cursor-pointer transition-colors hover:bg-krem-field/60 [&>td]:px-4 [&>td]:py-4 first:[&>td]:rounded-l-[12px] last:[&>td]:rounded-r-[12px]">
                 <td className="whitespace-nowrap font-bold text-ungu"><Link to={`/dapur/pesanan/${o.id}`} className="hover:underline">{o.order_code}</Link></td>
                 <td className="max-w-[200px] font-bold"><span className="line-clamp-2" title={o.customer_name || undefined}>{o.customer_name || <span className="font-medium text-abu">Dianonimkan</span>}</span></td>
                 <td className="max-w-[170px] text-xs font-medium">{menuLabel(o)}</td>
@@ -142,15 +150,19 @@ export default function OrderTable({ orders, onAction }) {
           const [label, text, dot] = STATUS[o.status]
           const first = o.items_summary[0]?.name || ''
           return (
-            <li key={o.id} className="flex flex-col rounded-[18px] bg-white p-4">
+            <li key={o.id} onClick={bukaDetail(o)}
+              className="flex min-w-0 cursor-pointer flex-col rounded-[18px] bg-white p-4 ring-ungu/40 transition-shadow hover:ring-2 has-[a:focus-visible]:ring-2">
               <div className="flex items-center justify-between gap-2 text-[13px] font-bold">
-                <Link to={`/dapur/pesanan/${o.id}`} className="text-ungu underline-offset-2 hover:underline">{o.order_code}</Link>
-                <span className={`inline-flex items-center gap-1.5 ${text}`}><span className={`size-1.5 rounded-full ${dot}`} />{label}</span>
+                <Link to={`/dapur/pesanan/${o.id}`} className="text-ungu outline-none" aria-label={`Buka detail pesanan ${o.order_code}`}>{o.order_code}</Link>
+                <span className="inline-flex items-center gap-2">
+                  <span className={`inline-flex items-center gap-1.5 ${text}`}><span className={`size-1.5 rounded-full ${dot}`} />{label}</span>
+                  <Ikon d={I.kanan} className="size-4 text-abu" />
+                </span>
               </div>
               <div className="mt-2 flex items-center gap-3">
                 <img src={localPhoto({ name: first })} alt="" className="size-11 shrink-0 object-contain" />
-                <div className="min-w-0">
-                  <p className="font-bold">{o.customer_name || 'Dianonimkan'}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="break-words font-bold">{o.customer_name || 'Dianonimkan'}</p>
                   <p className="text-xs font-medium text-abu">
                     {[menuLabel(o).replace(/×\s/g, ' '), o.payment_overdue ? 'lewat batas bayar' : null, kirimLabel(o.delivery_dates)].filter(Boolean).join(' · ')}
                   </p>

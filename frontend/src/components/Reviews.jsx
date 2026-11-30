@@ -54,7 +54,7 @@ export default function Reviews() {
           <p className="font-lilita text-[22px] leading-none text-kuning lg:text-[40px]">{rata.toFixed(1)}</p>
           <div className="flex flex-col gap-1">
             <Bintang rating={Math.round(rata)} size="size-3.5" />
-            <p className="text-[11px] font-semibold text-abu-label lg:text-xs">{reviews.length} ulasan disetujui Nabila</p>
+            <p className="text-[11px] font-semibold text-abu-label lg:text-xs">{reviews.length} ulasan sudah ditinjau</p>
           </div>
         </div>
       </div>

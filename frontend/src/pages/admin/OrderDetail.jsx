@@ -137,7 +137,7 @@ export default function OrderDetail() {
                   <div>
                     <h2 className="text-lg font-extrabold">{multi ? `Pengiriman ${i + 1} · ` : ''}{labelTanggal(d.delivery_date).panjang}</h2>
                     <p className="text-sm font-medium text-abu">
-                      {d.method === 'antar_nabila' ? `Antar Nabila · ${d.address || '-'}` : 'Ambil sendiri'}
+                      {d.method === 'antar_nabila' ? `Antar ke alamat · ${d.address || '-'}` : 'Ambil sendiri'}
                       {d.method === 'antar_nabila' && ` · ongkir ${o.status === 'menunggu_konfirmasi' ? 'belum ditentukan' : rupiah(d.shipping_fee)}`}
                     </p>
                   </div>

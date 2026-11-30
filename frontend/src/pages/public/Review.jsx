@@ -81,13 +81,13 @@ export default function Review() {
         <Svg d={I.jam} className="size-6 shrink-0 text-kuning lg:size-8" />
         <div>
           <p className="text-[17px] font-bold lg:mt-3 lg:text-2xl lg:font-extrabold">Link berlaku 7 hari</p>
-          {o.review && <p className="text-[13px] font-medium text-abu-label lg:mt-2 lg:text-sm lg:font-bold lg:text-kuning">Sisa {sisaHari} hari · berakhir {tgl.format(new Date(o.review.expires_at))}<span className="lg:hidden"> · ditinjau Nabila sebelum tampil</span></p>}
+          {o.review && <p className="text-[13px] font-medium text-abu-label lg:mt-2 lg:text-sm lg:font-bold lg:text-kuning">Sisa {sisaHari} hari · berakhir {tgl.format(new Date(o.review.expires_at))}<span className="lg:hidden"> · ditinjau penjual sebelum tampil</span></p>}
         </div>
       </div>
       <ul className="mt-4 hidden flex-col gap-3 text-sm font-medium lg:flex">
         <li className="flex items-center gap-3"><Svg d={I.bintang} className="size-[18px] text-kuning" />1–5 bintang, maksimal 200 karakter</li>
         <li className="flex items-center gap-3"><Svg d={I.link} className="size-[18px] text-kuning" />Satu link untuk satu ulasan</li>
-        <li className="flex items-center gap-3"><Svg d={I.perisai} className="size-[18px] text-kuning" />Ditinjau Nabila sebelum tampil</li>
+        <li className="flex items-center gap-3"><Svg d={I.perisai} className="size-[18px] text-kuning" />Ditinjau penjual sebelum tampil</li>
       </ul>
     </section>
   )
@@ -108,7 +108,7 @@ export default function Review() {
           <div role="status" className="mt-6 flex flex-col items-center gap-3 rounded-[20px] bg-white p-8 text-center lg:bg-krem-field">
             <span className="flex size-14 items-center justify-center rounded-full bg-ungu text-white"><Svg d={I.centang} className="size-7" /></span>
             <p className="text-xl font-extrabold">Terima kasih atas ulasanmu!</p>
-            <p className="text-sm font-medium text-abu">Ulasan tampil di halaman Macyourmoo setelah ditinjau Nabila.</p>
+            <p className="text-sm font-medium text-abu">Ulasan tampil di halaman Macyourmoo setelah ditinjau penjual.</p>
             <Link to="/" className="mt-2 rounded-[10px] bg-ungu px-5 py-3 text-[15px] font-bold text-white">Kembali ke Beranda</Link>
           </div>
         ) : tutup ? (

@@ -15,7 +15,7 @@ export default function NotFound({ token = false }) {
         </p>
         <h1 className="mt-6 text-[26px] font-extrabold lg:text-[34px]">{token ? 'Link status tidak ditemukan' : 'Halaman tidak ditemukan'}</h1>
         <p className="mt-3 max-w-[520px] text-[15px] font-medium text-abu lg:text-base">
-          {token ? 'Token pada link salah atau sudah tidak berlaku. Cek kembali link dari pesan WhatsApp Nabila' : 'Alamat yang kamu buka tidak ada. Mungkin salah ketik, atau halamannya sudah dipindah.'}
+          {token ? 'Token pada link salah atau sudah tidak berlaku. Cek kembali link dari pesan WhatsApp Macyourmoo' : 'Alamat yang kamu buka tidak ada. Mungkin salah ketik, atau halamannya sudah dipindah.'}
         </p>
         <Link to="/" className="mt-6 flex h-12 w-full max-w-[340px] items-center justify-center rounded-[10px] bg-ungu px-6 text-[15px] font-bold text-white lg:w-auto">Kembali ke Beranda</Link>
       </main>

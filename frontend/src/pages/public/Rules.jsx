@@ -23,17 +23,17 @@ const IKON = {
 }
 
 const ATURAN = [
-  ['kalender', 'Pre-Order H-1', 'Pesan paling lambat sehari sebelum tanggal kirim. Pesanan untuk hari ini lewat WhatsApp, keputusan Nabila.'],
-  ['jam', 'Bayar dalam 4 jam', 'Untuk bayar di muka: paling lambat 4 jam setelah tagihan dikirim. Lewat batas, Nabila bisa membatalkan pesanan.'],
-  ['truk', 'Ongkir dikonfirmasi', 'Antar dihitung Nabila per alamat. Ambil sendiri Rp0, boleh pesan GoSend sendiri.'],
-  ['ulang', 'Jadwal ulang & refund', 'Jika ada kendala, Nabila mengabari tanggal baru via WA. Tidak setuju: pesanan dibatalkan dan uang dikembalikan.'],
-  ['dompet', 'Cara bayar', 'QRIS GoPay, transfer bank, atau tunai. DP tidak ada di form; bicarakan dengan Nabila lewat WA.'],
-  ['batal', 'Ubah atau batal', 'Hubungi Nabila lewat WhatsApp. Pesanan dimasak setelah dikonfirmasi dan dibayar.'],
+  ['kalender', 'Pre-Order H-1', 'Pesan paling lambat sehari sebelum tanggal kirim. Pesanan untuk hari ini lewat WhatsApp, keputusan penjual.'],
+  ['jam', 'Bayar dalam 4 jam', 'Untuk bayar di muka: paling lambat 4 jam setelah tagihan dikirim. Lewat batas, penjual bisa membatalkan pesanan.'],
+  ['truk', 'Ongkir dikonfirmasi', 'Ongkir antar dihitung penjual per alamat. Ambil sendiri Rp0, boleh pesan GoSend sendiri.'],
+  ['ulang', 'Jadwal ulang & refund', 'Jika ada kendala, penjual mengabari tanggal baru via WA. Tidak setuju: pesanan dibatalkan dan uang dikembalikan.'],
+  ['dompet', 'Cara bayar', 'QRIS GoPay, transfer bank, atau tunai. DP tidak ada di form; bicarakan dengan penjual lewat WA.'],
+  ['batal', 'Ubah atau batal', 'Hubungi Macyourmoo lewat WhatsApp. Pesanan dimasak setelah dikonfirmasi dan dibayar.'],
 ]
 const PRIVASI = [
   ['dokumen', 'Data yang disimpan', 'Nama, nomor WhatsApp, alamat antar, dan isi pesanan.'],
   ['perisai', 'Untuk apa', 'Hanya untuk memproses & mengantar pesanan. Tidak dijual atau dibagikan.'],
-  ['orang', 'Hak kamu', 'Minta data dianonimkan kapan saja lewat WhatsApp Nabila.'],
+  ['orang', 'Hak kamu', 'Minta data dianonimkan kapan saja lewat WhatsApp Macyourmoo.'],
   ['bot', 'Chat MooBot', 'Disimpan tanpa identitas. Diproses Gemini API (Google) dan dapat dipakai Google; jangan tulis data pribadi.'],
   ['gembok', 'Keamanan', 'Link status memakai token acak. Halaman ini memakai verifikasi Cloudflare Turnstile untuk menangkal bot.'],
 ]
