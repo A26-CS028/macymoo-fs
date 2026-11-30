@@ -12,7 +12,7 @@ const OPERASIONAL = [
   { to: '/dapur/beranda', label: 'Dashboard', ikon: 'dashboard' },
   { to: '/dapur/pesanan', label: 'Pesanan Masuk', ikon: 'pesanan', badge: true },
   { to: '/dapur/masak', label: 'Daftar Masak', ikon: 'masak' },
-  { to: '/dapur/maclab', label: 'Form Pesanan Besar', ikon: 'pesananBesar' },
+  { to: '/dapur/maclab', label: 'MacLab', ikon: 'pesananBesar' },
   { to: '/dapur/rekap', label: 'Rekap Keuangan', ikon: 'rekap' },
 ]
 const PENGATURAN = [
@@ -31,7 +31,7 @@ const TAB = [
 const TURUNAN = {
   '/dapur/menu': 'Kelola Menu & Harga',
   '/dapur/pengaturan': 'Tutup Tanggal & Pembayaran',
-  '/dapur/maclab': 'Pesanan besar',
+  '/dapur/maclab': 'MacLab',
   '/dapur/ulasan': 'Moderasi & Privasi',
 }
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)

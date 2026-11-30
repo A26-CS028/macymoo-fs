@@ -62,7 +62,7 @@ export default function Orders() {
           <h1 className="text-[26px] font-extrabold lg:text-[30px]">Pesanan Masuk</h1>
           <p className="text-sm font-medium text-abu">Konfirmasi, jadwalkan ulang, atau batalkan dari satu tabel</p>
         </div>
-        <Link to="/dapur/maclab" className="rounded-[10px] bg-ungu px-5 py-3 text-[15px] font-bold text-white">+ Buat Pesanan Besar</Link>
+        <Link to="/dapur/maclab" className="rounded-[10px] bg-ungu px-5 py-3 text-[15px] font-bold text-white">+ Buat Pesanan MacLab</Link>
       </div>
 
       {/* Desktop memakai kotak cari di top bar (Figma); di HP kotak cari ada di halaman */}

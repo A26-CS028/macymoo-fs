@@ -223,7 +223,7 @@ export default function Dashboard() {
         </div>
         <div className="lg:hidden"><NotifLonceng r={admin?.ringkasan} /></div>
         <div className="hidden items-center gap-3 lg:flex">
-          <Link to="/dapur/maclab" className="rounded-[10px] bg-ungu px-5 py-3 text-[15px] font-bold text-white">+ Buat Pesanan Besar</Link>
+          <Link to="/dapur/maclab" className="rounded-[10px] bg-ungu px-5 py-3 text-[15px] font-bold text-white">+ Buat Pesanan MacLab</Link>
           {/* shortcut: rekap Excel menunggu tim DS; tempatnya disiapkan */}
           <button type="button" disabled title="Segera: menunggu rekap dari tim Data Science"
             className="flex items-center gap-2 rounded-[10px] px-4 py-3 text-[15px] font-bold disabled:cursor-not-allowed disabled:opacity-50">

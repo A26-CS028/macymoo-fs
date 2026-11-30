@@ -151,7 +151,7 @@ export default function MacLab() {
     <div className="mx-auto max-w-[1180px] pb-32 lg:pb-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-extrabold max-lg:hidden lg:text-[30px]">Form Pesanan Besar</h1>
+          <h1 className="text-[26px] font-extrabold max-lg:hidden lg:text-[30px]">MacLab</h1>
           <p className="text-sm font-medium text-abu max-lg:hidden">Untuk kafe, kantor, atau kolaborasi — satu invoice, beberapa tanggal kirim</p>
         </div>
       </div>
@@ -239,9 +239,13 @@ export default function MacLab() {
                             onChange={(e) => setItem(i, { custom_name: e.target.value })} />
                         )}
                         {(err('menu_id') || err('custom_name')) && <p className={errCls}>{err('menu_id') || err('custom_name')}</p>}
+                        {/* Chip abu milik item ini, beda gaya dengan tombol tambah item di bawah daftar */}
                         <button type="button" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}
-                          className="mt-1 text-left text-xs font-bold text-ungu hover:underline">
-                          {open === i ? 'Tutup opsi & catatan' : [opsiTerpilih.join(' · '), it.note && `“${it.note}”`].filter(Boolean).join(' · ') || (menu?.options.length ? '+ Opsi & catatan' : '+ Catatan')}
+                          className="mt-1.5 inline-flex max-w-full items-center gap-1 rounded-full bg-[#ece4d6] px-2.5 py-1 text-left text-xs font-semibold text-ungu-gelap hover:bg-[#e2d7c4]">
+                          <Svg d="M4 20h4L18.5 9.5a2.1 2.1 0 00-3-3L5 17v3z" className="size-3.5 shrink-0" />
+                          <span className="truncate">
+                            {open === i ? 'Tutup opsi & catatan' : [opsiTerpilih.join(' · '), it.note && `“${it.note}”`].filter(Boolean).join(' · ') || `${menu?.options.length ? 'Opsi & catatan' : 'Catatan'} item ${i + 1}`}
+                          </span>
                         </button>
                       </div>
                       <div>
@@ -308,9 +312,9 @@ export default function MacLab() {
                 )
               })}
             </ul>
-            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold text-ungu lg:px-1">
-              <button type="button" disabled={items.length >= 50} onClick={() => addItem('menu')} className="hover:underline disabled:opacity-40">+ Menu standar</button>
-              <button type="button" disabled={items.length >= 50} onClick={() => addItem('item_bebas')} className="hover:underline disabled:opacity-40">+ Item bebas</button>
+            <div className="mt-3 flex flex-wrap gap-2 border-t border-krem-field pt-4 text-sm font-bold text-ungu lg:border-white/70">
+              <button type="button" disabled={items.length >= 50} onClick={() => addItem('menu')} className="rounded-[10px] border-2 border-ungu/30 bg-white px-4 py-2 hover:border-ungu disabled:opacity-40">+ Menu standar</button>
+              <button type="button" disabled={items.length >= 50} onClick={() => addItem('item_bebas')} className="rounded-[10px] border-2 border-ungu/30 bg-white px-4 py-2 hover:border-ungu disabled:opacity-40">+ Item bebas</button>
             </div>
           </section>
 
