@@ -69,11 +69,16 @@ test('harian: bentuk respons sesuai RecapRow, angka dari kedua view digabung', a
   for (const c of calls) assert.deepEqual(c.params, ['2026-11-27', '2026-11-29']);
 });
 
-test('SQL: hanya diproses + selesai di kedua sisi, tidak menyentuh nama/HP/alamat', async () => {
+test('SQL: angka hanya diproses + selesai, outstanding ikut menunggu_pembayaran yang tagihannya terkirim, tanpa nama/HP/alamat', async () => {
   calls.length = 0;
   await get('?from=2026-11-23&to=2026-11-29&period=weekly');
   const orders = calls.find((c) => c.sql.includes('COUNT(*)')).sql;
-  assert.match(orders, /FROM recap_orders\s+WHERE status IN \('diproses', 'selesai'\)/);
+  // FS #80: menunggu_pembayaran ikut dibaca, tetapi hanya masuk ke outstanding
+  assert.match(orders, /FROM recap_orders\s+WHERE status IN \('diproses', 'selesai', 'menunggu_pembayaran'\)/);
+  for (const kolom of ['orders_count', 'discount_total', 'paid_net']) {
+    assert.match(orders, new RegExp(`FILTER \\(WHERE status IN \\('diproses', 'selesai'\\)\\)(, 0\\))? AS ${kolom}`));
+  }
+  assert.match(orders, /SUM\(outstanding\) FILTER \(\s*WHERE order_id IN \(SELECT id FROM orders WHERE invoice_sent_at IS NOT NULL\)/);
   // recap_deliveries hanya membuang dibatalkan; menunggu_* harus disaring lewat recap_orders
   const deliveries = calls.find((c) => c.sql.includes('FROM recap_deliveries')).sql;
   assert.match(deliveries, /order_id IN \(SELECT order_id FROM recap_orders WHERE status IN \('diproses', 'selesai'\)\)/);
