@@ -22,7 +22,7 @@ export default function Lainnya() {
   const BARIS = [
     ['menu', 'Kelola Menu & Harga', menus ? `${menus.length} menu${habis ? ` · ${habis} habis hari ini` : ''}` : 'Harga, foto, dan status', '/dapur/menu'],
     ['kalender', 'Tutup Tanggal, Bank & QRIS', tutup ? `${tutup} tanggal ditutup` : 'Jadwal kuliah Nabila', '/dapur/pengaturan'],
-    ['pesananBesar', 'Form Pesanan Besar', 'Kafe & kolaborasi, multi-tanggal kirim', '/dapur/maclab'],
+    ['pesananBesar', 'MacLab', 'Kafe & kolaborasi, multi-tanggal kirim', '/dapur/maclab'],
     ['perisai', 'Moderasi & Privasi PDP', ulasan ? `${ulasan} ulasan menunggu` : 'Ulasan & anonimisasi data', '/dapur/ulasan'],
   ]
   const isi = (ikon, judul, sub) => (

@@ -35,7 +35,7 @@ export function kirimLabel(dates) {
 }
 
 export function menuLabel(o) {
-  if (o.source === 'admin_form' && o.delivery_dates.length > 1) return `Pesanan besar · ${o.delivery_dates.length} tanggal kirim`
+  if (o.source === 'admin_form' && o.delivery_dates.length > 1) return `MacLab · ${o.delivery_dates.length} tanggal kirim`
   return o.items_summary.map((i) => `${i.qty}× ${i.name}`).join(', ')
 }
 
