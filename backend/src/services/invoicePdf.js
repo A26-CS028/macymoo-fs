@@ -6,7 +6,7 @@
 // Kalau tetap gagal dimuat, yang rusak hanya route invoice, bukan seluruh API.
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-const METHOD_LABEL = { antar_nabila: 'Diantar Nabila', ambil_sendiri: 'Ambil Sendiri' };
+const METHOD_LABEL = { antar_nabila: 'Antar ke Alamat', ambil_sendiri: 'Ambil Sendiri' };
 
 // Tanpa toLocaleString: hasilnya bergantung ICU runtime. Rp35.000, negatif: -Rp5.000.
 function rupiah(n) {

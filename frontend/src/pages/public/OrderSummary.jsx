@@ -83,11 +83,11 @@ export default function OrderSummary() {
         {/* Kartu putih */}
         <section className="relative -mt-6 flex-1 rounded-t-[24px] bg-white px-6 pb-8 pt-6 lg:mt-0 lg:flex lg:flex-1 lg:flex-col lg:rounded-[20px] lg:p-10">
           <h2 className="hidden text-2xl font-bold lg:block">Langkah berikutnya</h2>
-          <p className="text-base font-bold lg:hidden">Nabila akan kirim ongkir & tagihan lewat WhatsApp, biasanya 1–2 jam</p>
+          <p className="text-base font-bold lg:hidden">Macyourmoo akan kirim ongkir & tagihan lewat WhatsApp, biasanya 1–2 jam</p>
 
           <ol className="mt-8 hidden flex-col gap-7 lg:flex">
             {[
-              ['Hari ini', 'Nabila kirim ongkir & tagihan', 'Lewat WhatsApp, biasanya 1–2 jam'],
+              ['Hari ini', 'Macyourmoo kirim ongkir & tagihan', 'Lewat WhatsApp, biasanya 1–2 jam'],
               ['Maks. 4 jam', 'Bayar tagihan', 'QRIS atau transfer bank'],
               [tanggal, antar ? 'Dimasak & diantar' : 'Dimasak & siap diambil', antar ? `Ke ${context.address}` : 'Titik ambil dikirim lewat WhatsApp'],
             ].map(([kapan, judul, sub]) => (
@@ -115,7 +115,7 @@ export default function OrderSummary() {
               {order.wa_link && (
                 <a href={order.wa_link} target="_blank" rel="noopener noreferrer"
                   className="flex items-center gap-2 text-sm font-bold underline lg:h-[52px] lg:rounded-[10px] lg:bg-ungu-gelap lg:px-5 lg:text-[15px] lg:text-white lg:no-underline">
-                  <IconChat /> Kabari Nabila<span className="lg:hidden"> di WhatsApp</span>
+                  <IconChat /> Kabari Macyourmoo<span className="lg:hidden"> di WhatsApp</span>
                 </a>
               )}
             </div>

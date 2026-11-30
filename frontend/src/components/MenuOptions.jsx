@@ -38,6 +38,15 @@ export function optionSummary(menu, sel) {
   return parts.join(' · ')
 }
 
+// Judul kecil tiap kelompok opsi supaya pembeli tahu apa yang sedang dipilih
+function GroupLabel({ id, title, hint }) {
+  return (
+    <p id={id} className="mb-1 text-xs font-extrabold text-ungu-gelap">
+      {title} <span className="font-semibold text-abu">· {hint}</span>
+    </p>
+  )
+}
+
 export default function MenuOptions({ menu, sel, onChange }) {
   const s = resolveSel(menu, sel)
   const pedas = groupOf(menu, 'pedas')
@@ -51,11 +60,13 @@ export default function MenuOptions({ menu, sel, onChange }) {
 
   return (
     <div className="mt-4 flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         {pedas.length > 0 && (
+          <div>
+          <GroupLabel id={`pedas-${menu.id}`} title="Tingkat pedas" hint="ketuk cabai untuk pilih level" />
           <div className="flex flex-wrap items-center gap-2">
             {/* Klik cabai ke-n = level n (bukan klik berulang). Arahkan kursor untuk pratinjau level. */}
-            <div role="radiogroup" aria-label="Level pedas" className="flex items-center gap-0.5 py-1" onMouseLeave={() => setHover(0)}>
+            <div role="radiogroup" aria-labelledby={`pedas-${menu.id}`} className="flex items-center gap-0.5 py-1" onMouseLeave={() => setHover(0)}>
               {pedas.map((o, i) => (
                 <button key={o.id} type="button" role="radio" aria-checked={level === i + 1}
                   aria-label={`Pedas ${o.name.toLowerCase()}`} onClick={() => set({ pedas: o.id })}
@@ -82,9 +93,12 @@ export default function MenuOptions({ menu, sel, onChange }) {
               </button>
             )}
           </div>
+          </div>
         )}
         {ayam.length > 0 && (
-          <div role="radiogroup" aria-label="Bagian ayam" className="flex gap-1 rounded-[10px] bg-krem-field p-1">
+          <div>
+          <GroupLabel id={`ayam-${menu.id}`} title="Bagian ayam" hint="dada atau paha" />
+          <div role="radiogroup" aria-labelledby={`ayam-${menu.id}`} className="flex gap-1 rounded-[10px] bg-krem-field p-1">
             {ayam.map((o) => (
               <button key={o.id} type="button" role="radio" aria-checked={s.ayam === o.id} onClick={() => set({ ayam: o.id })}
                 className={`h-[34px] rounded-lg px-4 text-[13px] font-bold ${s.ayam === o.id ? 'bg-ungu-gelap text-white' : 'text-abu'}`}>
@@ -92,16 +106,20 @@ export default function MenuOptions({ menu, sel, onChange }) {
               </button>
             ))}
           </div>
+          </div>
         )}
       </div>
 
       {tambahan.length > 0 && (
+        <div>
+        <GroupLabel title="Tambahan" hint="opsional, boleh pilih lebih dari satu" />
         <div className="rounded-[10px] bg-krem-field">
           <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
             className="flex h-12 w-full items-center gap-2.5 px-3.5 text-left text-sm">
-            <span className="font-extrabold">Tambahan</span>
-            <span className="flex-1 truncate font-medium text-abu">
-              {s.tambahan.length ? tambahan.filter((o) => s.tambahan.includes(o.id)).map((o) => o.name).join(', ') : 'Pilih tambahan'}
+            <span className={`flex-1 truncate ${s.tambahan.length ? 'font-bold' : 'font-medium text-abu'}`}>
+              {s.tambahan.length
+                ? tambahan.filter((o) => s.tambahan.includes(o.id)).map((o) => o.name).join(', ')
+                : `Pilih: ${tambahan.map((o) => o.name).join(', ')}`}
             </span>
             <img src={chevronDown} alt="" width="10.5" height="6" className={`transition-transform ${open ? 'rotate-180' : ''}`} />
           </button>
@@ -119,6 +137,7 @@ export default function MenuOptions({ menu, sel, onChange }) {
               ))}
             </ul>
           )}
+        </div>
         </div>
       )}
     </div>

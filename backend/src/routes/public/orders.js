@@ -150,7 +150,7 @@ async function createOrder(body) {
       ],
       items: outItems,
       totals: publicTotals,
-      wa_link: waLink(wa.rows[0]?.value, `Halo Kak Nabila, saya sudah pesan dengan kode ${code}`),
+      wa_link: waLink(wa.rows[0]?.value, `Halo Kak, saya sudah pesan dengan kode ${code}`),
       created_at: orderRes.rows[0].created_at,
     };
   } catch (err) {

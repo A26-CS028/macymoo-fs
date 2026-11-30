@@ -342,7 +342,7 @@ export default function MacLab() {
                     <p className="text-[13px] font-medium text-abu">{isiKirim(i)}</p>
                     <label htmlFor={`d-method-${i}`} className="sr-only">Cara kirim {i + 1}</label>
                     <select id={`d-method-${i}`} className={`${kecil} lg:bg-krem-field`} value={d.method} onChange={(e) => setDelivery(i, { method: e.target.value })}>
-                      <option value="antar_nabila">Antar oleh Nabila</option>
+                      <option value="antar_nabila">Antar ke alamat</option>
                       <option value="ambil_sendiri">Ambil sendiri</option>
                     </select>
                     {d.method === 'antar_nabila' && (

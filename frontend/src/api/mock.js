@@ -49,7 +49,7 @@ function createOrder(body) {
     deliveries: [{ id: 1, delivery_date: body.delivery_date, method: body.method, shipping_fee: 0, delivery_status: 'dijadwalkan', delivered_at: null }],
     items,
     totals: { subtotal, shipping_total: 0, discount: 0, grand_total: subtotal, paid_net: 0, balance_due: subtotal, refund_due: 0, shipping_pending: body.method === 'antar_nabila' },
-    wa_link: `https://wa.me/6281200000000?text=${encodeURIComponent(`Halo Kak Nabila, saya sudah pesan dengan kode ${order_code}`)}`,
+    wa_link: `https://wa.me/6281200000000?text=${encodeURIComponent(`Halo Kak, saya sudah pesan dengan kode ${order_code}`)}`,
     created_at: new Date().toISOString(),
   }
 }
@@ -59,7 +59,7 @@ const REVIEWS = [
   [5, 'Saus kejunya beneran lumer, ayamnya juicy. Pesan lagi minggu depan!', 1],
   [5, 'Brokolinya masih renyah dan dada ayamnya nggak kering. Pas buat makan siang.', 3],
   [5, 'Gampang dibawa ke kampus, kejunya tetap creamy walau sudah dingin.', 4],
-  [4, 'Pesan buat acara kantor, Nabila cepat banget konfirmasi ongkirnya.', 6],
+  [4, 'Pesan buat acara kantor, penjualnya cepat banget konfirmasi ongkir.', 6],
   [5, 'Level pedasnya pas. Porsinya besar, kenyang sampai sore.', 9],
 ].map(([rating, comment, hariLalu], i) => ({ id: i + 1, rating, comment, created_at: new Date(Date.now() - hariLalu * 864e5).toISOString() }))
 

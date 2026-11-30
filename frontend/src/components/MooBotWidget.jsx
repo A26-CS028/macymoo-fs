@@ -13,10 +13,10 @@ const MAX = 500
 // Jawaban cadangan saat AI gagal (KF 9.7 F02, F12, F11); harga dari /menus, bukan ditulis tetap
 const FAQ = {
   'Harga menu': (menus) => menus.length
-    ? `${menus.map((m) => `${m.name} ${rupiah(m.price)}`).join(', ')}. Total akhir (termasuk ongkir bila diantar) muncul setelah pesanan dikonfirmasi Nabila.`
-    : 'Harga tiap menu ada di bagian Menu di halaman ini. Total akhir muncul setelah pesanan dikonfirmasi Nabila.',
+    ? `${menus.map((m) => `${m.name} ${rupiah(m.price)}`).join(', ')}. Total akhir (termasuk ongkir bila diantar) muncul setelah pesanan dikonfirmasi penjual.`
+    : 'Harga tiap menu ada di bagian Menu di halaman ini. Total akhir muncul setelah pesanan dikonfirmasi penjual.',
   'Cara bayar': () => 'QRIS GoPay, transfer bank, atau tunai. QRIS dan rekening tampil di halaman tagihan. Untuk bayar di muka, batasnya 4 jam setelah tagihan dikirim.',
-  'Area antar': () => 'Bisa diantar Nabila (ongkir dikonfirmasi Nabila), atau Ambil Sendiri tanpa ongkir. Saat Ambil Sendiri, kamu juga boleh memesan GoSend sendiri.',
+  'Area antar': () => 'Bisa diantar ke alamat (ongkir dikonfirmasi penjual), atau Ambil Sendiri tanpa ongkir. Saat Ambil Sendiri, kamu juga boleh memesan GoSend sendiri.',
 }
 
 const Svg = ({ d, className }) => (
@@ -96,8 +96,8 @@ export default function MooBotWidget({ onClose, menus = [] }) {
     } catch (err) {
       // 400 (isi pesan/verifikasi) dijawab langsung; 429, 503, atau jaringan putus: tawarkan FAQ singkat
       if (err.status === 400) add({ from: 'galat', text: err.message, label: 'Belum terkirim' })
-      else if (err.status === 429) add({ from: 'istirahat', text: 'Terlalu banyak pertanyaan. Coba lagi beberapa menit lagi, pilih FAQ singkat, atau hubungi Nabila.' })
-      else add({ from: 'istirahat', text: err.status === 503 ? err.message : 'MooBot tidak bisa dihubungi. Pilih FAQ singkat atau hubungi Nabila lewat WhatsApp.' })
+      else if (err.status === 429) add({ from: 'istirahat', text: 'Terlalu banyak pertanyaan. Coba lagi beberapa menit lagi, pilih FAQ singkat, atau hubungi Macyourmoo.' })
+      else add({ from: 'istirahat', text: err.status === 503 ? err.message : 'MooBot tidak bisa dihubungi. Pilih FAQ singkat atau hubungi Macyourmoo lewat WhatsApp.' })
     } finally {
       setBusy(false)
       setToken(null) // token Turnstile sekali pakai

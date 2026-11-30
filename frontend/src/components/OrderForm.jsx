@@ -111,7 +111,7 @@ export default function OrderForm({ menus, cart, setCart, onSubmitted }) {
     if (!form.customer_name.trim()) e.customer_name = 'Nama wajib diisi'
     if (!PHONE_RE.test(form.phone.replace(/[\s-]/g, ''))) e.phone = 'Diawali 08 atau +62. Contoh: 081234567890'
     if (!form.delivery_date || form.delivery_date <= today || closed.includes(form.delivery_date)) e.delivery_date = 'Pilih tanggal kirim mulai besok'
-    if (antar && !form.address.trim()) e.address = 'Alamat wajib diisi bila diantar Nabila'
+    if (antar && !form.address.trim()) e.address = 'Alamat wajib diisi bila pilih Antar ke alamat'
     if (!form.agree_rules) e.agree_rules = 'Setujui Aturan & Kebijakan Privasi dulu'
     if (!token) e.turnstile = 'Tunggu verifikasi keamanan selesai'
     return e
@@ -232,7 +232,7 @@ export default function OrderForm({ menus, cart, setCart, onSubmitted }) {
           ))}
         </ul>
 
-        <label htmlFor="po-note" className={`${label} mt-6`}>Catatan untuk Nabila</label>
+        <label htmlFor="po-note" className={`${label} mt-6`}>Catatan untuk penjual</label>
         <div className="relative">
           <textarea id="po-note" rows={3} maxLength={NOTE_MAX} value={form.note} onChange={set('note')}
             placeholder="Misalnya: saus kejunya dipisah ya"
@@ -287,7 +287,7 @@ export default function OrderForm({ menus, cart, setCart, onSubmitted }) {
           <legend className={label}>Cara terima</legend>
           <div className="flex flex-col gap-3">
             {[
-              ['antar_nabila', 'Antar oleh Nabila', 'Ongkir dikabari lewat WhatsApp'],
+              ['antar_nabila', 'Antar ke alamat', 'Ongkir dikabari lewat WhatsApp'],
               ['ambil_sendiri', 'Ambil sendiri', 'Gratis ongkir'],
             ].map(([value, title, sub]) => (
               <label key={value} className="flex cursor-pointer items-center gap-3 py-2">
@@ -335,7 +335,7 @@ export default function OrderForm({ menus, cart, setCart, onSubmitted }) {
             )))}
           </dl>
           <p className="mt-5 font-lilita text-[44px] leading-tight text-kuning" aria-live="polite">{rupiah(subtotal)}</p>
-          <p className="text-[13px] font-medium text-abu-label">{antar ? 'Belum termasuk ongkir' : 'Estimasi total, final setelah Nabila konfirmasi'}</p>
+          <p className="text-[13px] font-medium text-abu-label">{antar ? 'Belum termasuk ongkir' : 'Estimasi total, final setelah dikonfirmasi penjual'}</p>
         </div>
 
         <div className="flex flex-col gap-4 lg:mt-auto">
