@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useOutletContext } from 'react-router-dom'
 import { api } from '../../api/client'
 import Ikon from '../../components/admin/Ikon'
+import logo from '../../assets/landing/logo.webp'
 
 // Lainnya (Figma: Admin Mobile — Lainnya). Menu pengaturan di HP; di desktop semua ada di sidebar.
 export default function Lainnya() {
@@ -41,7 +42,7 @@ export default function Lainnya() {
     <div className="mx-auto max-w-md">
       <h1 className="text-[28px] font-extrabold">Lainnya</h1>
       <div className="mt-4 flex items-center gap-4 rounded-[20px] bg-white p-4">
-        <span className="flex size-14 items-center justify-center rounded-full bg-ungu text-xl font-bold text-white">{admin.username[0]?.toUpperCase()}</span>
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-krem-field ring-1 ring-[#e4dccb]"><img src={logo} alt="" className="h-8 w-auto" /></span>
         <span>
           <span className="block text-lg font-bold">{admin.username}</span>
           <span className="block text-sm text-abu">Admin</span>
