@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { api } from '../../api/client'
 import { useAuth } from '../../hooks/useAuth'
 import Button from '../../components/ui/Button'
@@ -118,9 +118,12 @@ export default function Login() {
             </button>
           </div>
 
-          <p id="login-error" role="alert" className="mt-2 min-h-5 text-sm text-red-600">
-            {error && `⚠ ${error}`}
-          </p>
+          <div className="mt-2 flex items-start justify-between gap-3">
+            <p id="login-error" role="alert" className="min-h-5 text-sm text-red-600">
+              {error && `⚠ ${error}`}
+            </p>
+            <Link to="/dapur/lupa-sandi" className="shrink-0 text-sm font-bold text-ungu hover:underline">Lupa kata sandi?</Link>
+          </div>
 
           <Button type="submit" memuat={loading} teksMemuat="Memeriksa…" disabled={locked || !username || !password} className="mt-3 w-full">
             Masuk

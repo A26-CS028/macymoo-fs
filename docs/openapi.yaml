@@ -523,6 +523,191 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  /auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Lupa kata sandi, langkah 1 (kirim kode ke email)
+      description: |
+        Mengirim kode 6 digit (berlaku 15 menit, sekali pakai, gugur setelah 5 kali salah) ke email admin
+        yang sudah diverifikasi. Jawaban selalu 202 dengan pesan sama dan minimal 1,5 detik, terdaftar
+        atau tidak, supaya email admin tidak bisa ditebak. Rate limit 5 per 15 menit per IP.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, turnstile_token]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+                turnstile_token: { type: string }
+      responses:
+        '202':
+          description: Diterima; kode dikirim bila email terdaftar
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          description: Pengiriman email belum diatur atau gagal (EMAIL_UNAVAILABLE)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Lupa kata sandi, langkah 2 (kode + kata sandi baru)
+      description: Semua sesi lama keluar. Kode salah, kedaluwarsa, atau email tidak terdaftar dijawab sama (INVALID_CODE).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code, new_password]
+              properties:
+                email: { type: string, format: email }
+                code: { type: string, pattern: '^[0-9]{6}$' }
+                new_password: { type: string, minLength: 10, maxLength: 200 }
+      responses:
+        '200':
+          description: Kata sandi diganti; admin masuk ulang
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /admin/account:
+    get:
+      tags: [Auth]
+      summary: Akun admin yang sedang masuk
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Username, email (null bila belum diverifikasi), dan apakah email bisa dikirim
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+                  username: { type: string }
+                  email: { type: string, nullable: true }
+                  email_ready: { type: boolean }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /admin/account/username:
+    patch:
+      tags: [Auth]
+      summary: Ganti username
+      description: Wajib kata sandi saat ini; salah dijawab 400 WRONG_PASSWORD (bukan 401). Username dipakai admin lain 409 USERNAME_TAKEN.
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, current_password]
+              properties:
+                username: { type: string, pattern: '^[A-Za-z0-9._-]{3,50}$' }
+                current_password: { type: string }
+      responses:
+        '200':
+          description: Username diganti
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /admin/account/password:
+    patch:
+      tags: [Auth]
+      summary: Ganti kata sandi
+      description: Sesi di perangkat lain keluar; perangkat ini mendapat cookie sesi baru. Kode reset yang masih aktif gugur.
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, new_password]
+              properties:
+                current_password: { type: string }
+                new_password: { type: string, minLength: 10, maxLength: 200, description: Harus beda dari kata sandi saat ini }
+      responses:
+        '200':
+          description: Kata sandi diganti
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /admin/account/email:
+    post:
+      tags: [Auth]
+      summary: Pasang email, langkah 1 (kirim kode ke alamat baru)
+      description: Email baru belum tersimpan sampai kodenya diverifikasi. Email dipakai admin lain 409 EMAIL_TAKEN.
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, current_password]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+                current_password: { type: string }
+      responses:
+        '202':
+          description: Kode dikirim
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /admin/account/email/verify:
+    post:
+      tags: [Auth]
+      summary: Pasang email, langkah 2 (masukkan kode)
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '200':
+          description: Email tersimpan dan terverifikasi
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
   # ---------------------------------------------------------------------------
   # ADMIN: PESANAN
   # ---------------------------------------------------------------------------
