@@ -4,6 +4,7 @@ import { api } from '../../api/client'
 import { useAuth } from '../../hooks/useAuth'
 import Ikon from './Ikon'
 import Panduan from './Panduan'
+import KonfirmasiKeluar from './KonfirmasiKeluar'
 import logo from '../../assets/landing/logo.webp'
 import pola from '../../assets/landing/hero-desktop.webp'
 
@@ -98,6 +99,7 @@ export default function AdminLayout() {
   const navigate = useNavigate()
   const [ringkasan, setRingkasan] = useState(null) // { konfirmasi, telat, ulasan }
   const [panduan, setPanduan] = useState(false)
+  const [tanyaKeluar, setTanyaKeluar] = useState(false)
   const [cari, setCari] = useState('')
   const cariRef = useRef(null)
 
@@ -155,26 +157,22 @@ export default function AdminLayout() {
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-[length:960px_auto] bg-repeat opacity-70 print:hidden"
         style={{ backgroundImage: `url("${pola}")` }} />
       {/* Sidebar desktop */}
-      <aside className="sticky top-5 hidden h-[calc(100vh-40px)] w-[250px] shrink-0 flex-col overflow-y-auto rounded-[24px] bg-white px-5 py-6 lg:flex print:hidden">
+      <aside className="sticky top-5 hidden h-[calc(100vh-40px)] w-[250px] shrink-0 flex-col overflow-y-auto rounded-[24px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-white px-5 py-6 lg:flex print:hidden">
         <Link to="/dapur/beranda" className="flex items-center gap-2.5 px-1">
           <img src={logo} alt="" className="h-9 w-auto" />
           <span className="text-[21px] font-extrabold">Macyourmoo</span>
         </Link>
-        <nav aria-label="Menu admin" className="mt-8 flex flex-col gap-6">
+        <nav aria-label="Menu admin" className="mb-8 mt-8 flex flex-col gap-6">
           <div>
-            <p className="mb-2 ml-2 inline-flex items-center gap-1.5 rounded-full bg-[#ede4ff] px-3 py-1 text-xs font-bold uppercase tracking-wide text-ungu">
-              <span className="size-1.5 rounded-full bg-ungu" aria-hidden="true" />Operasional
-            </p>
+            <p className="mb-1.5 px-3 font-lilita text-[19px] leading-none tracking-wide text-ungu">Operasional</p>
             <ul className="flex flex-col gap-1">{OPERASIONAL.map(navItem('text-ungu'))}</ul>
           </div>
           <div>
-            <p className="mb-2 ml-2 inline-flex items-center gap-1.5 rounded-full bg-[#fdefc7] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#a16207]">
-              <span className="size-1.5 rounded-full bg-kuning-tua" aria-hidden="true" />Pengaturan
-            </p>
+            <p className="mb-1.5 px-3 font-lilita text-[19px] leading-none tracking-wide text-kuning-tua">Pengaturan</p>
             <ul className="flex flex-col gap-1">
               {PENGATURAN.map(navItem('text-kuning-tua'))}
               <li>
-                <button type="button" onClick={keluar} className="flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-[14.5px] font-medium text-abu hover:bg-krem-field/60 hover:text-ungu-gelap">
+                <button type="button" onClick={() => setTanyaKeluar(true)} className="flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-[14.5px] font-medium text-abu hover:bg-krem-field/60 hover:text-ungu-gelap">
                   <Ikon d="keluar" className="size-5 text-kuning-tua" />Keluar (Logout)
                 </button>
               </li>
@@ -226,7 +224,7 @@ export default function AdminLayout() {
         )}
 
         <main className={`px-4 pt-4 lg:p-0 ${tabBar ? 'pb-24 lg:pb-0' : 'pb-6'}`}>
-          <Outlet context={{ ...admin, ringkasan, bukaPanduan: () => setPanduan(true), keluar, perbaruiAdmin: (ubah) => setAdmin((a) => ({ ...a, ...ubah })) }} />
+          <Outlet context={{ ...admin, ringkasan, bukaPanduan: () => setPanduan(true), keluar: () => setTanyaKeluar(true), perbaruiAdmin: (ubah) => setAdmin((a) => ({ ...a, ...ubah })) }} />
         </main>
       </div>
 
@@ -247,6 +245,7 @@ export default function AdminLayout() {
       )}
 
       {panduan && <Panduan onClose={() => setPanduan(false)} />}
+      {tanyaKeluar && <KonfirmasiKeluar username={admin.username} onBatal={() => setTanyaKeluar(false)} onKeluar={keluar} />}
     </div>
   )
 }
