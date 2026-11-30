@@ -42,4 +42,60 @@ Kontrak API hanya diubah di `docs/openapi.yaml`. Setiap perubahan dikabari ke se
 
 ## Menjalankan lokal
 
-(diisi setelah setup selesai)
+Butuh Node.js 22 ke atas (backend memakai `node --env-file`, tes frontend memakai pola glob `node --test`) dan database PostgreSQL. Neon bisa dipakai; buat branch database sendiri untuk uji, jangan pakai database production.
+
+### 1. Database
+
+Jalankan migrasi berurutan, lalu seed menu contoh (opsional):
+
+```bash
+psql "$DATABASE_URL" -f backend/migrations/001_init.sql
+psql "$DATABASE_URL" -f backend/migrations/002_recap_view.sql
+psql "$DATABASE_URL" -f backend/migrations/003_admin_akun.sql
+psql "$DATABASE_URL" -f backend/seeds/dev_seed.sql
+```
+
+Tanpa `psql`, isi file yang sama bisa ditempel di SQL Editor Neon. `001_init.sql` hanya untuk database kosong; `002`, `003`, dan seed aman dijalankan ulang.
+
+### 2. Backend (`http://localhost:3000/api/v1`)
+
+```bash
+cd backend
+cp .env.example .env
+npm install
+ADMIN_PASSWORD='kata-sandi-minimal-10-karakter' npm run create-admin -- nama-admin
+npm run dev
+```
+
+Isi `.env`:
+
+| Variabel | Lokal |
+|---|---|
+| `DATABASE_URL` | Connection string database uji |
+| `JWT_SECRET` | Minimal 32 karakter acak; server menolak start kalau kurang |
+| `FRONTEND_ORIGIN` | `http://localhost:5173` |
+| `TURNSTILE_SECRET_KEY` | Kunci uji Cloudflare `1x0000000000000000000000000000000AA` (selalu lolos) |
+| `AI_SERVICE_URL`, `AI_INTERNAL_SECRET` | Kosongkan bila MooLabel/MooBot tidak diuji. Bila diisi: `http://localhost:8000` (macymoo-ai lokal) dan secret yang sama dengan `INTERNAL_SECRET` di sana |
+| `BLOB_READ_WRITE_TOKEN` | Hanya untuk unggah foto menu |
+| `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Kosongkan: kode verifikasi admin dicetak di log backend. Untuk kirim email sungguhan, isi Gmail dan App Password Google |
+
+`create-admin` membuat akun admin, atau mengganti kata sandinya bila username sudah ada. Username, kata sandi, dan email pemulihan berikutnya bisa diganti sendiri di dasbor (Akun & Keamanan).
+
+### 3. Frontend (`http://localhost:5173`)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite meneruskan `/api` ke `http://localhost:3000`, jadi `VITE_API_URL` tidak perlu diisi. Tanpa `VITE_TURNSTILE_SITE_KEY`, mode dev memakai kunci uji Cloudflare. Halaman admin ada di `/dapur`.
+
+`VITE_MOCK=true` di `frontend/.env` membuat endpoint yang ada di `src/api/mock.js` dijawab di browser tanpa backend (halaman pelanggan saja; login admin tetap butuh backend). Untuk server tiruan dari `openapi.yaml`, lihat `mock/README.md`.
+
+### 4. Tes
+
+```bash
+npm --prefix backend test    # 181 tes, tanpa database (pool diganti tiruan)
+npm --prefix frontend test   # 10 tes fungsi bantu
+```
