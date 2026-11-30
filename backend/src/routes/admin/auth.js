@@ -16,9 +16,12 @@ const router = express.Router();
 
 // Dipakai saat username tidak ada, supaya waktu respons sama dan username terdaftar tidak bisa ditebak.
 const DUMMY_HASH = '$2b$12$4UPla0b4TCWs6/DvWHaLLuffUFaAmm.LOegtklUJotv6XAtC15OBq';
-// Lupa kata sandi selalu dijawab setelah minimal selama ini, ada atau tidak email-nya,
-// supaya lama respons (mengirim email butuh waktu) tidak membocorkan email admin.
-const LUPA_MIN_MS = 1500;
+// Lupa kata sandi dijawab setelah LUPA_MIN_MS, terdaftar atau tidak emailnya, supaya lama respons
+// tidak membocorkan email admin. Login SMTP Gmail saja sudah 2-2,6 detik (diukur 1 Des 2026), jadi
+// pengiriman ditunggu paling lama KIRIM_MAKS_MS; bila lebih lama, kiriman lanjut di belakang dan
+// jawaban tetap tepat waktu. Gagal kirim juga dijawab sama (mailer sudah mencatat kode errornya).
+const LUPA_MIN_MS = 5000;
+const KIRIM_MAKS_MS = 4500;
 const tunggu = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const loginSchema = Joi.object({
@@ -75,7 +78,7 @@ router.post(
       );
       if (rows[0]) {
         const kode = await terbitkanKode(pool, { adminId: rows[0].id, purpose: 'reset_password', email: rows[0].email });
-        await kirimEmail({
+        const kirim = kirimEmail({
           to: rows[0].email,
           subject: `Kode reset kata sandi Macyourmoo: ${kode}`,
           text: [
@@ -84,7 +87,8 @@ router.post(
             'Kode berlaku 15 menit dan hanya bisa dipakai sekali.',
             'Bila kamu tidak meminta reset kata sandi, abaikan email ini; kata sandimu tidak berubah.',
           ].join('\n'),
-        });
+        }).catch(() => {});
+        await Promise.race([kirim, tunggu(KIRIM_MAKS_MS)]);
       }
       await tunggu(LUPA_MIN_MS - (Date.now() - mulai));
       res.status(202).json({ message: 'Jika email terdaftar, kode sudah dikirim. Cek kotak masuk dan folder spam.' });
