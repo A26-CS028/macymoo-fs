@@ -79,12 +79,12 @@ export default function Login() {
         </p>
         <div className="relative z-10 mt-6 lg:mt-auto">
           <p className="text-xs font-extrabold uppercase tracking-[0.35em] text-abu-label lg:text-sm">Ruang kerja admin</p>
-          <h1 className="mt-2 font-lilita text-[44px] leading-[0.95] lg:text-[92px]">Dapur<br /><span className="text-kuning">Macyourmoo</span></h1>
+          <h1 className="mt-2 font-lilita text-[44px] leading-[0.95] lg:text-[clamp(56px,6.2vw,92px)]">Dapur<br /><span className="text-kuning">Macyourmoo</span></h1>
           <p className="mt-4 max-w-md text-sm font-medium text-white/80 lg:text-[17px]">
             Kelola pre-order, tagihan, dan jadwal masak Macyourmoo dari satu dasbor
           </p>
           {/* Apa saja yang bisa dilakukan di dasbor */}
-          <ul className="mt-7 hidden max-w-[390px] flex-col gap-3 lg:flex">
+          <ul className="mt-7 hidden max-w-[390px] flex-col gap-3 lg:flex [@media(max-height:759px)]:!hidden">
             {[
               ['M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z', 'Konfirmasi pesanan & kirim tagihan lewat WhatsApp'],
               ['M9 2h6a1 1 0 011 1v2a1 1 0 01-1 1H9a1 1 0 01-1-1V3a1 1 0 011-1zM16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01', 'Daftar masak per tanggal, lengkap dengan catatan pelanggan'],
@@ -100,7 +100,7 @@ export default function Login() {
           </ul>
         </div>
         {/* Foto menu melayang di atas lengkungan, seperti hero halaman pelanggan */}
-        <div aria-hidden="true" className="pointer-events-none absolute -right-4 bottom-14 hidden h-[230px] w-[270px] xl:block">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-4 bottom-14 hidden h-[230px] w-[270px] xl:block [@media(max-height:619px)]:!hidden">
           <img src={fotoMackster} alt="" className="absolute right-0 top-4 w-[200px] rotate-6 animate-melayang drop-shadow-[0_30px_30px_rgba(0,0,0,0.45)]" />
           <img src={fotoBites} alt="" className="absolute bottom-0 left-0 w-[110px] -rotate-12 animate-melayang drop-shadow-[0_20px_20px_rgba(0,0,0,0.45)] [animation-delay:-1.2s]" />
         </div>

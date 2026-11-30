@@ -11,7 +11,7 @@ export default function KonfirmasiKeluar({ username, onBatal, onKeluar }) {
     <Modal onClose={onBatal} hideHeader titleId="judul-keluar" width="lg:w-[440px]">
       <div className="flex flex-col items-center text-center">
         <div className="relative mt-2 flex size-28 items-center justify-center">
-          <span className="absolute inset-0 animate-ping rounded-full bg-kuning/30 [animation-duration:2.4s]" aria-hidden="true" />
+          <span className="absolute inset-0 animate-pulse rounded-full bg-kuning/30" aria-hidden="true" />
           <span className="absolute inset-2 rounded-full bg-kuning" aria-hidden="true" />
           <img src={macBites} alt="" className="relative size-24 -rotate-12 object-contain drop-shadow-[0_10px_12px_rgba(30,5,77,0.3)]" />
         </div>
