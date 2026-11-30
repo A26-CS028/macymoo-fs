@@ -24,6 +24,7 @@ export default function Lainnya() {
     ['menu', 'Kelola Menu & Harga', menus ? `${menus.length} menu${habis ? ` · ${habis} habis hari ini` : ''}` : 'Harga, foto, dan status', '/dapur/menu'],
     ['kalender', 'Tutup Tanggal, Bank & QRIS', tutup ? `${tutup} tanggal ditutup` : 'Belum ada tanggal ditutup', '/dapur/pengaturan'],
     ['pesananBesar', 'MacLab', 'Kafe & kolaborasi, multi-tanggal kirim', '/dapur/maclab'],
+    ['kunci', 'Akun & Keamanan', 'Username, kata sandi, email pemulihan', '/dapur/akun'],
     ['perisai', 'Moderasi & Privasi PDP', ulasan ? `${ulasan} ulasan menunggu` : 'Ulasan & anonimisasi data', '/dapur/ulasan'],
   ]
   const isi = (ikon, judul, sub) => (
