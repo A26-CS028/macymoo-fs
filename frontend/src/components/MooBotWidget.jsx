@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api } from '../api/client'
 import { rupiah } from '../utils/format'
 import { uraiTeksBot } from '../utils/teksBot'
+import { INSTAGRAM, INSTAGRAM_URL } from '../utils/kontak'
 import Modal from './admin/Modal'
 import Turnstile from './Turnstile'
 
@@ -10,14 +11,28 @@ import Turnstile from './Turnstile'
 // shortcut: label "Di luar topik" belum ada karena API hanya mengirim `reply`; tambah bila FastAPI mengirim kategori.
 const MAX = 500
 
-// Jawaban cadangan saat AI gagal (KF 9.7 F02, F12, F11); harga dari /menus, bukan ditulis tetap
+// Jawaban cadangan saat AI gagal (KF 9.7 F02, F12, F11); harga dari /menus, bukan ditulis tetap.
+// wa = link wa.me dari GET /contact, null selama nomor belum diisi admin di Pengaturan.
 const FAQ = {
   'Harga menu': (menus) => menus.length
     ? `${menus.map((m) => `${m.name} ${rupiah(m.price)}`).join(', ')}. Total akhir (termasuk ongkir bila diantar) muncul setelah pesanan dikonfirmasi penjual.`
     : 'Harga tiap menu ada di bagian Menu di halaman ini. Total akhir muncul setelah pesanan dikonfirmasi penjual.',
   'Cara bayar': () => 'QRIS GoPay, transfer bank, atau tunai. QRIS dan rekening tampil di halaman tagihan. Untuk bayar di muka, batasnya 4 jam setelah tagihan dikirim.',
-  'Area antar': () => 'Bisa diantar ke alamat (ongkir dikonfirmasi penjual), atau Ambil Sendiri tanpa ongkir. Saat Ambil Sendiri, kamu juga boleh memesan GoSend sendiri.',
+  'Area antar': () => [
+    'Ada dua cara menerima pesanan:',
+    '- **Antar ke alamat**: tulis alamat lengkap di form. Ongkir ditentukan penjual dan muncul di tagihan setelah pesanan dikonfirmasi.',
+    '- **Ambil Sendiri**: tanpa ongkir. Kamu juga boleh memesan GoSend sendiri untuk mengambilnya.',
+    '',
+    'Untuk memastikan alamatmu bisa dijangkau, tanya Macyourmoo lewat WhatsApp atau Instagram.',
+  ].join('\n'),
+  'Hubungi Macyourmoo': (menus, wa) => (wa
+    ? `Chat Macyourmoo lewat WhatsApp, atau kirim DM ke Instagram @${INSTAGRAM}. Tekan tombol di bawah.`
+    : `Kirim DM ke Instagram @${INSTAGRAM} lewat tombol di bawah. Nomor WhatsApp Macyourmoo belum dicantumkan.`),
 }
+
+// Tombol kontak tampil di bawah jawaban yang mengarahkan ke WhatsApp atau Instagram.
+// WhatsApp hanya bila nomornya sudah diisi admin; Instagram selalu ada.
+const sebutKontak = (text) => /whats\s?app|instagram|hubungi/i.test(text)
 
 const Svg = ({ d, className }) => (
   <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
@@ -27,7 +42,23 @@ const IKON = {
   tutup: 'M6 6l12 12M18 6L6 18',
   awas: 'M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z',
   kirim: 'M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z',
+  chat: 'M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z',
+  ig: 'M7 3h10a4 4 0 014 4v10a4 4 0 01-4 4H7a4 4 0 01-4-4V7a4 4 0 014-4zM12 16a4 4 0 100-8 4 4 0 000 8zM17.5 6.5h.01',
 }
+
+const tombolKontak = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold'
+const TombolKontak = ({ wa }) => (
+  <div className="mt-2 flex flex-wrap gap-1.5">
+    {wa && (
+      <a href={wa} target="_blank" rel="noopener noreferrer" className={`${tombolKontak} bg-kuning text-ungu-gelap hover:bg-kuning-tua hover:text-white`}>
+        <Svg d={IKON.chat} className="size-4" />WhatsApp
+      </a>
+    )}
+    <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={`${tombolKontak} bg-ungu-gelap text-white hover:bg-ungu`}>
+      <Svg d={IKON.ig} className="size-4" />Instagram @{INSTAGRAM}
+    </a>
+  </div>
+)
 
 const Potongan = ({ isi }) => isi.map((p, i) => (p.bold ? <strong key={i} className="font-extrabold">{p.text}</strong> : <span key={i}>{p.text}</span>))
 
@@ -42,7 +73,7 @@ function TeksBot({ text }) {
   )
 }
 
-function Bubble({ m, onFaq }) {
+function Bubble({ m, onFaq, wa }) {
   if (m.from === 'user') {
     return <p className="ml-auto max-w-[264px] whitespace-pre-line break-words rounded-[20px] bg-ungu px-3.5 py-3 text-sm text-white">{m.text}</p>
   }
@@ -58,12 +89,14 @@ function Bubble({ m, onFaq }) {
             <button key={k} type="button" onClick={() => onFaq(k)} className="text-[11px] font-bold underline-offset-2 hover:underline">{k}</button>
           ))}
         </div>
+        <TombolKontak wa={wa} />
       </div>
     )
   }
   return (
     <div className={`max-w-[264px] rounded-[20px] px-3.5 py-3 ${m.from === 'galat' ? 'bg-krem-field' : 'bg-white'}`}>
       {m.from === 'bot' ? <TeksBot text={m.text} /> : <p className="whitespace-pre-line break-words text-sm">{m.text}</p>}
+      {m.from === 'bot' && sebutKontak(m.text) && <TombolKontak wa={wa} />}
       {m.label && <p className={`mt-1.5 text-[10px] font-bold ${m.from === 'galat' ? 'text-[#dc2626]' : 'text-[#15803d]'}`}>{m.label}</p>}
     </div>
   )
@@ -75,11 +108,14 @@ export default function MooBotWidget({ onClose, menus = [] }) {
   const [token, setToken] = useState(null)
   const [resetKey, setResetKey] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [wa, setWa] = useState(null)
   const end = useRef(null)
   const input = useRef(null)
 
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [msgs, busy])
   useEffect(() => { input.current?.focus() }, [])
+  // Gagal ambil kontak tidak mengganggu chat: tombol WhatsApp saja yang tidak tampil
+  useEffect(() => { api('/contact').then((r) => setWa(r?.wa_link || null)).catch(() => {}) }, [])
 
   const add = (...m) => setMsgs((list) => [...list, ...m])
 
@@ -106,7 +142,7 @@ export default function MooBotWidget({ onClose, menus = [] }) {
     }
   }
 
-  const faq = (k) => add({ from: 'user', text: k }, { from: 'bot', text: FAQ[k](menus), label: 'Jawaban FAQ' })
+  const faq = (k) => add({ from: 'user', text: k }, { from: 'bot', text: FAQ[k](menus, wa), label: 'Jawaban FAQ' })
   const sisa = MAX - text.length
 
   return (
@@ -141,7 +177,7 @@ export default function MooBotWidget({ onClose, menus = [] }) {
             </div>
           </div>
         )}
-        {msgs.map((m, i) => <Bubble key={i} m={m} onFaq={faq} />)}
+        {msgs.map((m, i) => <Bubble key={i} m={m} onFaq={faq} wa={wa} />)}
         {busy && <p role="status" className="max-w-[264px] rounded-[20px] bg-white px-3.5 py-3 text-sm text-abu">MooBot sedang mengetik…</p>}
         <div ref={end} />
       </div>
