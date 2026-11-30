@@ -18,6 +18,8 @@ import Settings from './pages/admin/Settings.jsx'
 import Kitchen from './pages/admin/Kitchen.jsx'
 import Recap from './pages/admin/Recap.jsx'
 import Lainnya from './pages/admin/Lainnya.jsx'
+import Akun from './pages/admin/Akun.jsx'
+import LupaSandi from './pages/admin/LupaSandi.jsx'
 import AdminLayout from './components/admin/AdminLayout.jsx'
 
 export default function App() {
@@ -33,6 +35,7 @@ export default function App() {
       {/* Rute admin tersembunyi (KF 9.2): /dapur = login, halaman lain wajib sesi */}
       <Route path="/dapur">
         <Route index element={<Login />} />
+        <Route path="lupa-sandi" element={<LupaSandi />} />
         <Route element={<AdminLayout />}>
           <Route path="beranda" element={<Dashboard />} />
           <Route path="rekap" element={<Recap />} />
@@ -44,6 +47,7 @@ export default function App() {
           <Route path="maclab" element={<MacLab />} />
           <Route path="menu" element={<Menus />} />
           <Route path="pengaturan" element={<Settings />} />
+          <Route path="akun" element={<Akun />} />
         </Route>
       </Route>
       <Route path="*" element={<NotFound />} />

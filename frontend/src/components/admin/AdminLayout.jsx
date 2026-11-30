@@ -19,6 +19,7 @@ const PENGATURAN = [
   { to: '/dapur/menu', label: 'Kelola Menu & Harga', ikon: 'menu' },
   { to: '/dapur/pengaturan', label: 'Bank, QRIS & Tutup Tanggal', ikon: 'bank' },
   { to: '/dapur/ulasan', label: 'Moderasi & Privasi PDP', ikon: 'perisai' },
+  { to: '/dapur/akun', label: 'Akun & Keamanan', ikon: 'kunci' },
 ]
 const TAB = [
   { to: '/dapur/beranda', label: 'Beranda', ikon: 'dashboard' },
@@ -33,6 +34,7 @@ const TURUNAN = {
   '/dapur/pengaturan': 'Tutup Tanggal & Pembayaran',
   '/dapur/maclab': 'MacLab',
   '/dapur/ulasan': 'Moderasi & Privasi',
+  '/dapur/akun': 'Akun & Keamanan',
 }
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
@@ -200,13 +202,13 @@ export default function AdminLayout() {
               <p className="mt-2 text-sm text-abu">Kotak pesan pelanggan segera hadir. Untuk sekarang, balas pelanggan lewat WhatsApp.</p>
             </Popover>
             <span className="mx-2 h-8 w-px bg-krem-field" aria-hidden="true" />
-            <div className="flex items-center gap-3">
+            <Link to="/dapur/akun" className="flex items-center gap-3 rounded-[12px] py-1 pl-1 pr-2 hover:bg-krem-field" title="Akun & Keamanan">
               <span className="flex size-11 items-center justify-center rounded-full bg-ungu text-lg font-bold text-white">{admin.username[0]?.toUpperCase()}</span>
               <span className="leading-tight">
                 <span className="block font-bold">{admin.username}</span>
                 <span className="block text-sm text-abu">Admin</span>
               </span>
-            </div>
+            </Link>
           </div>
         </header>
 
@@ -219,7 +221,7 @@ export default function AdminLayout() {
         )}
 
         <main className={`px-4 pt-4 lg:p-0 ${tabBar ? 'pb-24 lg:pb-0' : 'pb-6'}`}>
-          <Outlet context={{ ...admin, ringkasan, bukaPanduan: () => setPanduan(true), keluar }} />
+          <Outlet context={{ ...admin, ringkasan, bukaPanduan: () => setPanduan(true), keluar, perbaruiAdmin: (ubah) => setAdmin((a) => ({ ...a, ...ubah })) }} />
         </main>
       </div>
 

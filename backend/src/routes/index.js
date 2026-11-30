@@ -10,6 +10,7 @@ router.use(['/auth', '/admin'], (req, res, next) => {
   next();
 });
 router.use('/auth', require('./admin/auth'));
+router.use('/admin/account', require('./admin/account'));
 router.use('/admin/menus', require('./admin/menus'));
 router.use('/admin/uploads', require('./admin/uploads'));
 router.use('/admin/settings', require('./admin/settings'));
