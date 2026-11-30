@@ -60,7 +60,7 @@ export default function Recap() {
   const kartu = rekap && [
     ['Omzet', rupiah(omzet), `Ongkir ${rupiah(jumlah(rows, 'shipping_total'))} tidak termasuk`, true],
     ['Pesanan', pesanan, 'Diproses dan Selesai'],
-    ['Rata-rata per Pesanan', pesanan ? rupiah(Math.round(omzet / pesanan)) : '—', 'omzet ÷ pesanan'],
+    ['Rata-rata per Pesanan', pesanan ? rupiah(Math.round(omzet / pesanan)) : '-', 'omzet ÷ pesanan'],
     ['Tagihan Belum Terbayar', rupiah(jumlah(rows, 'outstanding')), `Dibayar bersih ${rupiah(jumlah(rows, 'paid_net'))}`],
   ]
   const tertinggi = Math.max(1, ...rows.map((r) => r.subtotal))
@@ -147,7 +147,7 @@ export default function Recap() {
           <ul className="mt-3 flex flex-col gap-3">
             {MENU.map((m) => (
               <li key={m}>
-                <p className="flex justify-between text-sm font-bold">{m}<span className="font-medium text-abu">— porsi</span></p>
+                <p className="flex justify-between text-sm font-bold">{m}<span className="font-medium text-abu">- porsi</span></p>
                 <span className="mt-1.5 block h-3 rounded-full bg-krem-field" />
               </li>
             ))}
@@ -166,23 +166,23 @@ export default function Recap() {
         </Kartu>
         <Kartu q="DS Q3" judul="Lebih banyak antar atau ambil?">
           <div className="mt-4 flex gap-8">
-            <p><span className="block text-[40px] font-extrabold leading-none text-ungu">—%</span><span className="text-sm font-semibold">Antar ke alamat</span></p>
-            <p><span className="block text-[40px] font-extrabold leading-none text-kuning">—%</span><span className="text-sm font-semibold">Ambil sendiri</span></p>
+            <p><span className="block text-[40px] font-extrabold leading-none text-ungu">-%</span><span className="text-sm font-semibold">Antar ke alamat</span></p>
+            <p><span className="block text-[40px] font-extrabold leading-none text-kuning">-%</span><span className="text-sm font-semibold">Ambil sendiri</span></p>
           </div>
           <span className="mt-4 block h-3 rounded-full bg-krem-field" />
           <dl className="mt-6 flex flex-col gap-2 text-sm">
-            {['Ongkir rata-rata', 'Area terbanyak', 'Jam antar favorit'].map((x) => <div key={x} className="flex justify-between"><dt className="text-abu">{x}</dt><dd className="font-bold">—</dd></div>)}
+            {['Ongkir rata-rata', 'Area terbanyak', 'Jam antar favorit'].map((x) => <div key={x} className="flex justify-between"><dt className="text-abu">{x}</dt><dd className="font-bold">-</dd></div>)}
           </dl>
         </Kartu>
       </div>
 
       <div className="mt-4 grid gap-4 lg:mt-5 lg:grid-cols-2 lg:gap-5">
         <Kartu q="DS Q4" judul="Opsi kustom apa yang paling sering dipilih?">
-          <p className="mt-3 text-sm font-semibold text-abu">Tambah keju · —% &nbsp; Level pedas · —% &nbsp; Tanpa brokoli · —% &nbsp; Paha · —%</p>
+          <p className="mt-3 text-sm font-semibold text-abu">Tambah keju · -% &nbsp; Level pedas · -% &nbsp; Tanpa brokoli · -% &nbsp; Paha · -%</p>
           <Kosong />
         </Kartu>
         <Kartu q="DS Q5" judul="Seberapa cepat pembeli membayar?">
-          <p className="mt-3 flex items-center gap-4"><span className="text-[40px] font-extrabold leading-none text-[#15803d]">—%</span><span className="text-sm font-medium text-abu">membayar kurang dari 1 jam setelah tagihan</span></p>
+          <p className="mt-3 flex items-center gap-4"><span className="text-[40px] font-extrabold leading-none text-[#15803d]">-%</span><span className="text-sm font-medium text-abu">membayar kurang dari 1 jam setelah tagihan</span></p>
           <span className="mt-4 block h-3 rounded-full bg-krem-field" />
           <p className="mt-3 flex flex-wrap gap-x-4 text-xs font-medium text-abu">
             <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-[#15803d]" />&lt; 1 jam</span>

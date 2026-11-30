@@ -137,17 +137,14 @@ export default function AdminLayout() {
   const badge = (r) => (r?.konfirmasi > 0 ? (r.konfirmasi > 12 ? '12+' : String(r.konfirmasi)) : null)
   const tabBar = TAB.some((t) => pathname === t.to)
   const turunan = TURUNAN[pathname]
-  const navItem = (item) => (
+  // Warna per kelompok menu supaya Operasional dan Pengaturan mudah dibedakan: judul berlabel warna, ikon ikut warnanya
+  const navItem = (warnaIkon) => (item) => (
     <li key={item.to}>
       <NavLink to={item.to}
         className={({ isActive }) => `relative flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[14.5px] tracking-[-0.01em] transition-colors ${isActive ? 'bg-krem-field font-bold text-ungu-gelap before:absolute before:-left-5 before:top-1/2 before:h-8 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-ungu' : 'font-medium text-abu hover:bg-krem-field/60 hover:text-ungu-gelap'}`}>
-        {({ isActive }) => (
-          <>
-            <Ikon d={item.ikon} className={`size-5 shrink-0 ${isActive ? 'text-ungu' : ''}`} />
-            <span className="flex-1 leading-tight">{item.label}</span>
-            {item.badge && badge(ringkasan) && <span className="text-xs font-bold text-ungu-gelap">{badge(ringkasan)}</span>}
-          </>
-        )}
+        <Ikon d={item.ikon} className={`size-5 shrink-0 ${warnaIkon}`} />
+        <span className="flex-1 leading-tight">{item.label}</span>
+        {item.badge && badge(ringkasan) && <span className="text-xs font-bold text-ungu-gelap">{badge(ringkasan)}</span>}
       </NavLink>
     </li>
   )
@@ -165,16 +162,20 @@ export default function AdminLayout() {
         </Link>
         <nav aria-label="Menu admin" className="mt-8 flex flex-col gap-6">
           <div>
-            <p className="mb-2 px-3.5 text-sm font-semibold text-abu">Operasional</p>
-            <ul className="flex flex-col gap-1">{OPERASIONAL.map(navItem)}</ul>
+            <p className="mb-2 ml-2 inline-flex items-center gap-1.5 rounded-full bg-[#ede4ff] px-3 py-1 text-xs font-bold uppercase tracking-wide text-ungu">
+              <span className="size-1.5 rounded-full bg-ungu" aria-hidden="true" />Operasional
+            </p>
+            <ul className="flex flex-col gap-1">{OPERASIONAL.map(navItem('text-ungu'))}</ul>
           </div>
           <div>
-            <p className="mb-2 px-3.5 text-sm font-semibold text-abu">Pengaturan</p>
+            <p className="mb-2 ml-2 inline-flex items-center gap-1.5 rounded-full bg-[#fdefc7] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#a16207]">
+              <span className="size-1.5 rounded-full bg-kuning-tua" aria-hidden="true" />Pengaturan
+            </p>
             <ul className="flex flex-col gap-1">
-              {PENGATURAN.map(navItem)}
+              {PENGATURAN.map(navItem('text-kuning-tua'))}
               <li>
                 <button type="button" onClick={keluar} className="flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-[14.5px] font-medium text-abu hover:bg-krem-field/60 hover:text-ungu-gelap">
-                  <Ikon d="keluar" className="size-5" />Keluar (Logout)
+                  <Ikon d="keluar" className="size-5 text-kuning-tua" />Keluar (Logout)
                 </button>
               </li>
             </ul>
