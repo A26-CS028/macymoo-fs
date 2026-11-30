@@ -3,6 +3,9 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { api } from '../../api/client'
 import { useAuth } from '../../hooks/useAuth'
 import Button from '../../components/ui/Button'
+import logo from '../../assets/landing/logo.webp'
+import polaDesktop from '../../assets/landing/hero-desktop.webp'
+import polaMobile from '../../assets/landing/hero-mobile.webp'
 
 const HOME = '/dapur/beranda'
 
@@ -58,8 +61,16 @@ export default function Login() {
       <meta name="robots" content="noindex, nofollow" />
       <title>Masuk Admin · Macyourmoo</title>
 
-      <section className="bg-ungu-gelap px-6 pb-12 pt-10 text-white lg:flex lg:w-[54%] lg:flex-col lg:rounded-3xl lg:p-14">
-        <p className="text-lg font-bold">Macyourmoo</p>
+      <section className="relative isolate overflow-hidden bg-ungu-gelap px-6 pb-12 pt-10 text-white lg:flex lg:w-[54%] lg:flex-col lg:rounded-3xl lg:p-14">
+        {/* Pola makaroni yang sama dengan hero halaman pelanggan, diredupkan di atas ungu */}
+        <picture>
+          <source media="(min-width: 1024px)" srcSet={polaDesktop} />
+          <img src={polaMobile} alt="" className="absolute inset-0 -z-10 size-full object-cover object-top opacity-40" />
+        </picture>
+        <p className="flex items-center gap-3 text-lg font-extrabold lg:text-[22px]">
+          <img src={logo} alt="" className="h-10 w-[50px] object-contain lg:h-12 lg:w-[60px]" />
+          Macyourmoo
+        </p>
         <div className="mt-6 lg:my-auto">
           <h1 className="text-4xl font-bold lg:text-6xl">Dapur Nabila</h1>
           <p className="mt-3 text-sm text-white/75 lg:text-base">
@@ -68,7 +79,7 @@ export default function Login() {
         </div>
       </section>
 
-      <div className="-mt-6 flex-1 rounded-t-3xl bg-white px-6 pb-10 pt-6 lg:mt-0 lg:flex lg:flex-col lg:justify-center lg:rounded-none lg:bg-transparent lg:px-0 lg:pb-0">
+      <div className="relative -mt-6 flex-1 rounded-t-3xl bg-white px-6 pb-10 pt-6 lg:mt-0 lg:flex lg:flex-col lg:justify-center lg:rounded-none lg:bg-transparent lg:px-0 lg:pb-0">
         <form
           onSubmit={handleSubmit}
           className="mx-auto w-full max-w-sm lg:rounded-3xl lg:bg-white lg:p-9 lg:shadow-sm"

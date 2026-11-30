@@ -5,6 +5,7 @@ import { useAuth } from '../../hooks/useAuth'
 import Ikon from './Ikon'
 import Panduan from './Panduan'
 import logo from '../../assets/landing/logo.webp'
+import pola from '../../assets/landing/hero-desktop.webp'
 
 // Kerangka semua halaman admin (Figma: Admin Nabila — Desktop: sidebar + top bar; Mobile: tab bar bawah).
 // Tanpa sesi sah, dialihkan ke halaman login /dapur. Halaman turunan di HP memakai header dengan tombol kembali.
@@ -150,7 +151,10 @@ export default function AdminLayout() {
   )
 
   return (
-    <div className="min-h-screen bg-krem-field text-ungu-gelap lg:flex lg:gap-5 lg:p-5">
+    <div className="relative isolate min-h-screen bg-krem-field text-ungu-gelap lg:flex lg:gap-5 lg:p-5">
+      {/* Pola makaroni seperti hero halaman pelanggan; tetap di tempat saat halaman digulir, tidak ikut dicetak */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-[length:960px_auto] bg-repeat opacity-70 print:hidden"
+        style={{ backgroundImage: `url("${pola}")` }} />
       {/* Sidebar desktop */}
       <aside className="sticky top-5 hidden h-[calc(100vh-40px)] w-[250px] shrink-0 flex-col overflow-y-auto rounded-[24px] bg-white px-5 py-6 lg:flex print:hidden">
         <Link to="/dapur/beranda" className="flex items-center gap-2.5 px-1">
@@ -201,7 +205,7 @@ export default function AdminLayout() {
             </Popover>
             <span className="mx-2 h-8 w-px bg-krem-field" aria-hidden="true" />
             <div className="flex items-center gap-3">
-              <span className="flex size-11 items-center justify-center rounded-full bg-ungu text-lg font-bold text-white">{admin.username[0]?.toUpperCase()}</span>
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-krem-field ring-1 ring-[#e4dccb]"><img src={logo} alt="" className="h-6 w-auto" /></span>
               <span className="leading-tight">
                 <span className="block font-bold">{admin.username}</span>
                 <span className="block text-sm text-abu">Admin</span>
