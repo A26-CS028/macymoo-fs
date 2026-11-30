@@ -68,7 +68,9 @@ const pool = {
 const palsu = (path, exports) => { require.cache[require.resolve(path)] = { id: path, filename: path, loaded: true, exports }; };
 palsu('../src/db/pool', pool);
 const terkirim = [];
-palsu('../src/services/mailer', { kirimEmail: async (m) => { terkirim.push(m); } });
+// Perilaku kirim bisa diganti per tes (lambat, gagal); bawaan: langsung terkirim
+let kirimPalsu = null;
+palsu('../src/services/mailer', { kirimEmail: async (m) => { terkirim.push(m); if (kirimPalsu) await kirimPalsu(m); } });
 palsu('../src/middleware/turnstile', (req, res, next) => next());
 
 const app = require('../src/app');
@@ -157,6 +159,40 @@ test('lupa kata sandi: jawaban sama untuk email tidak terdaftar, tanpa email ter
   assert.equal(r.status, 202);
   assert.match((await r.json()).message, /Jika email terdaftar/);
   assert.equal(terkirim.length, n);
+});
+
+// Lama dan isi jawaban lupa kata sandi tidak boleh membedakan email admin dari email lain
+async function lupa(email) {
+  const mulai = Date.now();
+  const r = await call('POST', '/auth/forgot-password', { email, turnstile_token: 'x' }, null);
+  return { status: r.status, message: (await r.json()).message, ms: Date.now() - mulai };
+}
+const ms = (x) => assert.ok(x >= 4900 && x < 6500, `lama jawaban ${x} ms`);
+
+test('lupa kata sandi: email lambat terkirim, jawaban tetap sama dan tepat waktu', async () => {
+  kirimPalsu = () => new Promise((r) => setTimeout(r, 8000).unref());
+  try {
+    const [admin, lain] = await Promise.all([lupa('rama@contoh.id'), lupa('tidak-ada@contoh.id')]);
+    assert.deepEqual([admin.status, admin.message], [lain.status, lain.message]);
+    assert.equal(admin.status, 202);
+    ms(admin.ms);
+    ms(lain.ms);
+  } finally {
+    kirimPalsu = null;
+  }
+});
+
+test('lupa kata sandi: email gagal terkirim, jawaban tetap 202 seperti email lain', async () => {
+  kirimPalsu = async () => { throw Object.assign(new Error('gagal'), { status: 503, code: 'EMAIL_UNAVAILABLE' }); };
+  try {
+    const admin = await lupa('rama@contoh.id');
+    const lain = await lupa('tidak-ada@contoh.id');
+    assert.deepEqual([admin.status, admin.message], [lain.status, lain.message]);
+    assert.equal(admin.status, 202);
+    ms(admin.ms);
+  } finally {
+    kirimPalsu = null;
+  }
 });
 
 test('lupa kata sandi: kode ke email terverifikasi, reset, sesi lama keluar, login dengan sandi baru', async () => {
