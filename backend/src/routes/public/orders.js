@@ -9,8 +9,15 @@ const validate = require('../../middleware/validate');
 const verifyTurnstile = require('../../middleware/turnstile');
 const { publicOrderCreate } = require('../../validators/order');
 const { httpError } = require('../../middleware/errorHandler');
+const { frontendOrigin } = require('../../config/env');
 
 const router = express.Router();
+
+// " Status pesanan: https://.../s/<token>" atau kosong bila FRONTEND_ORIGIN belum diisi
+function statusLink(token) {
+  const base = (frontendOrigin || '').replace(/\/$/, '');
+  return base ? ` Status pesanan: ${base}/s/${token}` : '';
+}
 
 async function createOrder(body) {
   const client = await pool.connect();
@@ -150,7 +157,8 @@ async function createOrder(body) {
       ],
       items: outItems,
       totals: publicTotals,
-      wa_link: waLink(wa.rows[0]?.value, `Halo Kak, saya sudah pesan dengan kode ${code}`),
+      // Link status ikut di pesan supaya tersimpan di riwayat chat pembeli (bisa dibuka lagi kapan saja)
+      wa_link: waLink(wa.rows[0]?.value, `Halo Kak, saya sudah pesan dengan kode ${code}.${statusLink(token)}`),
       created_at: orderRes.rows[0].created_at,
     };
   } catch (err) {

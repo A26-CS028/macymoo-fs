@@ -38,9 +38,10 @@ function createOrder(body) {
   })
   const subtotal = items.reduce((a, it) => a + it.line_total, 0)
   const order_code = `MYM-${acak(5)}`
+  const public_token = acak(32, 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789')
   return {
     order_code,
-    public_token: acak(32, 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'),
+    public_token,
     status: 'menunggu_konfirmasi',
     pay_status: 'belum_bayar',
     pay_timing: 'di_muka',
@@ -49,7 +50,7 @@ function createOrder(body) {
     deliveries: [{ id: 1, delivery_date: body.delivery_date, method: body.method, shipping_fee: 0, delivery_status: 'dijadwalkan', delivered_at: null }],
     items,
     totals: { subtotal, shipping_total: 0, discount: 0, grand_total: subtotal, paid_net: 0, balance_due: subtotal, refund_due: 0, shipping_pending: body.method === 'antar_nabila' },
-    wa_link: `https://wa.me/6281200000000?text=${encodeURIComponent(`Halo Kak, saya sudah pesan dengan kode ${order_code}`)}`,
+    wa_link: `https://wa.me/6281200000000?text=${encodeURIComponent(`Halo Kak, saya sudah pesan dengan kode ${order_code}. Status pesanan: ${location.origin}/s/${public_token}`)}`,
     created_at: new Date().toISOString(),
   }
 }
