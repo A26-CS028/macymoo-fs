@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import Navbar from '../../components/Navbar'
+import PesananTerakhir from '../../components/PesananTerakhir'
 import { rupiah } from '../../utils/format'
 import { labelTanggal } from '../../utils/date'
 import { useSessionState } from '../../hooks/useSessionState'
@@ -29,9 +30,10 @@ export default function OrderSummary() {
     return (
       <div className="min-h-screen bg-krem font-sans text-ungu-gelap">
         <Navbar />
+        <PesananTerakhir />
         <main className="mx-auto max-w-md p-6">
           <h1 className="font-lilita text-4xl">Data pesanan tidak ditemukan</h1>
-          <p className="mt-2 text-sm">Buka link status yang kamu simpan, atau pesan lagi dari halaman utama.</p>
+          <p className="mt-2 text-sm">Buka link status dari pesan WhatsApp Macyourmoo, atau pesan lagi dari halaman utama.</p>
           <Link to="/" className="mt-6 inline-block rounded-[10px] bg-ungu px-5 py-3 font-bold text-white">Ke halaman utama</Link>
         </main>
       </div>
@@ -75,7 +77,7 @@ export default function OrderSummary() {
           <div className="relative">
             <h1 className="font-lilita text-[60px] leading-[56px] lg:text-[96px] lg:leading-[92px]">Pesanan<br />masuk!</h1>
             <p className="mt-3 text-xl font-extrabold text-ungu lg:text-[28px]">{order.order_code}</p>
-            <p className="mt-2 hidden text-[15px] font-semibold lg:block">Simpan kode ini untuk cek status</p>
+            <p className="mt-2 hidden text-[15px] font-semibold lg:block">Sebutkan kode ini saat menghubungi Macyourmoo</p>
           </div>
           <img src={paketMenu} alt="Paket menu Macyourmoo" className="relative mx-auto mt-2 h-[250px] w-auto lg:absolute lg:bottom-[-12px] lg:right-[-12px] lg:mt-0 lg:h-[440px]" />
         </section>

@@ -4,6 +4,7 @@ import { rupiah } from '../utils/format'
 import { todayJakarta, addDays, labelTanggal } from '../utils/date'
 import { menuPhoto, fallbackToLocal } from '../utils/menuPhoto'
 import { useSessionState } from '../hooks/useSessionState'
+import { simpanPesanan } from '../utils/pesananku'
 import { optionSummary, selectedOptions } from './MenuOptions'
 import RacikanList from './RacikanList'
 import { racikanOf, MAX_RACIKAN } from '../utils/racikan'
@@ -148,6 +149,7 @@ export default function OrderForm({ menus, cart, setCart, onSubmitted }) {
     setSending(true)
     try {
       const order = await api('/orders', { method: 'POST', body: JSON.stringify(body) })
+      simpanPesanan(order, body.delivery_date) // supaya halaman status bisa dibuka lagi dari beranda
       setCart({}); setOpsi({}); setForm(EMPTY_FORM)
       onSubmitted(order, { address: body.address, delivery_date: body.delivery_date, method: body.method })
     } catch (err) {

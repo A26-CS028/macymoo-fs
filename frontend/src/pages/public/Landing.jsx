@@ -11,6 +11,7 @@ import Footer from '../../components/Footer'
 import Reviews from '../../components/Reviews'
 import Lengkung from '../../components/Lengkung'
 import MooBotWidget from '../../components/MooBotWidget'
+import PesananTerakhir from '../../components/PesananTerakhir'
 import heroDesktop from '../../assets/landing/hero-desktop.webp'
 import heroMobile from '../../assets/landing/hero-mobile.webp'
 import menuDesktop from '../../assets/landing/menu-desktop.webp'
@@ -188,6 +189,7 @@ export default function Landing() {
   return (
     <div className={`bg-krem font-sans text-ungu-gelap ${porsi ? 'pb-[92px] lg:pb-0' : ''}`}>
       <Navbar onMooBot={() => setMooBot(true)} />
+      <PesananTerakhir />
       {mooBot && <MooBotWidget menus={menus} onClose={() => setMooBot(false)} />}
       <main>
         <Hero menus={menus} />
