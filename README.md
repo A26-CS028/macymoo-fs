@@ -2,6 +2,25 @@
 
 Repo Full Stack proyek macymoo (UMKM macyourmoo), Capstone Asah 2026, Tim A26-CS028.
 
+## Fitur
+
+Pembeli tidak perlu akun:
+
+- Form pre-order di `/pesan`: empat menu dengan opsi seperti tingkat pedas, tambah keju, dan ayam dada atau paha, catatan per item, tanggal kirim paling cepat besok, diantar atau ambil sendiri. Form dilindungi Cloudflare Turnstile.
+- Halaman status pesanan `/s/<token>`. Link-nya ikut di pesan WhatsApp, dan beranda menampilkan pita "Pesananmu" untuk paling banyak 3 pesanan yang pernah dikirim dari perangkat itu.
+- MooBot, widget chat untuk pertanyaan soal menu, harga, dan aturan, dengan tombol WhatsApp dan Instagram Macyourmoo. Jawabannya dibuat di [macymoo-ai](https://github.com/A26-CS028/macymoo-ai).
+- Ulasan lewat link di halaman status, berlaku 7 hari setelah pesanan selesai (`/ulasan/<token>`), lalu tampil setelah disetujui admin. Ada juga halaman Aturan Pemesanan, dan Kebijakan Privasi.
+
+Dasbor admin di `/dapur`:
+
+- Pesanan Masuk: konfirmasi, kirim tagihan (batas bayar 4 jam), catat DP, pelunasan, atau refund, invoice PDF beserta revisinya, jadwal ulang, batal, tandai terkirim dan selesai.
+- Daftar Masak per tanggal, dengan label MooLabel dari catatan pembeli.
+- MacLab untuk pesanan khusus: item bebas, bundling, bonus, dan beberapa tanggal kirim dalam satu pesanan.
+- Rekap harian dan mingguan (omzet, dibayar bersih, tagihan belum terbayar, belum ditagih), bisa diunduh sebagai Excel.
+- Kelola menu dan harga; pengaturan rekening bank, QRIS, nomor WhatsApp, dan tanggal tutup; moderasi ulasan dan anonimkan data pelanggan.
+- Akun & Keamanan: ganti username, kata sandi, dan email pemulihan; lupa kata sandi lewat kode di email.
+- Panduan Dasbor: video tur dan Buku Panduan PDF (`frontend/public/panduan/`).
+
 ## Isi repo
 
 | Folder | Isi |
