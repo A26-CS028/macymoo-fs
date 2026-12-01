@@ -32,22 +32,31 @@ export default function Turnstile({ onToken, resetKey, className, appearance = '
   useLayoutEffect(() => {
     let cancelled = false
     if (!SITE_KEY) { cb.current(null); return }
-    loadScript()
-      .then((ts) => {
-        if (cancelled || !box.current) return
-        widget.current = ts.render(box.current, {
-          sitekey: SITE_KEY,
-          language: 'id',
-          theme: 'light',
-          appearance,
-          callback: (t) => cb.current(t),
-          'expired-callback': () => cb.current(null),
-          'error-callback': () => cb.current(null),
+    // Skrip Cloudflare (±1,7 MB) baru dimuat saat kotak hampir terlihat: form desktop di beranda
+    // tetap ter-mount di HP walau disembunyikan, dan elemen display:none tidak pernah terlihat.
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      loadScript()
+        .then((ts) => {
+          if (cancelled || !box.current) return
+          widget.current = ts.render(box.current, {
+            sitekey: SITE_KEY,
+            language: 'id',
+            theme: 'light',
+            appearance,
+            callback: (t) => cb.current(t),
+            'expired-callback': () => cb.current(null),
+            'error-callback': () => cb.current(null),
+          })
         })
-      })
-      .catch(() => cb.current(null))
+        .catch(() => cb.current(null))
+    }, { rootMargin: '400px' })
+    // Yang diamati induknya: kotak MooBot sendiri `empty:hidden` sampai widget dirender
+    io.observe(box.current.parentElement)
     return () => {
       cancelled = true
+      io.disconnect()
       if (widget.current !== undefined) window.turnstile?.remove(widget.current)
       widget.current = undefined
     }
