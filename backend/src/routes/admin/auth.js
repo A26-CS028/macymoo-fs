@@ -110,8 +110,8 @@ router.post(
         'SELECT id FROM admin_users WHERE lower(email) = $1 AND email_verified_at IS NOT NULL',
         [email]
       );
-      if (!rows[0]) throw kodeSalah();
-      const tujuan = await pakaiKode(pool, { adminId: rows[0].id, purpose: 'reset_password', kode: code });
+      // Email tak terdaftar tetap lewat query kode (id 0 tidak cocok), supaya lama respons sama
+      const tujuan = await pakaiKode(pool, { adminId: rows[0]?.id ?? 0, purpose: 'reset_password', kode: code });
       if (tujuan.toLowerCase() !== email) throw kodeSalah(); // email admin berubah setelah kode diminta
 
       const hash = await bcrypt.hash(new_password, 12);

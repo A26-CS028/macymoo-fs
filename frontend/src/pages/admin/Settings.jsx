@@ -181,7 +181,7 @@ export default function Settings() {
       {error && <div className="mt-4"><ErrorBox error={error} /></div>}
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[290fr_320fr_480fr] lg:gap-5">
-        {/* Rekening bank + nomor WA (tombol Kabari Nabila) */}
+        {/* Rekening bank + nomor WA (tombol Kabari Macyourmoo dan WhatsApp MooBot) */}
         <section className={`${kartu} order-3 flex flex-col lg:order-none`} aria-labelledby="judul-rekening">
           <h2 id="judul-rekening" className="text-lg font-bold">Rekening Bank</h2>
           <p className="hidden text-[13px] font-medium text-abu lg:block">Tampil di halaman tagihan pelanggan</p>
