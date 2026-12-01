@@ -241,9 +241,9 @@ export default function Dashboard() {
         <Stat to="/dapur/pesanan" label="Menunggu pembayaran" angka={hitung('menunggu_pembayaran')} sub={telat ? `${telat} lewat batas 4 jam` : 'Belum ada yang lewat batas'} subCls={telat ? 'text-[#dc2626]' : 'text-abu'} />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:mt-5 lg:grid-cols-[1fr_1fr_1fr] lg:gap-5">
+      <div className="mt-4 grid gap-4 lg:mt-5 lg:grid-cols-2 lg:gap-5 xl:grid-cols-3">
         {/* Perlu tindakan: di HP tampil paling atas (Figma Mobile) */}
-        <section className="order-first rounded-[20px] bg-ungu-gelap p-5 text-white lg:order-last lg:col-start-3 lg:row-start-2 lg:p-6" aria-labelledby="judul-tindakan">
+        <section className="order-first rounded-[20px] bg-ungu-gelap p-5 text-white lg:order-last lg:p-6 xl:col-start-3 xl:row-start-2" aria-labelledby="judul-tindakan">
           <h2 id="judul-tindakan" className="text-lg font-bold">Perlu tindakan</h2>
           {urgent ? (
             <div className="mt-3">
