@@ -76,6 +76,7 @@ Isi `.env`:
 | `FRONTEND_ORIGIN` | `http://localhost:5173` |
 | `TURNSTILE_SECRET_KEY` | Kunci uji Cloudflare `1x0000000000000000000000000000000AA` (selalu lolos) |
 | `AI_SERVICE_URL`, `AI_INTERNAL_SECRET` | Kosongkan bila MooLabel/MooBot tidak diuji. Bila diisi: `http://localhost:8000` (macymoo-ai lokal) dan secret yang sama dengan `INTERNAL_SECRET` di sana |
+| `AI_TIMEOUT_MS` | Kosongkan (bawaan 3000 ms). Batas tunggu panggilan ke macymoo-ai; bila lewat, pesanan tetap tersimpan tanpa label MooLabel |
 | `BLOB_READ_WRITE_TOKEN` | Hanya untuk unggah foto menu |
 | `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Kosongkan: kode verifikasi admin dicetak di log backend. Untuk kirim email sungguhan, isi Gmail dan App Password Google |
 
