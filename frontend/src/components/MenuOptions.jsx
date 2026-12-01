@@ -96,13 +96,13 @@ export default function MenuOptions({ menu, sel, onChange }) {
           </div>
         )}
         {ayam.length > 0 && (
-          <div className="w-full">
+          <div>
           <GroupLabel id={`ayam-${menu.id}`} title="Bagian ayam" />
-          {/* Selebar kartu, dua tombol sama lebar (sejajar dropdown Tambahan) */}
-          <div role="radiogroup" aria-labelledby={`ayam-${menu.id}`} className="flex gap-1 rounded-[10px] bg-krem-field p-1">
+          {/* Tombol sama lebar, lebih lega dari ukuran teks tapi tidak selebar kartu */}
+          <div role="radiogroup" aria-labelledby={`ayam-${menu.id}`} className="inline-flex gap-1 rounded-[10px] bg-krem-field p-1">
             {ayam.map((o) => (
               <button key={o.id} type="button" role="radio" aria-checked={s.ayam === o.id} onClick={() => set({ ayam: o.id })}
-                className={`h-[34px] flex-1 rounded-lg px-4 text-[13px] font-bold ${s.ayam === o.id ? 'bg-ungu-gelap text-white' : 'text-abu'}`}>
+                className={`h-[34px] w-24 rounded-lg text-[13px] font-bold ${s.ayam === o.id ? 'bg-ungu-gelap text-white' : 'text-abu'}`}>
                 {o.name.replace(/^ayam\s+/i, '').replace(/^./, (c) => c.toUpperCase())}
               </button>
             ))}
