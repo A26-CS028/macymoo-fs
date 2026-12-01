@@ -77,6 +77,7 @@ export default function Rules({ tab = 'aturan' }) {
 
           {!privasi ? (
             <>
+              <h2 className="sr-only">Aturan Pemesanan</h2>
               <ul className="mt-5 flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:gap-4">{ATURAN.map(([i, j, s]) => <Kartu key={j} ikon={i} judul={j} isi={s} />)}</ul>
               <h2 className="mt-8 text-lg font-bold lg:mt-6">Kebijakan Privasi (UU PDP)</h2>
               <ul className="mt-4 flex flex-col gap-6 lg:grid lg:grid-cols-3 lg:gap-4">{PRIVASI.slice(0, 3).map(([i, j, s]) => <Kartu key={j} ikon={i} judul={j} isi={s} />)}</ul>
@@ -85,6 +86,7 @@ export default function Rules({ tab = 'aturan' }) {
           ) : (
             <>
               <p className="mt-5 text-[15px] font-medium text-abu">Macyourmoo mengikuti Undang-Undang Pelindungan Data Pribadi (UU PDP). Data dipakai seperlunya dan hanya untuk pesananmu.</p>
+              <h2 className="sr-only">Kebijakan Privasi (UU PDP)</h2>
               <ul className="mt-5 flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:gap-4">{PRIVASI.map(([i, j, s]) => <Kartu key={j} ikon={i} judul={j} isi={s} />)}</ul>
             </>
           )}

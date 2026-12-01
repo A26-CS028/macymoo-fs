@@ -29,6 +29,7 @@ export default function Order() {
         <h1 className="text-lg font-bold">Pesananmu</h1>
       </header>
       <main className="px-4">
+        <h2 className="sr-only">Isi pesanan</h2>
         {menus === null
           ? <p role="status" className="py-10 text-center font-bold">Memuat…</p>
           : <OrderForm menus={menus} cart={cart} setCart={setCart} onSubmitted={done} />}
