@@ -12,8 +12,8 @@ import Reviews from '../../components/Reviews'
 import Lengkung from '../../components/Lengkung'
 import MooBotWidget from '../../components/MooBotWidget'
 import PesananTerakhir from '../../components/PesananTerakhir'
-import heroDesktop from '../../assets/landing/hero-desktop.webp'
-import heroMobile from '../../assets/landing/hero-mobile.webp'
+import heroDesktop from '../../assets/landing/hero-desktop-kuning.webp'
+import heroMobile from '../../assets/landing/hero-mobile-kuning.webp'
 import menuDesktop from '../../assets/landing/menu-desktop.webp'
 import menuMobile from '../../assets/landing/menu-mobile.webp'
 import gelombang from '../../assets/landing/gelombang.svg'
@@ -43,12 +43,15 @@ const SLOT_MOBILE = [
   { box: 'left-[8px] top-[167px] h-[104px] w-[117px]', img: 'h-[86px] w-[102px] rotate-[11deg] blur-[2px]' },
 ]
 
+// Titik tetap 10px, tapi tombolnya 24x24 supaya lolos ukuran target sentuh (WCAG 2.5.8)
 function Dots({ count, active, onPick }) {
   return (
-    <div className="flex gap-2">
+    <div className="flex">
       {Array.from({ length: count }, (_, i) => (
         <button key={i} type="button" onClick={() => onPick(i)} aria-label={`Tampilkan menu ${i + 1}`}
-          aria-current={i === active} className={`size-2.5 rounded-full ${i === active ? 'bg-ungu-gelap' : 'bg-[#e4dccb]'}`} />
+          aria-current={i === active} className="flex size-6 items-center justify-center">
+          <span className={`size-2.5 rounded-full ${i === active ? 'bg-ungu-gelap' : 'bg-[#e4dccb]'}`} />
+        </button>
       ))}
     </div>
   )
@@ -63,13 +66,16 @@ function Sorotan({ menus, active, setActive, slots }) {
     const slot = (i - active + n) % n
     const s = slots[Math.min(slot, 3)]
     const main = slot === 0
+    // Foto utama dan foto tersembunyi (slot > 3) bukan target klik: disabled, supaya tidak
+    // menumpuk dengan tombol foto samping (audit ukuran target sentuh)
+    const mati = main || slot > 3
     return (
       <div key={menu.id}
         className={`absolute flex items-center justify-center transition-all duration-700 ease-in-out ${s.box} ${
           main ? 'z-10' : ''} ${slot > 3 ? 'opacity-0' : ''}`}>
         <div className={`flex size-full items-center justify-center ${main ? 'animate-bernapas' : 'animate-melayang'}`}
           style={{ animationDelay: `${-slot * 0.6}s` }}>
-          <button type="button" onClick={() => setActive(i)} tabIndex={main ? -1 : 0}
+          <button type="button" onClick={() => setActive(i)} disabled={mati}
             aria-label={main ? undefined : `Lihat ${menu.name}`}
             className={`flex-none transition-all duration-700 ease-in-out ${s.img}`}>
             <img src={menuPhoto(menu)} onError={fallbackToLocal(menu)} alt={main ? `Foto ${menu.name}` : ''}
@@ -143,7 +149,10 @@ function Hero({ menus }) {
                   <p className="font-lilita text-[38px] leading-[1.15] text-ungu-gelap">{current.name}</p>
                   <p className="text-lg font-extrabold text-ungu">{rupiah(current.price)}</p>
                 </div>
-                <Dots count={Math.min(menus.length, 4)} active={active} onPick={setActive} />
+                {/* Zoom kebalikan kanvas: tombol titik tetap 24px nyata di layar mana pun */}
+                <div className="lg:[zoom:2] xl:[zoom:1.25] min-[1440px]:[zoom:1]">
+                  <Dots count={Math.min(menus.length, 4)} active={active} onPick={setActive} />
+                </div>
               </div>
             </div>
           </>
