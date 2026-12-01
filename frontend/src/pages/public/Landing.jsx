@@ -99,7 +99,7 @@ function Hero({ menus }) {
     <section className="relative h-[788px] overflow-hidden bg-kuning lg:h-[680px]">
       <picture>
         <source media="(min-width: 1024px)" srcSet={heroDesktop} />
-        <img src={heroMobile} alt="" className="absolute inset-0 size-full object-cover object-top" />
+        <img src={heroMobile} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover object-top" />
       </picture>
       <img src={gelombang} alt="" className="absolute inset-x-0 bottom-0 h-[295px] w-full lg:h-[680px]" />
 
