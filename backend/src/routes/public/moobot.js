@@ -15,9 +15,9 @@ const ATURAN = `ATURAN
 - Tanggal kirim paling cepat besok. Pesanan hari ini lewat WhatsApp, keputusan penjual.
 - Pesanan dimasak setelah dikonfirmasi penjual.
 - Pengiriman: Antar ke alamat (ongkir dikonfirmasi penjual) atau Ambil Sendiri (Rp0).
-- Pembayaran: QRIS GoPay, transfer bank, atau tunai. Batas bayar di muka 4 jam setelah tagihan dikirim.
+- Pembayaran: QRIS GoPay, transfer bank, atau tunai. Batas bayar di muka 4 jam setelah tagihan dikirim. Bukti bayar dikirim lewat tombol Kirim Bukti via WA di link status.
 - DP tidak ada di form; hubungi Macyourmoo lewat WhatsApp.
-- Pembatalan dan jadwal ulang dilakukan penjual lewat WhatsApp.`;
+- Pembatalan dan jadwal ulang dilakukan penjual. Pelanggan minta batal lewat tombol Minta pembatalan di link status; jika sudah bayar, pembatalan dan pengembalian dana dikonfirmasi dulu lewat chat dengan penjual.`;
 const MAX_CONTEXT = 8000; // batas FastAPI (MooBotChatRequest)
 
 const rp = require('../../utils/rupiah');

@@ -17,7 +17,7 @@ const FAQ = {
   'Harga menu': (menus) => menus.length
     ? `${menus.map((m) => `${m.name} ${rupiah(m.price)}`).join(', ')}. Total akhir (termasuk ongkir bila diantar) muncul setelah pesanan dikonfirmasi penjual.`
     : 'Harga tiap menu ada di bagian Menu di halaman ini. Total akhir muncul setelah pesanan dikonfirmasi penjual.',
-  'Cara bayar': () => 'QRIS GoPay, transfer bank, atau tunai. QRIS dan rekening tampil di halaman tagihan. Untuk bayar di muka, batasnya 4 jam setelah tagihan dikirim.',
+  'Cara bayar': () => 'QRIS GoPay, transfer bank, atau tunai saat pesanan diterima. QRIS dan nomor rekening tampil di link status setelah pesanan dikonfirmasi penjual. Untuk bayar di muka, batasnya 4 jam setelah tagihan dikirim. Setelah membayar, ketuk Kirim Bukti via WA di link status.',
   'Area antar': () => [
     'Ada dua cara menerima pesanan:',
     '- **Antar ke alamat**: tulis alamat lengkap di form. Ongkir ditentukan penjual dan muncul di tagihan setelah pesanan dikonfirmasi.',
