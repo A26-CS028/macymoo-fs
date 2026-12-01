@@ -1,12 +1,26 @@
-import { useState } from 'react'
-import { pesananTersimpan, lupakanPesanan } from '../utils/pesananku'
+import { useEffect, useState } from 'react'
+import { api } from '../api/client'
+import { pesananTersimpan, lupakanPesanan, perbaruiTanggal, tanggalTerakhir } from '../utils/pesananku'
 import { labelTanggal, todayJakarta } from '../utils/date'
 
-// Pita di bawah navbar: pesanan yang pernah dikirim dari perangkat ini, dengan tautan ke halaman status.
-// Tidak tampil bila belum pernah memesan dari browser ini. Menempel di atas layar saat digulir supaya
-// tetap terlihat; z-40 di bawah modal (z-50) dan toast (z-[60]).
+// Pita di bawah navbar: pesanan yang pernah dikirim (atau statusnya pernah dibuka) dari perangkat ini,
+// dengan tautan ke halaman status. Tidak tampil bila daftar kosong. Menempel di atas layar saat digulir
+// supaya tetap terlihat; z-40 di bawah modal (z-50) dan toast (z-[60]).
 export default function PesananTerakhir() {
   const [list, setList] = useState(() => pesananTersimpan(todayJakarta()))
+
+  // Tanggal di localStorage bisa basi bila penjual menjadwal ulang: cocokkan dengan server sekali
+  // saat dimuat. 404 = pesanan sudah tidak ada (mis. dianonimkan), dibuang. Error lain diabaikan.
+  useEffect(() => {
+    let batal = false
+    const awal = pesananTersimpan(todayJakarta())
+    Promise.all(awal.map((p) => api(`/orders/status/${encodeURIComponent(p.token)}`)
+      .then((d) => perbaruiTanggal(p.token, tanggalTerakhir(d)))
+      .catch((err) => { if (err.status === 404) lupakanPesanan(p.token) })))
+      .then(() => { if (!batal) setList(pesananTersimpan(todayJakarta())) })
+    return () => { batal = true }
+  }, [])
+
   if (!list.length) return null
 
   function sembunyikan(token) {

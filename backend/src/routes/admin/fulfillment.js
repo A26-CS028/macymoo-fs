@@ -2,12 +2,11 @@
 // Dipasang di /admin; requireAdmin per route (sesi admin hanya dicek sekali).
 const express = require('express');
 const pool = require('../../db/pool');
-const { frontendOrigin } = require('../../config/env');
 const validate = require('../../middleware/validate');
 const { requireAdmin } = require('../../middleware/auth');
 const { httpError } = require('../../middleware/errorHandler');
 const { payDeadline } = require('../../services/paymentDeadline');
-const { waLink } = require('../../services/waLink');
+const { waLink, statusLink } = require('../../services/waLink');
 const { assertCanSendBill, assertCanDeliver, earlyScheduledDate, assertCanComplete } = require('../../services/fulfillmentRules');
 const { todayJakarta } = require('../../utils/date');
 const { deliveryUpdate } = require('../../validators/delivery');
@@ -33,13 +32,11 @@ router.post('/orders/:id(\\d+)/send-bill', requireAdmin, async (req, res, next) 
         `INSERT INTO order_events (order_id, admin_id, event_type, from_status, to_status) VALUES ($1, $2, 'bill_sent', $3, $3)`,
         [o.id, req.admin.id, o.status]
       );
-      const base = (frontendOrigin || '').replace(/\/$/, ''); // domain macymoo-web
       const nama = o.customer_name ? ` ${o.customer_name}` : '';
-      const link = base ? ` Detail dan cara bayar: ${base}/s/${o.public_token}` : '';
       return {
         invoice_sent_at: sentAt,
         pay_deadline_at: payDeadline({ ...o, invoice_sent_at: sentAt }),
-        wa_link: waLink(o.phone, `Halo Kak${nama}, tagihan pesanan ${o.order_code} sebesar ${rp(totals.balance_due)}.${link} Terima kasih!`),
+        wa_link: waLink(o.phone, `Halo Kak${nama}, tagihan pesanan ${o.order_code} sebesar ${rp(totals.balance_due)}.${statusLink(o.public_token, 'Detail dan cara bayar')} Terima kasih!`),
       };
     });
     res.json({ invoice_sent_at, pay_deadline_at, wa_link });

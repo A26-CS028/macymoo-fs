@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { api } from '../../api/client'
 import { rupiah } from '../../utils/format'
 import { labelTanggal } from '../../utils/date'
+import { simpanPesanan, tanggalTerakhir } from '../../utils/pesananku'
 import Navbar from '../../components/Navbar'
 import NotFound from './NotFound'
 
@@ -117,7 +118,10 @@ export default function OrderStatus() {
   const [o, setO] = useState(null)
   const [error, setError] = useState(null)
 
-  const load = useCallback(() => api(`/orders/status/${encodeURIComponent(token)}`).then((d) => { setO(d); setError(null) }).catch(setError), [token])
+  // Membuka halaman ini (mis. dari link WhatsApp) memasukkan pesanan ke pita Pesananmu di beranda lagi,
+  // dengan tanggal kirim terbaru, walau sebelumnya disembunyikan
+  const load = useCallback(() => api(`/orders/status/${encodeURIComponent(token)}`)
+    .then((d) => { setO(d); setError(null); simpanPesanan(d, tanggalTerakhir(d)) }).catch(setError), [token])
   useEffect(() => { load() }, [load])
   // Status berubah saat Nabila mencatat bayar: muat ulang tiap menit selama pesanan belum final
   useEffect(() => {

@@ -20,4 +20,11 @@ function isValidDate(s) {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
-module.exports = { todayJakarta, tomorrowJakarta, addDays, isValidDate };
+// "2026-12-04" -> "Jum, 4 Des" (sama dengan labelTanggal(...).panjang di frontend)
+function labelTanggal(ymd) {
+  const d = new Date(`${ymd}T00:00:00Z`);
+  const opsi = (o) => d.toLocaleDateString('id-ID', { ...o, timeZone: 'UTC' });
+  return `${opsi({ weekday: 'short' })}, ${d.getUTCDate()} ${opsi({ month: 'short' })}`;
+}
+
+module.exports = { todayJakarta, tomorrowJakarta, addDays, isValidDate, labelTanggal };

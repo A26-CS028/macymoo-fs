@@ -28,11 +28,12 @@ export function simpanPesanan(order, deliveryDate, s = store()) {
   tulis(s, [baru, ...baca(s).filter((p) => p.token !== baru.token)].slice(0, MAX))
 }
 
-// Terbaru dulu; yang tanggal kirimnya lewat lebih dari SIMPAN_HARI dibuang
+// Terbaru dulu, maksimal MAX (isi yang diubah manual pun tidak memicu lebih dari MAX cek status);
+// yang tanggal kirimnya lewat lebih dari SIMPAN_HARI dibuang
 export function pesananTersimpan(today, s = store()) {
   const batas = addDays(today, -SIMPAN_HARI)
   const list = baca(s)
-  const aktif = list.filter((p) => p.delivery_date >= batas)
+  const aktif = list.filter((p) => p.delivery_date >= batas).slice(0, MAX)
   if (aktif.length !== list.length) tulis(s, aktif)
   return aktif
 }
@@ -40,3 +41,16 @@ export function pesananTersimpan(today, s = store()) {
 export function lupakanPesanan(token, s = store()) {
   tulis(s, baca(s).filter((p) => p.token !== token))
 }
+
+// Tanggal kirim terbaru dari server (setelah jadwal ulang oleh penjual). Urutan tidak berubah;
+// pesanan yang sudah disembunyikan tidak dimunculkan lagi.
+export function perbaruiTanggal(token, deliveryDate, s = store()) {
+  const list = baca(s)
+  const p = list.find((x) => x.token === token)
+  if (!deliveryDate || !p || p.delivery_date === deliveryDate) return
+  p.delivery_date = deliveryDate
+  tulis(s, list)
+}
+
+// Tanggal yang disimpan = pengiriman terakhir, sama dengan acuan batas simpan di halaman status
+export const tanggalTerakhir = (status) => status?.deliveries?.at(-1)?.delivery_date
