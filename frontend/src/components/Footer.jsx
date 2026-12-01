@@ -8,10 +8,10 @@ export default function Footer() {
         <img src={logo} alt="" className="h-[30px] w-[37px] object-contain lg:h-9 lg:w-[45px]" />
         <span className="text-[17px] font-extrabold lg:text-xl">Macyourmoo</span>
       </a>
-      <nav aria-label="Tautan kaki" className="mt-4 flex flex-wrap gap-x-4 gap-y-3 text-[13px] font-semibold lg:mt-0 lg:gap-x-[29px] lg:text-sm">
-        <a href="/aturan">Aturan Pemesanan</a>
-        <a href="/privasi">Kebijakan Privasi</a>
-        <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="basis-full lg:basis-auto">
+      <nav aria-label="Tautan kaki" className="mt-4 flex flex-wrap gap-x-4 gap-y-6 text-[13px] font-semibold lg:mt-0 lg:gap-x-[29px] lg:text-sm">
+        <a href="/aturan" className="tap">Aturan Pemesanan</a>
+        <a href="/privasi" className="tap">Kebijakan Privasi</a>
+        <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="tap basis-full lg:basis-auto">
           Instagram @{INSTAGRAM}
         </a>
       </nav>

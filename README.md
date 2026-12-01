@@ -96,6 +96,6 @@ Vite meneruskan `/api` ke `http://localhost:3000`, jadi `VITE_API_URL` tidak per
 ### 4. Tes
 
 ```bash
-npm --prefix backend test    # 181 tes, tanpa database (pool diganti tiruan)
-npm --prefix frontend test   # 10 tes fungsi bantu
+npm --prefix backend test    # 191 tes, tanpa database (pool diganti tiruan)
+npm --prefix frontend test   # 13 tes fungsi bantu
 ```

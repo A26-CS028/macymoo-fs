@@ -291,7 +291,7 @@ export default function Dashboard() {
         <section className={kartu} aria-labelledby="judul-terbaru">
           <div className="flex items-center justify-between">
             <h2 id="judul-terbaru" className="text-lg font-bold">Pesanan terbaru</h2>
-            <Link to="/dapur/pesanan" className="text-sm font-bold text-ungu">Lihat semua</Link>
+            <Link to="/dapur/pesanan" className="tap text-sm font-bold text-ungu">Lihat semua</Link>
           </div>
           <ul className="mt-4 flex flex-col gap-3.5">
             {terbaru.map((o) => {
@@ -316,7 +316,7 @@ export default function Dashboard() {
         <section className={kartu} aria-labelledby="judul-masak">
           <div className="flex items-center justify-between">
             <h2 id="judul-masak" className="text-lg font-bold">Masak hari ini</h2>
-            <Link to="/dapur/masak?cetak=1" className="flex items-center gap-1.5 text-sm font-bold text-ungu"><Ikon d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2M6 14h12v7H6z" className="size-4" />Cetak</Link>
+            <Link to="/dapur/masak?cetak=1" className="tap flex items-center gap-1.5 text-sm font-bold text-ungu"><Ikon d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2M6 14h12v7H6z" className="size-4" />Cetak</Link>
           </div>
           <p className="text-[13px] font-medium text-abu">{labelTanggal(today).panjang} · {kitchen.portions_total} porsi siap dimasak</p>
           <ul className="mt-4 flex flex-col gap-3">

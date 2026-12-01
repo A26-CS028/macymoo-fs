@@ -117,7 +117,7 @@ export default function Review() {
             <p className="mt-1 text-sm font-medium text-abu">
               {msg?.error || (o.status === 'selesai' ? 'Ulasan sudah dikirim atau link sudah lewat 7 hari. Terima kasih sudah memesan Macyourmoo!' : 'Cek lagi link ini setelah pesananmu ditandai Selesai.')}
             </p>
-            <Link to={`/s/${token}`} className="mt-4 inline-block text-sm font-bold text-ungu underline">Lihat status pesanan</Link>
+            <Link to={`/s/${token}`} className="tap mt-4 inline-block text-sm font-bold text-ungu underline">Lihat status pesanan</Link>
           </div>
         ) : (
           <>

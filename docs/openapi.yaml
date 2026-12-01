@@ -1117,6 +1117,8 @@ paths:
       description: |
         Mengisi `delivered_at`. Hanya bila pesanan `diproses`; selain itu 409 (`INVALID_STATUS_TRANSITION`).
         Pengiriman yang sudah terkirim: 409 `DELIVERY_ALREADY_DELIVERED`.
+        Boleh ditandai sebelum `delivery_date` (dikirim lebih awal); dasbor meminta konfirmasi dulu, dan event
+        `delivery_delivered` di riwayat menyimpan jadwal aslinya di `old_date`. Tepat atau lewat tanggal: `old_date` null.
         Pesanan baru bisa Selesai setelah semua pengiriman terkirim.
       security:
         - cookieAuth: []
@@ -2342,6 +2344,7 @@ components:
           type: string
           format: date
           nullable: true
+          description: "`rescheduled`: tanggal lama. `delivery_delivered`: jadwal asli bila ditandai terkirim lebih awal, selain itu null."
         new_date:
           type: string
           format: date

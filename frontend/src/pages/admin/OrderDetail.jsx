@@ -63,11 +63,11 @@ export default function OrderDetail() {
   const done = useCallback((_, text) => { setModal(null); setNotice({ text }); load() }, [load])
   const close = useCallback(() => setModal(null), [])
 
-  async function aksi(key, path, opts, text) {
+  async function aksi(key, path, opts, text, extra) {
     setBusy(key); setNotice(null)
     try {
       const res = await api(path, opts)
-      setNotice({ text: typeof text === 'function' ? text(res) : text, wa: res?.wa_link })
+      setNotice({ text: typeof text === 'function' ? text(res) : text, wa: res?.wa_link, ...extra })
       load()
     } catch (e) {
       setNotice({ error: e.message })
@@ -86,10 +86,18 @@ export default function OrderDetail() {
   const bisaBayar = tertagih || (o.status === 'dibatalkan' && t.paid_net > 0)
   const belumTerkirim = o.deliveries.filter((d) => d.delivery_status !== 'terkirim').length
   const multi = o.deliveries.length > 1
+  const pdfUrl = `${API}/admin/orders/${o.id}/invoice.pdf`
+
+  function revisiInvoice() {
+    const akhir = o.invoices.at(-1)
+    const baru = `${akhir.invoice_no}-v${akhir.revision + 1}`
+    if (!window.confirm(`Terbitkan revisi invoice ${akhir.display_no}?\n\nNomornya menjadi ${baru}. Pakai bila isi pesanan berubah setelah invoice dikirim ke pelanggan. Revisi tidak bisa dibatalkan.`)) return
+    aksi('revisi', `/admin/orders/${o.id}/invoice/revise`, { method: 'POST' }, (r) => `Invoice ${r.display_no} terbit`, { pdf: pdfUrl })
+  }
 
   return (
     <div className="mx-auto max-w-[1180px] pb-10">
-      <Link to="/dapur/pesanan" className="inline-flex items-center gap-1.5 text-sm font-bold text-abu hover:text-ungu-gelap">
+      <Link to="/dapur/pesanan" className="tap inline-flex items-center gap-1.5 text-sm font-bold text-abu hover:text-ungu-gelap">
         <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
         Pesanan Masuk
       </Link>
@@ -120,7 +128,7 @@ export default function OrderDetail() {
           )}
           {/* Pesanan dibatalkan tidak mendapat invoice baru; invoice yang terbit sebelum batal tetap bisa diunduh */}
           {sudahKonfirmasi && (o.status !== 'dibatalkan' || o.invoices.length > 0) && (
-            <a href={`${API}/admin/orders/${o.id}/invoice.pdf`} target="_blank" rel="noopener" className={`${kelasTombol('putih')} text-ungu-gelap`}>Invoice PDF</a>
+            <a href={pdfUrl} target="_blank" rel="noopener" className={`${kelasTombol('putih')} text-ungu-gelap`}>Invoice PDF</a>
           )}
           {aktif && <Button varian="putih" onClick={() => setModal('jadwal')}>Jadwal ulang</Button>}
           {aktif && <Button varian="putih" onClick={() => setModal('batal')} className="text-[#dc2626]">Batalkan</Button>}
@@ -131,6 +139,7 @@ export default function OrderDetail() {
         <div role={notice.error ? 'alert' : 'status'} className={`mt-4 flex flex-wrap items-center gap-3 rounded-[10px] px-4 py-3 text-sm font-bold ${notice.error ? 'bg-[#fde8e8] text-[#b91c1c]' : 'bg-ungu-gelap text-white'}`}>
           {notice.error || `✓ ${notice.text}`}
           {notice.wa && <a href={notice.wa} target="_blank" rel="noopener" className="rounded-lg bg-kuning px-3 py-1.5 text-ungu-gelap">Kirim lewat WhatsApp</a>}
+          {notice.pdf && <a href={notice.pdf} target="_blank" rel="noopener" className="rounded-lg bg-kuning px-3 py-1.5 text-ungu-gelap">Buka invoice PDF</a>}
         </div>
       )}
 
@@ -154,7 +163,7 @@ export default function OrderDetail() {
                     ? <span className="rounded-full bg-[#dcfce7] px-3 py-1 text-xs font-bold text-[#16a34a]">Terkirim {d.delivered_at && jam.format(new Date(d.delivered_at))}</span>
                     : o.status === 'diproses' && (
                       <Button varian="sekunder" ukuran="sm" memuat={busy === `kirim-${d.id}`} teksMemuat="Menyimpan…"
-                        onClick={() => (d.delivery_date <= todayJakarta() || window.confirm(`Tanggal kirimnya ${labelTanggal(d.delivery_date).panjang}, belum tiba. Tetap tandai terkirim?`))
+                        onClick={() => (d.delivery_date <= todayJakarta() || window.confirm(`Tanggal kirimnya ${labelTanggal(d.delivery_date).panjang}, belum tiba. Tetap tandai terkirim? Jadwal aslinya dicatat di Riwayat.`))
                           && aksi(`kirim-${d.id}`, `/admin/deliveries/${d.id}`, { method: 'PATCH', body: JSON.stringify({ delivery_status: 'terkirim' }) }, `Pengiriman ${labelTanggal(d.delivery_date).panjang} ditandai terkirim`)}
                       >Tandai Terkirim</Button>
                     )}
@@ -187,6 +196,7 @@ export default function OrderDetail() {
                   <span className="absolute -left-[21px] top-1.5 size-2 rounded-full bg-ungu" />
                   <p className="font-bold">{EVENT[e.event_type] || e.event_type}
                     {e.event_type === 'rescheduled' && e.new_date && <span className="font-medium"> ke {labelTanggal(e.new_date).panjang}</span>}
+                    {e.event_type === 'delivery_delivered' && e.old_date && <span className="font-medium"> lebih awal dari jadwal {labelTanggal(e.old_date).panjang}</span>}
                   </p>
                   {e.reason && <p className="text-xs font-medium text-abu">Alasan: {e.reason}</p>}
                   <p className="text-xs font-medium text-abu">{jam.format(new Date(e.created_at))}</p>
@@ -200,11 +210,11 @@ export default function OrderDetail() {
           <section className={kartu} aria-labelledby="judul-pelanggan">
             <h2 id="judul-pelanggan" className="text-lg font-extrabold">Pelanggan</h2>
             <p className="mt-2 font-bold">{o.customer_name || <span className="text-abu">Dianonimkan</span>}</p>
-            {o.phone && <a href={`https://wa.me/${o.phone}?text=${encodeURIComponent(pesanWa(o))}`} target="_blank" rel="noopener noreferrer" title="Buka WhatsApp dengan pesan siap kirim" className="text-sm font-bold text-ungu underline">+{o.phone}</a>}
+            {o.phone && <a href={`https://wa.me/${o.phone}?text=${encodeURIComponent(pesanWa(o))}`} target="_blank" rel="noopener noreferrer" title="Buka WhatsApp dengan pesan siap kirim" className="tap text-sm font-bold text-ungu underline">+{o.phone}</a>}
             <p className="mt-2 text-xs font-semibold text-abu">
               Waktu bayar: {o.pay_timing === 'di_muka' ? 'di muka (batas 4 jam setelah tagihan dikirim)' : o.pay_timing === 'setelah_kirim' ? 'setelah pesanan dikirim' : o.pay_timing || '-'}
             </p>
-            {o.public_token && <a href={`/s/${o.public_token}`} target="_blank" rel="noopener" className="mt-1 block text-xs font-bold text-ungu underline">Lihat halaman status pelanggan</a>}
+            {o.public_token && <a href={`/s/${o.public_token}`} target="_blank" rel="noopener" className="tap mt-1 block text-xs font-bold text-ungu underline">Lihat halaman status pelanggan</a>}
           </section>
 
           <section className="rounded-[20px] bg-ungu-gelap p-5 text-white lg:p-6" aria-labelledby="judul-tagihan">
@@ -233,7 +243,19 @@ export default function OrderDetail() {
                 ))}
               </ul>
             )}
-            {o.invoices.length > 0 && <p className="mt-3 text-xs font-semibold text-abu-label">Invoice {o.invoices.at(-1).display_no}</p>}
+            {o.invoices.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-abu-label">
+                <span>Invoice {o.invoices.at(-1).display_no}</span>
+                {/* Revisi dipakai bila isi pesanan berubah setelah invoice dikirim. Nomor tetap, akhiran -v2, -v3, dst.
+                    Pesanan dibatalkan tidak direvisi; invoice lamanya tetap bisa diunduh. */}
+                {o.status !== 'dibatalkan' && (
+                  <button type="button" disabled={busy === 'revisi'} onClick={revisiInvoice}
+                    className="tap font-bold text-kuning underline underline-offset-2 disabled:cursor-wait disabled:opacity-60">
+                    {busy === 'revisi' ? 'Menerbitkan…' : 'Terbitkan revisi'}
+                  </button>
+                )}
+              </div>
+            )}
           </section>
         </div>
       </div>
