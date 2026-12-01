@@ -1,0 +1,23 @@
+# Macyourmoo
+
+> Pre-order mac & cheese di Jakarta. Pesan tanpa login lewat web, paling lambat H-1 sebelum tanggal kirim. Penjual mengonfirmasi ongkir dan mengirim tagihan lewat WhatsApp.
+
+Ringkasan untuk agen AI. Semua halaman berbahasa Indonesia. Harga dalam Rupiah.
+
+## Halaman
+
+- [Beranda dan menu hari ini](https://macymoo-web.vercel.app/): daftar menu, harga, ulasan, dan form pre-order
+- [Form pesanan](https://macymoo-web.vercel.app/pesan): isi nama, nomor WhatsApp, tanggal kirim, dan cara ambil (antar atau ambil sendiri)
+- [Aturan pemesanan](https://macymoo-web.vercel.app/aturan): H-1, batas bayar 4 jam, ongkir, jadwal ulang, refund, dan cara bayar
+- [Privasi](https://macymoo-web.vercel.app/privasi): data yang disimpan dan untuk apa
+
+## Data
+
+- [Menu hari ini (JSON)](https://macymoo-web.vercel.app/api/v1/menus): menu yang tersedia, harga, dan pilihan (level pedas, tambah keju)
+- [Katalog sumber daya (ARD)](https://macymoo-web.vercel.app/.well-known/ard.json)
+
+## Catatan
+
+- Pesanan dikirim oleh pembeli sendiri lewat form. Agen jangan mengirim pesanan atas nama orang lain tanpa persetujuan mereka.
+- Form memakai verifikasi Cloudflare Turnstile.
+- Area antar: Jakarta. Pembayaran: QRIS GoPay, transfer bank, atau tunai.

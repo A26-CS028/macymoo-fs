@@ -1,4 +1,4 @@
-import logo from '../assets/landing/logo.webp'
+import logo from '../assets/landing/logo-kecil.webp'
 import { INSTAGRAM, INSTAGRAM_URL } from '../utils/kontak'
 
 export default function Footer() {

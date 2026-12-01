@@ -1,0 +1,39 @@
+{
+  "specVersion": "0.91",
+  "entries": [
+    {
+      "identifier": "urn:air:macymoo-web.vercel.app:menu-hari-ini",
+      "displayName": "Menu hari ini Macyourmoo",
+      "type": "application/json",
+      "url": "https://macymoo-web.vercel.app/api/v1/menus",
+      "description": "Menu mac & cheese yang tersedia untuk pre-order: nama, deskripsi, harga (Rupiah), dan pilihan seperti level pedas atau tambah keju. Hanya baca, tanpa login.",
+      "tags": ["menu", "harga", "mac-and-cheese", "pre-order"],
+      "representativeQueries": [
+        "menu Macyourmoo hari ini apa saja",
+        "berapa harga mac and cheese Macyourmoo",
+        "pilihan level pedas Mackster"
+      ]
+    },
+    {
+      "identifier": "urn:air:macymoo-web.vercel.app:aturan-pesan",
+      "displayName": "Aturan pemesanan Macyourmoo",
+      "type": "application/json",
+      "data": {
+        "preOrder": "Paling lambat H-1 sebelum tanggal kirim, tanpa login",
+        "area": "Jakarta",
+        "batasBayar": "4 jam setelah tagihan dikirim (bayar di muka)",
+        "caraBayar": ["QRIS GoPay", "transfer bank", "tunai"],
+        "ongkir": "Dikonfirmasi penjual per alamat; ambil sendiri Rp0",
+        "formPesan": "https://macymoo-web.vercel.app/pesan",
+        "aturanLengkap": "https://macymoo-web.vercel.app/aturan"
+      },
+      "description": "Ringkasan aturan pre-order, area antar, dan cara bayar.",
+      "tags": ["aturan", "pembayaran", "ongkir"],
+      "representativeQueries": [
+        "kapan paling lambat pesan Macyourmoo",
+        "cara bayar pesanan Macyourmoo",
+        "apakah Macyourmoo antar ke luar Jakarta"
+      ]
+    }
+  ]
+}

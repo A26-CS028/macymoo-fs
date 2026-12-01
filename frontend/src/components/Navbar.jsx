@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import logo from '../assets/landing/logo.webp'
+import logo from '../assets/landing/logo-kecil.webp'
 import iconBot from '../assets/landing/icon-bot.svg'
 
 const LINKS = [
