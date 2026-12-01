@@ -27,6 +27,10 @@ const ymd = (offset) => {
 const acak = (n, chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') =>
   Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('')
 
+// Pesanan tiruan per token, supaya GET /orders/status/:token (pita Pesananmu) tidak 404 di mode mock.
+// Hilang saat halaman dimuat ulang; setelah itu permintaan diteruskan ke backend asli (404, pesanan tiruan keluar dari pita).
+const DIBUAT = new Map()
+
 // Meniru respons PublicOrder dari POST /orders (harga dihitung dari data menu di atas)
 function createOrder(body) {
   const items = body.items.map((it, i) => {
@@ -39,7 +43,7 @@ function createOrder(body) {
   const subtotal = items.reduce((a, it) => a + it.line_total, 0)
   const order_code = `MYM-${acak(5)}`
   const public_token = acak(32, 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789')
-  return {
+  const order = {
     order_code,
     public_token,
     status: 'menunggu_konfirmasi',
@@ -53,6 +57,8 @@ function createOrder(body) {
     wa_link: `https://wa.me/6281200000000?text=${encodeURIComponent(`Halo Kak, saya sudah pesan dengan kode ${order_code}. Status pesanan: ${location.origin}/s/${public_token}`)}`,
     created_at: new Date().toISOString(),
   }
+  DIBUAT.set(public_token, order)
+  return order
 }
 
 // Contoh ulasan dari desain Figma (hanya untuk dev, tidak ikut ke produksi)
@@ -73,7 +79,8 @@ const ROUTES = {
 
 // Mengembalikan undefined bila endpoint tidak di-mock, supaya client.js meneruskan ke backend asli.
 export async function mockApi(path, options = {}) {
-  const handler = ROUTES[`${(options.method || 'GET').toUpperCase()} ${path.split('?')[0]}`]
+  const tiruan = DIBUAT.get(path.replace('/orders/status/', ''))
+  const handler = tiruan ? () => tiruan : ROUTES[`${(options.method || 'GET').toUpperCase()} ${path.split('?')[0]}`]
   if (!handler) return undefined
   await new Promise((r) => setTimeout(r, 300)) // jeda kecil supaya tampilan "memuat" ikut teruji
   return structuredClone(handler(options.body ? JSON.parse(options.body) : undefined))
