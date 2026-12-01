@@ -5,7 +5,7 @@ const rateLimit = require('../../middleware/rateLimit');
 const { httpError } = require('../../middleware/errorHandler');
 const { loadDetail } = require('../admin/orders');
 const { KEYS, rowsToSettings } = require('../../services/settings');
-const { waLink } = require('../../services/waLink');
+const { waLink, pesanWa } = require('../../services/waLink');
 
 const router = express.Router();
 const notFound = () => httpError(404, 'NOT_FOUND', 'Pesanan tidak ditemukan');
@@ -27,7 +27,11 @@ function toPublic(d, settings, review) {
     items: d.items.map(({ labels, note_flags, ...x }) => x),
     totals: d.totals,
     ...(tampilBayar && { payment_info: { ...bank, wa_number } }),
-    wa_link: waLink(wa_number, `Halo Kak, saya mau tanya pesanan dengan kode ${d.order_code}`),
+    // Halaman status menyusun ulang teks sesuai status (dengan link status); ini teks bawaan bila dipakai apa adanya
+    wa_link: waLink(wa_number, pesanWa(
+      'Halo Kak, saya mau tanya tentang pesanan Macyourmoo.',
+      `Kode pesanan: ${d.order_code}`,
+    )),
     // Link ulasan hanya untuk pesanan Selesai yang belum diulas dan tokennya masih berlaku
     review: d.status === 'selesai' && review && review.rating === null && new Date(review.token_expires_at) > new Date()
       ? { token: review.token, expires_at: review.token_expires_at } : null,

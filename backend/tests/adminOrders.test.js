@@ -130,7 +130,7 @@ test('jadwal ulang: pesan WA ke pelanggan memuat tanggal rapi dan link status', 
     assert.strictEqual(res.status, 200, JSON.stringify(body));
     const pesan = decodeURIComponent(new URL(body.wa_link).searchParams.get('text'));
     assert.ok(body.wa_link.startsWith('https://wa.me/6281200000000?text='));
-    assert.match(pesan, /dari Jum, 2 Jan ke Jum, 9 Jan\. Alasan: Bahan habis\. Status pesanan: http:\/\/localhost:5173\/s\/tokenuji Mohon balas/);
+    assert.match(pesan, /Tanggal semula: Jum, 2 Jan\nTanggal baru: Jum, 9 Jan\nAlasan: Bahan habis\n\nStatus pesanan:\nhttp:\/\/localhost:5173\/s\/tokenuji\n\nApakah Kakak setuju/);
     assert.ok(sql.some((q) => q.includes('UPDATE deliveries SET delivery_date')));
   } finally {
     Object.assign(pool, saved);
@@ -139,7 +139,7 @@ test('jadwal ulang: pesan WA ke pelanggan memuat tanggal rapi dan link status', 
 
 test('statusLink memakai FRONTEND_ORIGIN; tanpa token kosong', () => {
   const { statusLink } = require('../src/services/waLink');
-  assert.strictEqual(statusLink('abc'), ' Status pesanan: http://localhost:5173/s/abc');
-  assert.strictEqual(statusLink('abc', 'Detail dan cara bayar'), ' Detail dan cara bayar: http://localhost:5173/s/abc');
+  assert.strictEqual(statusLink('abc'), 'Status pesanan:\nhttp://localhost:5173/s/abc');
+  assert.strictEqual(statusLink('abc', 'Detail dan cara bayar'), 'Detail dan cara bayar:\nhttp://localhost:5173/s/abc');
   assert.strictEqual(statusLink(null), '');
 });

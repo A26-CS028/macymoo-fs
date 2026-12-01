@@ -3,9 +3,11 @@ import { Link, useParams } from 'react-router-dom'
 import { api } from '../../api/client'
 import { rupiah } from '../../utils/format'
 import { labelTanggal } from '../../utils/date'
+import { pesanWa, waDengan } from '../../utils/pesanWa'
 import { simpanPesanan, tanggalTerakhir } from '../../utils/pesananku'
 import Navbar from '../../components/Navbar'
 import NotFound from './NotFound'
+import Modal, { Info } from '../../components/admin/Modal'
 
 // Status & Tagihan pelanggan (Figma: Status & Tagihan desktop / Mobile). Link ber-token dari ringkasan dan WA.
 // Setelah dikonfirmasi halaman ini jadi halaman tagihan: nominal yang dibayar = totals.balance_due.
@@ -114,10 +116,68 @@ function Langkah({ o }) {
   )
 }
 
+
+// Minta pembatalan (KF: semua pembatalan dilakukan penjual di dasbor, pelanggan meminta lewat WhatsApp).
+// Tombol ini hanya menyusun pesan WA; status tidak berubah sampai penjual memprosesnya.
+// Sudah bayar: pembatalan dan pengembalian dana harus dikonfirmasi dulu lewat chat dengan penjual.
+const ALASAN = ['Salah pilih menu atau tanggal', 'Ada perubahan rencana', 'Alasan lain (dijelaskan di chat)']
+
+function MintaBatal({ o, tanggalKirim, onClose }) {
+  const [alasan, setAlasan] = useState(null)
+  const dibayar = o.totals.paid_net
+  const teks = pesanWa(
+    'Halo Kak, saya ingin membatalkan pesanan Macyourmoo.',
+    [`Kode pesanan: ${o.order_code}`, `Tanggal kirim: ${tanggalKirim}`, `Alasan: ${alasan}`],
+    dibayar > 0
+      ? `Saya sudah membayar ${rupiah(dibayar)}. Mohon konfirmasi pembatalan dan pengembalian dananya ya, terima kasih.`
+      : 'Mohon dibantu ya, terima kasih.',
+  )
+  const href = waDengan(o.wa_link, teks)
+
+  return (
+    <Modal title="Minta pembatalan" subtitle={`Pesanan ${o.order_code}`} onClose={onClose} titleId="judul-batal" width="lg:w-[480px]" animasi>
+      <div className="flex flex-col gap-4">
+        <Info>
+          {dibayar > 0
+            ? `Kamu sudah membayar ${rupiah(dibayar)}. Pembatalan dan pengembalian dana harus dikonfirmasi dulu lewat chat dengan penjual. Sampai disetujui, pesananmu tetap berjalan.`
+            : 'Pesanan belum dibayar. Penjual membatalkannya setelah membaca pesanmu di WhatsApp.'}
+        </Info>
+        <fieldset>
+          <legend className="mb-2 text-[13px] font-bold">Alasan</legend>
+          <div className="flex flex-col gap-2">
+            {ALASAN.map((a) => (
+              <label key={a} className={`flex cursor-pointer items-center gap-3 rounded-[10px] px-4 py-3 text-sm font-semibold transition-colors ${
+                alasan === a ? 'bg-ungu-gelap text-white' : 'bg-krem-field hover:bg-[#ece4d6]'}`}>
+                <input type="radio" name="alasan-batal" className="size-4 accent-kuning" checked={alasan === a} onChange={() => setAlasan(a)} />
+                {a}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <p className="text-xs font-medium text-abu">Status di halaman ini berubah jadi Dibatalkan setelah penjual memprosesnya.</p>
+        <div className="flex flex-col-reverse gap-2 lg:flex-row lg:justify-end">
+          <button type="button" onClick={onClose} className="h-12 rounded-[10px] bg-krem-field px-5 text-[15px] font-bold hover:bg-[#ece4d6]">Kembali</button>
+          {alasan ? (
+            <a href={href} target="_blank" rel="noopener" onClick={onClose}
+              className="flex h-12 items-center justify-center gap-2 rounded-[10px] bg-ungu px-5 text-[15px] font-bold text-white hover:bg-ungu-tua">
+              <Svg d={I.chat} className="size-5" />Kirim lewat WhatsApp
+            </a>
+          ) : (
+            <button type="button" disabled className="flex h-12 cursor-not-allowed items-center justify-center gap-2 rounded-[10px] bg-[#d9d2e6] px-5 text-[15px] font-bold text-white">
+              <Svg d={I.chat} className="size-5" />Pilih alasan dulu
+            </button>
+          )}
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
 export default function OrderStatus() {
   const { token } = useParams()
   const [o, setO] = useState(null)
   const [error, setError] = useState(null)
+  const [mintaBatal, setMintaBatal] = useState(false)
 
   // Membuka halaman ini (mis. dari link WhatsApp) memasukkan pesanan ke pita Pesananmu di beranda lagi,
   // dengan tanggal kirim terbaru, walau sebelumnya disembunyikan
@@ -155,6 +215,8 @@ export default function OrderStatus() {
   const pi = o.payment_info || {}
   const antar = o.deliveries.filter((d) => d.method === 'antar_nabila')
   const tanggalKirim = o.deliveries.map((d) => labelTanggal(d.delivery_date).panjang).join(', ')
+  // Permintaan batal hanya selama pesanan belum selesai/dibatalkan dan nomor WA penjual tersedia
+  const bisaBatal = o.wa_link && ['menunggu_konfirmasi', 'menunggu_pembayaran', 'diproses'].includes(o.status)
   const rekening = (pi.bank_account_number || '').replace(/(\d{4})(?=\d)/g, '$1 ')
 
   const pesan = {
@@ -204,10 +266,49 @@ export default function OrderStatus() {
     </section>
   )
 
+  // Pesan WA otomatis: belum dikonfirmasi = kabari penjual bahwa sudah pesan; ada tagihan = kirim bukti bayar
+  const linkStatus = `${window.location.origin}/s/${o.public_token}`
+  const teksWa = o.status === 'menunggu_konfirmasi'
+    ? pesanWa(
+      'Halo Kak, saya sudah pesan di Macyourmoo.',
+      [`Kode pesanan: ${o.order_code}`, `Tanggal kirim: ${tanggalKirim}`],
+      ['Pesanan:', ...o.items.map((it) => `- ${it.name} ×${it.qty}`)],
+      'Mohon dikonfirmasi ya, terima kasih!',
+      ['Status pesanan:', linkStatus],
+    )
+    : tagih
+      ? pesanWa(
+        'Halo Kak, saya sudah membayar pesanan Macyourmoo.',
+        [`Kode pesanan: ${o.order_code}`, `Tagihan: ${rupiah(t.balance_due)}`],
+        'Berikut bukti pembayarannya, mohon dicek ya. Terima kasih!',
+        ['Status pesanan:', linkStatus],
+      )
+      : pesanWa(
+        'Halo Kak, saya mau tanya tentang pesanan Macyourmoo.',
+        `Kode pesanan: ${o.order_code}`,
+        ['Status pesanan:', linkStatus],
+      )
   const wa = o.wa_link && (
-    <a href={o.wa_link} target="_blank" rel="noopener" className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[10px] bg-ungu text-[15px] font-bold text-white">
+    <a href={waDengan(o.wa_link, teksWa)} target="_blank" rel="noopener" className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[10px] bg-ungu text-[15px] font-bold text-white">
       <Svg d={I.chat} className="size-5" />{tagih ? 'Kirim Bukti via WA' : 'Hubungi Macyourmoo via WA'}
     </a>
+  )
+
+  // Permintaan batal: di desktop menumpang di kartu WA kolom kanan; di HP kartu sendiri di bawah rincian
+  const ketBatal = t.paid_net > 0 ? 'Sudah bayar: pembatalan dan pengembalian dana dikonfirmasi dulu lewat chat dengan penjual.' : 'Kirim permintaan ke penjual lewat WhatsApp.'
+  const tombolBatal = (
+    <button type="button" onClick={() => setMintaBatal(true)}
+      className="h-11 shrink-0 rounded-[10px] bg-[#fde8e8] px-5 text-sm font-bold text-[#b91c1c] transition-colors hover:bg-[#fbd5d5]">
+      Minta pembatalan
+    </button>
+  )
+  const batalDesktop = bisaBatal && (
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-krem-field pt-5">
+      <p className="min-w-[180px] flex-1 text-[13px] font-medium text-abu">
+        <span className="block text-sm font-bold text-ungu-gelap">Ingin membatalkan pesanan?</span>{ketBatal}
+      </p>
+      {tombolBatal}
+    </div>
   )
 
   return (
@@ -279,16 +380,28 @@ export default function OrderStatus() {
                 <h2 id="judul-sudah" className="text-[19px] font-bold">Sudah bayar?</h2>
                 <p className="mt-2 text-sm font-medium text-abu">{o.status === 'diproses' ? 'Kirim bukti pelunasan ke Macyourmoo. Sisa tagihan berkurang setelah dicek' : 'Kirim bukti transfer ke Macyourmoo. Status berubah jadi Diproses setelah dicek'}</p>
                 <div className="mt-auto pt-6">{wa}</div>
+                {batalDesktop}
               </section>
             </div>
           </div>
         ) : (
           <div className="grid gap-4 lg:grid-cols-[592fr_700fr] lg:gap-5">
             {rincian}
-            {wa && <div className="hidden self-start rounded-[20px] bg-white p-6 lg:block"><p className="mb-4 text-sm font-medium text-abu">Ada pertanyaan tentang pesanan ini? Sebutkan kode {o.order_code}.</p>{wa}</div>}
+            {wa && <div className="hidden self-start rounded-[20px] bg-white p-6 lg:block"><p className="mb-4 text-sm font-medium text-abu">Ada pertanyaan tentang pesanan ini? Sebutkan kode {o.order_code}.</p>{wa}{batalDesktop}</div>}
           </div>
         )}
+
+        {bisaBatal && (
+          <section className="flex flex-col gap-3 rounded-[20px] bg-white p-5 lg:hidden" aria-labelledby="judul-ingin-batal">
+            <div>
+              <h2 id="judul-ingin-batal" className="text-[15px] font-bold">Ingin membatalkan pesanan?</h2>
+              <p className="text-[13px] font-medium text-abu">{ketBatal}</p>
+            </div>
+            {tombolBatal}
+          </section>
+        )}
       </main>
+      {mintaBatal && <MintaBatal o={o} tanggalKirim={tanggalKirim} onClose={() => setMintaBatal(false)} />}
 
       {/* Tombol WA tetap di bawah layar HP */}
       {wa && <div className="fixed inset-x-0 bottom-0 z-40 bg-white px-4 py-4 shadow-[0_-8px_24px_rgba(30,5,77,0.08)] lg:hidden">{wa}</div>}

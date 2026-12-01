@@ -54,7 +54,7 @@ function createOrder(body) {
     deliveries: [{ id: 1, delivery_date: body.delivery_date, method: body.method, shipping_fee: 0, delivery_status: 'dijadwalkan', delivered_at: null }],
     items,
     totals: { subtotal, shipping_total: 0, discount: 0, grand_total: subtotal, paid_net: 0, balance_due: subtotal, refund_due: 0, shipping_pending: body.method === 'antar_nabila' },
-    wa_link: `https://wa.me/6281200000000?text=${encodeURIComponent(`Halo Kak, saya sudah pesan dengan kode ${order_code}. Status pesanan: ${location.origin}/s/${public_token}`)}`,
+    wa_link: `https://wa.me/6281200000000?text=${encodeURIComponent(`Halo Kak, saya sudah pesan di Macyourmoo.\n\nKode pesanan: ${order_code}\n\nMohon dikonfirmasi ya, terima kasih!\n\nStatus pesanan:\n${location.origin}/s/${public_token}`)}`,
     created_at: new Date().toISOString(),
   }
   DIBUAT.set(public_token, order)

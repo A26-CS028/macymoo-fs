@@ -10,6 +10,7 @@ import CancelDialog from '../../components/admin/CancelDialog'
 import PaymentForm from '../../components/admin/PaymentForm'
 import { Memuat } from '../../components/ui/Spinner'
 import Button, { kelasTombol } from '../../components/ui/Button'
+import { pesanWa } from '../../utils/pesanWa'
 
 // Detail pesanan: alur setelah konfirmasi (KF 5) — Kirim Tagihan, Catat Pembayaran, Terkirim per pengiriman,
 // Selesai, dan Invoice PDF. Figma tidak punya layar ini; disusun dari kartu dan modal dasbor yang sama.
@@ -37,12 +38,16 @@ function Badge({ status }) {
 }
 
 // Pesan WA siap kirim saat admin mengetuk nomor pelanggan; tinggal ditambah atau diubah sebelum dikirim
-function pesanWa(o) {
+function pesanKabar(o) {
   const nama = o.customer_name ? ` ${o.customer_name}` : ''
   const tgl = o.deliveries.map((d) => labelTanggal(d.delivery_date).panjang).join(' & ')
   const status = STATUS[o.status]?.[0]
-  const link = o.public_token ? ` Detail pesanan: ${window.location.origin}/s/${o.public_token}` : ''
-  return `Halo Kak${nama}, ini Macyourmoo. Mengabari pesanan ${o.order_code}${tgl ? ` untuk ${tgl}` : ''}${status ? `, status saat ini: ${status}` : ''}.${link}`
+  return pesanWa(
+    `Halo Kak${nama}, ini Macyourmoo 👋 Kami mau mengabari pesananmu.`,
+    [`📦 Kode pesanan: ${o.order_code}`, tgl && `Tanggal kirim: ${tgl}`, status && `Status: ${status}`],
+    o.public_token && ['Detail pesanan:', `${window.location.origin}/s/${o.public_token}`],
+    'Terima kasih sudah pesan di Macyourmoo! 🙏',
+  )
 }
 
 const opsiLabel = (it) => it.options.map((o) => (o.option_group === 'pedas' ? `Pedas ${o.name.toLowerCase()}` : o.name)).join(' · ')
@@ -210,7 +215,7 @@ export default function OrderDetail() {
           <section className={kartu} aria-labelledby="judul-pelanggan">
             <h2 id="judul-pelanggan" className="text-lg font-extrabold">Pelanggan</h2>
             <p className="mt-2 font-bold">{o.customer_name || <span className="text-abu">Dianonimkan</span>}</p>
-            {o.phone && <a href={`https://wa.me/${o.phone}?text=${encodeURIComponent(pesanWa(o))}`} target="_blank" rel="noopener noreferrer" title="Buka WhatsApp dengan pesan siap kirim" className="tap text-sm font-bold text-ungu underline">+{o.phone}</a>}
+            {o.phone && <a href={`https://wa.me/${o.phone}?text=${encodeURIComponent(pesanKabar(o))}`} target="_blank" rel="noopener noreferrer" title="Buka WhatsApp dengan pesan siap kirim" className="tap text-sm font-bold text-ungu underline">+{o.phone}</a>}
             <p className="mt-2 text-xs font-semibold text-abu">
               Waktu bayar: {o.pay_timing === 'di_muka' ? 'di muka (batas 4 jam setelah tagihan dikirim)' : o.pay_timing === 'setelah_kirim' ? 'setelah pesanan dikirim' : o.pay_timing || '-'}
             </p>
