@@ -28,7 +28,7 @@ const ATURAN = [
   ['truk', 'Ongkir dikonfirmasi', 'Ongkir antar dihitung penjual per alamat. Ambil sendiri Rp0, boleh pesan GoSend sendiri.'],
   ['ulang', 'Jadwal ulang & refund', 'Jika ada kendala, penjual mengabari tanggal baru via WA. Tidak setuju: pesanan dibatalkan dan uang dikembalikan.'],
   ['dompet', 'Cara bayar', 'QRIS GoPay, transfer bank, atau tunai. DP tidak ada di form; bicarakan dengan penjual lewat WA.'],
-  ['batal', 'Ubah atau batal', 'Hubungi Macyourmoo lewat WhatsApp. Pesanan dimasak setelah dikonfirmasi dan dibayar.'],
+  ['batal', 'Ubah atau batal', 'Ketuk Minta pembatalan di halaman status, atau hubungi lewat WhatsApp. Sudah bayar: pembatalan dan pengembalian dana dikonfirmasi dulu lewat chat dengan penjual.'],
 ]
 const PRIVASI = [
   ['dokumen', 'Data yang disimpan', 'Nama, nomor WhatsApp, alamat antar, dan isi pesanan.'],
