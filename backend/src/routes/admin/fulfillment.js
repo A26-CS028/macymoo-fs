@@ -6,7 +6,7 @@ const validate = require('../../middleware/validate');
 const { requireAdmin } = require('../../middleware/auth');
 const { httpError } = require('../../middleware/errorHandler');
 const { payDeadline } = require('../../services/paymentDeadline');
-const { waLink, statusLink } = require('../../services/waLink');
+const { waLink, statusLink, pesanWa } = require('../../services/waLink');
 const { assertCanSendBill, assertCanDeliver, earlyScheduledDate, assertCanComplete } = require('../../services/fulfillmentRules');
 const { todayJakarta } = require('../../utils/date');
 const { deliveryUpdate } = require('../../validators/delivery');
@@ -16,6 +16,10 @@ const { publicToken } = require('../../services/token');
 const router = express.Router();
 const MAX_INT = 2147483647;
 const rp = require('../../utils/rupiah');
+// "Jum, 4 Des 14.30 WIB" untuk batas bayar di pesan WA
+const jamWib = (d) => `${new Intl.DateTimeFormat('id-ID', {
+  weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta',
+}).format(new Date(d))} WIB`;
 const notFound = (what) => httpError(404, 'NOT_FOUND', `${what} tidak ditemukan`);
 
 // Kirim Tagihan: catat waktu; bayar di muka memulai batas 4 jam. Status tidak berubah.
@@ -33,10 +37,16 @@ router.post('/orders/:id(\\d+)/send-bill', requireAdmin, async (req, res, next) 
         [o.id, req.admin.id, o.status]
       );
       const nama = o.customer_name ? ` ${o.customer_name}` : '';
+      const batas = payDeadline({ ...o, invoice_sent_at: sentAt });
       return {
         invoice_sent_at: sentAt,
-        pay_deadline_at: payDeadline({ ...o, invoice_sent_at: sentAt }),
-        wa_link: waLink(o.phone, `Halo Kak${nama}, tagihan pesanan ${o.order_code} sebesar ${rp(totals.balance_due)}.${statusLink(o.public_token, 'Detail dan cara bayar')} Terima kasih!`),
+        pay_deadline_at: batas,
+        wa_link: waLink(o.phone, pesanWa(
+          `Halo Kak${nama}, ini Macyourmoo 👋 Pesananmu sudah kami konfirmasi, berikut tagihannya.`,
+          [`🧾 Kode pesanan: ${o.order_code}`, `Total tagihan: ${rp(totals.balance_due)}`, batas && `Batas bayar: ${jamWib(batas)}`],
+          statusLink(o.public_token, 'Detail dan cara bayar'),
+          'Setelah membayar, mohon kirim bukti transfernya di chat ini ya. Terima kasih! 🙏',
+        )),
       };
     });
     res.json({ invoice_sent_at, pay_deadline_at, wa_link });
