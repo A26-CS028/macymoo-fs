@@ -163,7 +163,7 @@ export default function OrderDetail() {
                     ? <span className="rounded-full bg-[#dcfce7] px-3 py-1 text-xs font-bold text-[#16a34a]">Terkirim {d.delivered_at && jam.format(new Date(d.delivered_at))}</span>
                     : o.status === 'diproses' && (
                       <Button varian="sekunder" ukuran="sm" memuat={busy === `kirim-${d.id}`} teksMemuat="Menyimpan…"
-                        onClick={() => (d.delivery_date <= todayJakarta() || window.confirm(`Tanggal kirimnya ${labelTanggal(d.delivery_date).panjang}, belum tiba. Tetap tandai terkirim?`))
+                        onClick={() => (d.delivery_date <= todayJakarta() || window.confirm(`Tanggal kirimnya ${labelTanggal(d.delivery_date).panjang}, belum tiba. Tetap tandai terkirim? Jadwal aslinya dicatat di Riwayat.`))
                           && aksi(`kirim-${d.id}`, `/admin/deliveries/${d.id}`, { method: 'PATCH', body: JSON.stringify({ delivery_status: 'terkirim' }) }, `Pengiriman ${labelTanggal(d.delivery_date).panjang} ditandai terkirim`)}
                       >Tandai Terkirim</Button>
                     )}
@@ -196,6 +196,7 @@ export default function OrderDetail() {
                   <span className="absolute -left-[21px] top-1.5 size-2 rounded-full bg-ungu" />
                   <p className="font-bold">{EVENT[e.event_type] || e.event_type}
                     {e.event_type === 'rescheduled' && e.new_date && <span className="font-medium"> ke {labelTanggal(e.new_date).panjang}</span>}
+                    {e.event_type === 'delivery_delivered' && e.old_date && <span className="font-medium"> lebih awal dari jadwal {labelTanggal(e.old_date).panjang}</span>}
                   </p>
                   {e.reason && <p className="text-xs font-medium text-abu">Alasan: {e.reason}</p>}
                   <p className="text-xs font-medium text-abu">{jam.format(new Date(e.created_at))}</p>

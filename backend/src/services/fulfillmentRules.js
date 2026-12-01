@@ -14,9 +14,15 @@ function assertCanDeliver(status, deliveryStatus) {
   if (deliveryStatus === 'terkirim') throw conflict('DELIVERY_ALREADY_DELIVERED', 'Pengiriman ini sudah terkirim');
 }
 
+// Terkirim lebih awal dibolehkan (temuan uji 30 Nov), tapi jadwal aslinya dicatat di riwayat
+// (order_events.old_date). Tanggal YYYY-MM-DD bisa dibandingkan sebagai teks.
+function earlyScheduledDate(deliveryDate, today) {
+  return deliveryDate > today ? deliveryDate : null;
+}
+
 function assertCanComplete(status, pendingDeliveries) {
   if (status !== 'diproses') throw conflict('INVALID_STATUS_TRANSITION', 'Hanya pesanan Diproses yang bisa ditandai selesai');
   if (pendingDeliveries > 0) throw conflict('DELIVERIES_NOT_DELIVERED', `${pendingDeliveries} pengiriman belum terkirim`);
 }
 
-module.exports = { assertCanSendBill, assertCanDeliver, assertCanComplete };
+module.exports = { assertCanSendBill, assertCanDeliver, earlyScheduledDate, assertCanComplete };

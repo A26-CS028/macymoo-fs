@@ -8,7 +8,8 @@ const { requireAdmin } = require('../../middleware/auth');
 const { httpError } = require('../../middleware/errorHandler');
 const { payDeadline } = require('../../services/paymentDeadline');
 const { waLink } = require('../../services/waLink');
-const { assertCanSendBill, assertCanDeliver, assertCanComplete } = require('../../services/fulfillmentRules');
+const { assertCanSendBill, assertCanDeliver, earlyScheduledDate, assertCanComplete } = require('../../services/fulfillmentRules');
+const { todayJakarta } = require('../../utils/date');
 const { deliveryUpdate } = require('../../validators/delivery');
 const { withOrder, loadDetail } = require('./orders'); // transaksi + detail yang sama dengan dasbor
 const { publicToken } = require('../../services/token');
@@ -56,12 +57,13 @@ router.patch('/deliveries/:id(\\d+)', requireAdmin, validate(deliveryUpdate), as
     if (!found.rows[0]) throw notFound('Pengiriman');
 
     const { detail } = await withOrder(found.rows[0].order_id, async (db, o) => {
-      const { rows } = await db.query('SELECT delivery_status FROM deliveries WHERE id = $1', [id]);
+      const { rows } = await db.query('SELECT delivery_status, delivery_date::text FROM deliveries WHERE id = $1', [id]);
       assertCanDeliver(o.status, rows[0].delivery_status);
       await db.query(`UPDATE deliveries SET delivery_status = 'terkirim', delivered_at = now() WHERE id = $1`, [id]);
+      // old_date terisi hanya bila ditandai sebelum tanggal kirimnya (jadwal asli untuk riwayat).
       await db.query(
-        `INSERT INTO order_events (order_id, delivery_id, admin_id, event_type, from_status, to_status) VALUES ($1, $2, $3, 'delivery_delivered', $4, $4)`,
-        [o.id, id, req.admin.id, o.status]
+        `INSERT INTO order_events (order_id, delivery_id, admin_id, event_type, from_status, to_status, old_date) VALUES ($1, $2, $3, 'delivery_delivered', $4, $4, $5)`,
+        [o.id, id, req.admin.id, o.status, earlyScheduledDate(rows[0].delivery_date, todayJakarta())]
       );
     });
     res.json(detail.deliveries.find((d) => d.id === id));
