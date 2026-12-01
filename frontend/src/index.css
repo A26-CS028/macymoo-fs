@@ -6,6 +6,24 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Area sentuh minimal 44 px untuk link dan tombol teks kecil, tanpa mengubah tata letak
+   (temuan uji 30 Nov, KF 16 no. 16). Area tambahan tak terlihat, berpusat vertikal di elemen.
+   Jangan dipakai pada elemen overflow-hidden/truncate (pseudo-element ikut terpotong). */
+@layer utilities {
+  .tap {
+    position: relative;
+  }
+  .tap::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: max(100%, 44px);
+    transform: translateY(-50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

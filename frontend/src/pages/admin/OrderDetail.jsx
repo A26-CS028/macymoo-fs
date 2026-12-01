@@ -97,7 +97,7 @@ export default function OrderDetail() {
 
   return (
     <div className="mx-auto max-w-[1180px] pb-10">
-      <Link to="/dapur/pesanan" className="inline-flex items-center gap-1.5 text-sm font-bold text-abu hover:text-ungu-gelap">
+      <Link to="/dapur/pesanan" className="tap inline-flex items-center gap-1.5 text-sm font-bold text-abu hover:text-ungu-gelap">
         <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
         Pesanan Masuk
       </Link>
@@ -210,11 +210,11 @@ export default function OrderDetail() {
           <section className={kartu} aria-labelledby="judul-pelanggan">
             <h2 id="judul-pelanggan" className="text-lg font-extrabold">Pelanggan</h2>
             <p className="mt-2 font-bold">{o.customer_name || <span className="text-abu">Dianonimkan</span>}</p>
-            {o.phone && <a href={`https://wa.me/${o.phone}?text=${encodeURIComponent(pesanWa(o))}`} target="_blank" rel="noopener noreferrer" title="Buka WhatsApp dengan pesan siap kirim" className="text-sm font-bold text-ungu underline">+{o.phone}</a>}
+            {o.phone && <a href={`https://wa.me/${o.phone}?text=${encodeURIComponent(pesanWa(o))}`} target="_blank" rel="noopener noreferrer" title="Buka WhatsApp dengan pesan siap kirim" className="tap text-sm font-bold text-ungu underline">+{o.phone}</a>}
             <p className="mt-2 text-xs font-semibold text-abu">
               Waktu bayar: {o.pay_timing === 'di_muka' ? 'di muka (batas 4 jam setelah tagihan dikirim)' : o.pay_timing === 'setelah_kirim' ? 'setelah pesanan dikirim' : o.pay_timing || '-'}
             </p>
-            {o.public_token && <a href={`/s/${o.public_token}`} target="_blank" rel="noopener" className="mt-1 block text-xs font-bold text-ungu underline">Lihat halaman status pelanggan</a>}
+            {o.public_token && <a href={`/s/${o.public_token}`} target="_blank" rel="noopener" className="tap mt-1 block text-xs font-bold text-ungu underline">Lihat halaman status pelanggan</a>}
           </section>
 
           <section className="rounded-[20px] bg-ungu-gelap p-5 text-white lg:p-6" aria-labelledby="judul-tagihan">
@@ -250,7 +250,7 @@ export default function OrderDetail() {
                     Pesanan dibatalkan tidak direvisi; invoice lamanya tetap bisa diunduh. */}
                 {o.status !== 'dibatalkan' && (
                   <button type="button" disabled={busy === 'revisi'} onClick={revisiInvoice}
-                    className="font-bold text-kuning underline underline-offset-2 disabled:cursor-wait disabled:opacity-60">
+                    className="tap font-bold text-kuning underline underline-offset-2 disabled:cursor-wait disabled:opacity-60">
                     {busy === 'revisi' ? 'Menerbitkan…' : 'Terbitkan revisi'}
                   </button>
                 )}

@@ -23,7 +23,7 @@ export default function PesananTerakhir() {
               Pesananmu <span className="font-extrabold text-kuning">{p.code}</span>
               <span className="text-white/70"> · <span className="hidden sm:inline">kirim </span>{labelTanggal(p.delivery_date).panjang}</span>
             </span>
-            <a href={`/s/${p.token}`} className="shrink-0 font-bold underline underline-offset-2">Lihat status</a>
+            <a href={`/s/${p.token}`} className="tap shrink-0 font-bold underline underline-offset-2">Lihat status</a>
             <button type="button" onClick={() => sembunyikan(p.token)} aria-label={`Sembunyikan pesanan ${p.code}`}
               className="flex size-6 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-3.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>

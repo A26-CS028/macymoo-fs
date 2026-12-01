@@ -390,7 +390,7 @@ export default function MacLab() {
                   {saving ? 'Menyimpan…' : 'Simpan pesanan'}
                 </button>
               </div>
-              <button type="button" onClick={resetForm} disabled={saving} className="text-sm font-bold underline lg:h-11 lg:rounded-[10px] lg:bg-white lg:no-underline">Kosongkan</button>
+              <button type="button" onClick={resetForm} disabled={saving} className="tap text-sm font-bold underline lg:h-11 lg:rounded-[10px] lg:bg-white lg:no-underline">Kosongkan</button>
             </div>
           </div>
         </form>

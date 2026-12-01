@@ -52,7 +52,7 @@ export default function OrderSummary() {
   const statusLink = (
     <div className="flex items-center gap-2 text-ungu">
       <IconLink />
-      <a href={statusUrl} className="min-w-0 flex-1 truncate text-sm font-bold underline lg:text-[15px]">{statusUrl.replace(/^https?:\/\//, '')}</a>
+      <a href={statusUrl} className="-my-3 min-w-0 flex-1 truncate py-3 text-sm font-bold underline lg:text-[15px]">{statusUrl.replace(/^https?:\/\//, '')}</a>
       <button type="button" onClick={copy} aria-label="Salin link status" className="p-1"><IconCopy /></button>
       <span className="sr-only" aria-live="polite">{copied ? 'Link tersalin' : ''}</span>
       {copied && <span className="text-xs font-bold">Tersalin</span>}
