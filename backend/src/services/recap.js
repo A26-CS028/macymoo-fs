@@ -1,7 +1,7 @@
 // Rekap keuangan (hanya angka, tanpa data pribadi). Murni: tidak menyentuh database.
 // Sumber angka (openapi RecapRow, pilihan b):
 //   subtotal, shipping_total  <- recap_deliveries, dikelompokkan menurut delivery_date
-//   orders_count, discount_total, paid_net, outstanding <- recap_orders, menurut first_delivery_date
+//   orders_count, discount_total, paid_net, outstanding, unbilled <- recap_orders, menurut first_delivery_date
 // exceljs dimuat saat ekspor diminta (lihat catatan di invoicePdf.js): gagal muat hanya merusak ekspor xlsx.
 
 const DAY_MS = 86400000;
@@ -25,7 +25,7 @@ const n = (v) => Number(v || 0);
  * @param period 'daily' | 'weekly'
  * @param from, to  'YYYY-MM-DD'
  * @param deliveryRows  [{ period_start, subtotal, shipping_total }]   (dari recap_deliveries)
- * @param orderRows     [{ period_start, orders_count, discount_total, paid_net, outstanding }] (dari recap_orders)
+ * @param orderRows     [{ period_start, orders_count, discount_total, paid_net, outstanding, unbilled }] (dari recap_orders)
  * Semua periode dalam rentang selalu ada (nol bila kosong), supaya grafik tidak bolong.
  */
 function buildRecap({ period, from, to, deliveryRows, orderRows }) {
@@ -48,6 +48,7 @@ function buildRecap({ period, from, to, deliveryRows, orderRows }) {
       discount_total: n(o.discount_total),
       paid_net: n(o.paid_net),
       outstanding: n(o.outstanding),
+      unbilled: n(o.unbilled),
     });
   }
   return { period, from, to, rows };
@@ -62,6 +63,7 @@ const COLUMNS = [
   { header: 'Diskon', key: 'discount_total', width: 14 },
   { header: 'Dibayar bersih', key: 'paid_net', width: 16 },
   { header: 'Tagihan belum terbayar', key: 'outstanding', width: 22 },
+  { header: 'Belum ditagih', key: 'unbilled', width: 16 },
 ];
 
 // Satu tabel bersih (baris 1 = judul kolom, angka asli bukan rumus) supaya langsung terbaca pandas.
@@ -74,7 +76,7 @@ async function buildRecapWorkbook(recap) {
   ws.getRow(1).font = { name: 'Arial', bold: true };
   ws.views = [{ state: 'frozen', ySplit: 1 }];
   for (const r of recap.rows) ws.addRow(r);
-  for (const key of ['subtotal', 'shipping_total', 'discount_total', 'paid_net', 'outstanding']) {
+  for (const key of ['subtotal', 'shipping_total', 'discount_total', 'paid_net', 'outstanding', 'unbilled']) {
     ws.getColumn(key).numFmt = '#,##0';
   }
   ws.eachRow((row, i) => { if (i > 1) row.font = { name: 'Arial' }; });
