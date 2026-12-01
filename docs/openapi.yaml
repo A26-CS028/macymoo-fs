@@ -1656,7 +1656,7 @@ paths:
         dan pembayaran hanya dari pesanan `diproses` dan `selesai`; filter status dipasang di query
         karena `recap_orders` juga memuat `menunggu_*`. Pengecualian: `outstanding` (tagihan belum
         terbayar, DS Q4) juga memuat pesanan `menunggu_pembayaran` yang tagihannya sudah dikirim
-        (`invoice_sent_at` terisi).
+        (`invoice_sent_at` terisi). `unbilled` memakai status yang sama untuk tagihan yang belum dikirim.
         Omzet dan ongkir per pengiriman dari `recap_deliveries` (dikelompokkan per `delivery_date`, D02);
         diskon, pembayaran, dan sisa tagihan per pesanan dari `recap_orders`.
         Disepakati di FS #38 & #71: kolom per pesanan dikelompokkan menurut
@@ -2869,9 +2869,9 @@ components:
         per pengiriman dari view `recap_deliveries`, dikelompokkan menurut `delivery_date`
         (Senin-Minggu). `orders_count`, `discount_total`, `paid_net`, dan `outstanding` per pesanan
         dari view `recap_orders`. Semua kolom hanya memuat pesanan `diproses` dan `selesai`,
-        kecuali `outstanding` yang juga memuat `menunggu_pembayaran` (lihat deskripsi kolomnya).
+        kecuali `outstanding` dan `unbilled` yang juga memuat `menunggu_pembayaran` (lihat deskripsi kolomnya).
         Tidak ada `grand_total`: angka itu menggabungkan dua sumber dengan dasar periode berbeda.
-      required: [period_start, period_end, orders_count, subtotal, shipping_total, discount_total, paid_net, outstanding]
+      required: [period_start, period_end, orders_count, subtotal, shipping_total, discount_total, paid_net, outstanding, unbilled]
       properties:
         period_start:
           type: string
@@ -2902,7 +2902,14 @@ components:
           description: |
             Tagihan belum terbayar (DS Q4): sisa tagihan (grand_total - paid_net, minimal 0)
             pesanan `diproses`, `selesai`, dan `menunggu_pembayaran` yang tagihannya sudah dikirim
-            (`orders.invoice_sent_at` tidak kosong). Tagihan yang belum dikirim tidak dihitung.
+            (`orders.invoice_sent_at` tidak kosong). Tagihan yang belum dikirim tidak dihitung (lihat `unbilled`).
+        unbilled:
+          allOf:
+            - $ref: '#/components/schemas/Rupiah'
+          description: |
+            Belum ditagih: sisa tagihan (grand_total - paid_net, minimal 0) pesanan `diproses`, `selesai`,
+            dan `menunggu_pembayaran` yang tagihannya belum dikirim (`orders.invoice_sent_at` kosong).
+            Termasuk pesanan yang tanggal kirimnya belum tiba. `outstanding` + `unbilled` = seluruh sisa tagihan.
 
     # ---- Internal FastAPI -------------------------------------------------
     MooLabelPredictRequest:

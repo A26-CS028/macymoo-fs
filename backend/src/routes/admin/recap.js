@@ -34,6 +34,9 @@ async function loadRecap({ from, to, period }) {
     // orders_count, discount_total, paid_net: hanya diproses + selesai (D01/D02).
     // outstanding (DS Q4): tagihan yang sudah dikirim (orders.invoice_sent_at terisi) tapi
     // belum dibayar; ikut menunggu_pembayaran (bayar di muka yang belum dibayar).
+    // unbilled (temuan uji 30 Nov): sisa tagihan yang tagihannya BELUM dikirim, status sama dengan
+    // outstanding, supaya Rp0 di outstanding tidak terbaca "semua sudah lunas". Termasuk pesanan
+    // yang tanggal kirimnya belum tiba (bayar setelah kirim memang belum waktunya ditagih).
     pool.query(
       `SELECT ${bucket('first_delivery_date')}::text AS period_start,
               COUNT(*) FILTER (WHERE status IN ('diproses', 'selesai')) AS orders_count,
@@ -41,7 +44,10 @@ async function loadRecap({ from, to, period }) {
               COALESCE(SUM(paid_net) FILTER (WHERE status IN ('diproses', 'selesai')), 0) AS paid_net,
               COALESCE(SUM(outstanding) FILTER (
                 WHERE order_id IN (SELECT id FROM orders WHERE invoice_sent_at IS NOT NULL)
-              ), 0) AS outstanding
+              ), 0) AS outstanding,
+              COALESCE(SUM(outstanding) FILTER (
+                WHERE order_id IN (SELECT id FROM orders WHERE invoice_sent_at IS NULL)
+              ), 0) AS unbilled
          FROM recap_orders
         WHERE status IN ('diproses', 'selesai', 'menunggu_pembayaran')
           AND first_delivery_date BETWEEN $1 AND $2

@@ -14,11 +14,11 @@ test('harian: semua tanggal ada (nol bila kosong), angka string dari pg jadi num
   const r = buildRecap({
     period: 'daily', from: '2026-11-27', to: '2026-11-29',
     deliveryRows: [{ period_start: '2026-11-27', subtotal: '270000', shipping_total: '40000' }],
-    orderRows: [{ period_start: '2026-11-27', orders_count: '1', discount_total: '0', paid_net: '30000', outstanding: '280000' }],
+    orderRows: [{ period_start: '2026-11-27', orders_count: '1', discount_total: '0', paid_net: '30000', outstanding: '280000', unbilled: '120000' }],
   });
   assert.deepEqual(r.rows.map((x) => x.period_start), ['2026-11-27', '2026-11-28', '2026-11-29']);
-  assert.deepEqual(r.rows[0], { period_start: '2026-11-27', period_end: '2026-11-27', orders_count: 1, subtotal: 270000, shipping_total: 40000, discount_total: 0, paid_net: 30000, outstanding: 280000 });
-  assert.deepEqual(r.rows[1], { period_start: '2026-11-28', period_end: '2026-11-28', orders_count: 0, subtotal: 0, shipping_total: 0, discount_total: 0, paid_net: 0, outstanding: 0 });
+  assert.deepEqual(r.rows[0], { period_start: '2026-11-27', period_end: '2026-11-27', orders_count: 1, subtotal: 270000, shipping_total: 40000, discount_total: 0, paid_net: 30000, outstanding: 280000, unbilled: 120000 });
+  assert.deepEqual(r.rows[1], { period_start: '2026-11-28', period_end: '2026-11-28', orders_count: 0, subtotal: 0, shipping_total: 0, discount_total: 0, paid_net: 0, outstanding: 0, unbilled: 0 });
   assert.equal(r.period, 'daily');
 });
 
@@ -47,7 +47,7 @@ test('Excel: satu sheet "Rekap", judul di baris 1, angka asli, tanpa kolom data 
   const recap = buildRecap({
     period: 'daily', from: '2026-11-27', to: '2026-11-28',
     deliveryRows: [{ period_start: '2026-11-27', subtotal: '270000', shipping_total: '40000' }],
-    orderRows: [{ period_start: '2026-11-27', orders_count: '1', discount_total: '0', paid_net: '0', outstanding: '310000' }],
+    orderRows: [{ period_start: '2026-11-27', orders_count: '1', discount_total: '0', paid_net: '0', outstanding: '310000', unbilled: '50000' }],
   });
   const buf = await buildRecapWorkbook(recap);
   assert.equal(buf.subarray(0, 2).toString(), 'PK');
@@ -56,9 +56,9 @@ test('Excel: satu sheet "Rekap", judul di baris 1, angka asli, tanpa kolom data 
   assert.deepEqual(wb.worksheets.map((s) => s.name), ['Rekap']);
   const ws = wb.getWorksheet('Rekap');
   const head = ws.getRow(1).values.slice(1);
-  assert.deepEqual(head, ['Periode mulai', 'Periode selesai', 'Jumlah pesanan', 'Omzet (subtotal)', 'Ongkir', 'Diskon', 'Dibayar bersih', 'Tagihan belum terbayar']);
+  assert.deepEqual(head, ['Periode mulai', 'Periode selesai', 'Jumlah pesanan', 'Omzet (subtotal)', 'Ongkir', 'Diskon', 'Dibayar bersih', 'Tagihan belum terbayar', 'Belum ditagih']);
   assert.ok(!head.some((h) => /nama|hp|telepon|alamat|kode/i.test(h)));
-  assert.deepEqual(ws.getRow(2).values.slice(1), ['2026-11-27', '2026-11-27', 1, 270000, 40000, 0, 0, 310000]);
+  assert.deepEqual(ws.getRow(2).values.slice(1), ['2026-11-27', '2026-11-27', 1, 270000, 40000, 0, 0, 310000, 50000]);
   assert.equal(ws.rowCount, 3);
   assert.equal(typeof ws.getRow(2).getCell(4).value, 'number'); // bukan rumus, bukan teks
 });

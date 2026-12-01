@@ -61,7 +61,11 @@ export default function Recap() {
     ['Omzet', rupiah(omzet), `Ongkir ${rupiah(jumlah(rows, 'shipping_total'))} tidak termasuk`, true],
     ['Pesanan', pesanan, 'Diproses dan Selesai'],
     ['Rata-rata per Pesanan', pesanan ? rupiah(Math.round(omzet / pesanan)) : '-', 'omzet ÷ pesanan'],
-    ['Tagihan Belum Terbayar', rupiah(jumlah(rows, 'outstanding')), `Dibayar bersih ${rupiah(jumlah(rows, 'paid_net'))}`],
+    // Baris kedua: uang masuk, uang ditunggu, uang yang belum ditagih (temuan uji 30 Nov:
+    // Rp0 di Tagihan Belum Terbayar terbaca "semua lunas" padahal tagihannya belum dikirim).
+    ['Dibayar Bersih', rupiah(jumlah(rows, 'paid_net')), 'DP + pelunasan − refund', false, true],
+    ['Tagihan Belum Terbayar', rupiah(jumlah(rows, 'outstanding')), 'Sudah ditagih, belum dibayar'],
+    ['Belum Ditagih', rupiah(jumlah(rows, 'unbilled')), 'Termasuk yang belum diantar'],
   ]
   const tertinggi = Math.max(1, ...rows.map((r) => r.subtotal))
   const tglBulan = (ymd) => labelTanggal(ymd).panjang.split(', ')[1] // "7 Nov"
@@ -107,9 +111,9 @@ export default function Recap() {
       {!rekap && !salahRentang && !error && <Memuat>Memuat rekap…</Memuat>}
       {kartu && !salahRentang && (
         <>
-          <div className="mt-4 grid grid-cols-2 gap-3 lg:mt-5 lg:grid-cols-4 lg:gap-5">
-            {kartu.map(([judul, nilai, sub, utama]) => (
-              <div key={judul} className={`flex flex-col rounded-[20px] p-4 lg:p-5 ${utama ? 'col-span-2 bg-ungu text-white lg:col-span-1' : 'bg-white'}`}>
+          <div className="mt-4 grid grid-cols-2 gap-3 lg:mt-5 lg:grid-cols-3 lg:gap-5">
+            {kartu.map(([judul, nilai, sub, utama, lebar]) => (
+              <div key={judul} className={`flex flex-col rounded-[20px] p-4 lg:p-5 ${utama || lebar ? 'col-span-2 lg:col-span-1' : ''} ${utama ? 'bg-ungu text-white' : 'bg-white'}`}>
                 <span className="text-[13px] font-semibold lg:text-sm">{judul}</span>
                 <span className="mt-1 whitespace-nowrap text-[20px] font-extrabold leading-tight lg:text-[26px]">{nilai}</span>
                 <span className={`text-xs font-semibold ${utama ? 'text-kuning' : 'text-abu'}`}>{sub}</span>
