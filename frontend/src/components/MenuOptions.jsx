@@ -42,7 +42,7 @@ export function optionSummary(menu, sel) {
 function GroupLabel({ id, title, hint }) {
   return (
     <p id={id} className="mb-1 text-xs font-extrabold text-ungu-gelap">
-      {title} <span className="font-semibold text-abu">· {hint}</span>
+      {title} {hint && <span className="font-semibold text-abu">· {hint}</span>}
     </p>
   )
 }
@@ -96,12 +96,13 @@ export default function MenuOptions({ menu, sel, onChange }) {
           </div>
         )}
         {ayam.length > 0 && (
-          <div>
-          <GroupLabel id={`ayam-${menu.id}`} title="Bagian ayam" hint="dada atau paha" />
+          <div className="w-full lg:w-auto">
+          <GroupLabel id={`ayam-${menu.id}`} title="Bagian ayam" />
+          {/* Dua tombol sama lebar. Mobile: selebar kartu. Desktop: 88px per tombol supaya muat di samping Tingkat pedas */}
           <div role="radiogroup" aria-labelledby={`ayam-${menu.id}`} className="flex gap-1 rounded-[10px] bg-krem-field p-1">
             {ayam.map((o) => (
               <button key={o.id} type="button" role="radio" aria-checked={s.ayam === o.id} onClick={() => set({ ayam: o.id })}
-                className={`h-[34px] rounded-lg px-4 text-[13px] font-bold ${s.ayam === o.id ? 'bg-ungu-gelap text-white' : 'text-abu'}`}>
+                className={`h-[34px] flex-1 rounded-lg text-[13px] font-bold lg:w-[88px] lg:flex-none ${s.ayam === o.id ? 'bg-ungu-gelap text-white' : 'text-abu'}`}>
                 {o.name.replace(/^ayam\s+/i, '').replace(/^./, (c) => c.toUpperCase())}
               </button>
             ))}

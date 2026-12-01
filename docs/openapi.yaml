@@ -138,7 +138,7 @@ paths:
                       - { id: 4, menu_id: 1, option_group: keju, name: Tambah keju, extra_price: 3000 }
                   - id: 2
                     name: Nutrimac
-                    description: Mac & cheese, brokoli, dada ayam panggang
+                    description: Mac & cheese, brokoli, ayam panggang
                     price: 37000
                     photo_url: https://example.com/menu-2.jpg
                     is_available: true
@@ -383,6 +383,30 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/ClosedDate'
+
+  /contact:
+    get:
+      tags: [Publik - Tambahan]
+      summary: Link WhatsApp Macyourmoo
+      description: |
+        Dipakai widget MooBot untuk tombol "Chat WhatsApp Macyourmoo". Nomor diambil dari
+        `wa_number` di Pengaturan admin; selama belum diisi, `wa_link` = null dan tombol tidak tampil.
+        Di-cache 60 detik (`Cache-Control: public, max-age=60`).
+      security: []
+      responses:
+        '200':
+          description: Link wa.me dengan sapaan, atau null
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [wa_link]
+                properties:
+                  wa_link:
+                    type: string
+                    format: uri
+                    nullable: true
+                    example: 'https://wa.me/6281234567890?text=Halo%20Macyourmoo%2C%20saya%20mau%20tanya.'
 
   /reviews:
     get:

@@ -1,7 +1,5 @@
 import logo from '../assets/landing/logo.webp'
-
-// Handle Instagram di Figma tidak konsisten (desktop @macyourmoo, mobile @mackyourmoo); pastikan ke Nabila.
-const INSTAGRAM = 'macyourmoo'
+import { INSTAGRAM, INSTAGRAM_URL } from '../utils/kontak'
 
 export default function Footer() {
   return (
@@ -13,7 +11,7 @@ export default function Footer() {
       <nav aria-label="Tautan kaki" className="mt-4 flex flex-wrap gap-x-4 gap-y-3 text-[13px] font-semibold lg:mt-0 lg:gap-x-[29px] lg:text-sm">
         <a href="/aturan">Aturan Pemesanan</a>
         <a href="/privasi">Kebijakan Privasi</a>
-        <a href={`https://instagram.com/${INSTAGRAM}`} target="_blank" rel="noopener noreferrer" className="basis-full lg:basis-auto">
+        <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="basis-full lg:basis-auto">
           Instagram @{INSTAGRAM}
         </a>
       </nav>
