@@ -27,6 +27,7 @@ router.use(require('./public/contact')); // GET /contact (link WhatsApp untuk Mo
 router.use('/admin/kitchen', require('./admin/kitchen'));
 router.use('/admin/recap', require('./admin/recap'));
 router.use('/admin/reviews', require('./admin/reviews'));
+router.use('/admin/customers', require('./admin/customers'));
 router.use(require('./public/reviews'));
 router.use(require('./public/orderStatus')); // GET /orders/status/:token
 router.use(require('./public/orders'));
