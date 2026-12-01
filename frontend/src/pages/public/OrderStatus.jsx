@@ -12,11 +12,12 @@ import NotFound from './NotFound'
 const jam = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
 const tglJam = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
 const BADGE = {
-  menunggu_konfirmasi: ['Menunggu Konfirmasi', 'text-[#d97706]', 'bg-[#d97706]'],
+  // Teks memakai warna lebih gelap supaya kontras ≥ 4.5:1 di latar krem/putih; titik tetap warna aslinya
+  menunggu_konfirmasi: ['Menunggu Konfirmasi', 'text-[#92400e]', 'bg-[#d97706]'],
   menunggu_pembayaran: ['Menunggu Pembayaran', 'text-[#2563eb]', 'bg-[#2563eb]'],
   diproses: ['Diproses', 'text-ungu', 'bg-ungu'],
-  selesai: ['Selesai', 'text-[#16a34a]', 'bg-[#16a34a]'],
-  dibatalkan: ['Dibatalkan', 'text-[#dc2626]', 'bg-[#dc2626]'],
+  selesai: ['Selesai', 'text-[#166534]', 'bg-[#16a34a]'],
+  dibatalkan: ['Dibatalkan', 'text-[#b91c1c]', 'bg-[#dc2626]'],
 }
 const URUTAN = ['menunggu_konfirmasi', 'menunggu_pembayaran', 'diproses', 'selesai']
 
@@ -102,7 +103,7 @@ function Langkah({ o }) {
           )
         })}
       </ol>
-      <p className={`mt-2 flex items-center gap-2 rounded-[10px] px-4 py-2.5 text-sm font-semibold text-[#dc2626] xl:ml-4 xl:mt-0 xl:shrink-0 xl:px-3 xl:py-2 ${batal ? 'bg-[#fde8e8]' : 'bg-krem-field'}`}>
+      <p className={`mt-2 flex items-center gap-2 rounded-[10px] px-4 py-2.5 text-sm font-semibold text-[#b91c1c] xl:ml-4 xl:mt-0 xl:shrink-0 xl:px-3 xl:py-2 ${batal ? 'bg-[#fde8e8]' : 'bg-krem-field'}`}>
         <Svg d={I.silang} className="size-4 shrink-0" />
         <span>
           <span className="xl:block">{batal ? 'Pesanan dibatalkan' : 'Dibatalkan'}</span>{' '}
@@ -212,7 +213,8 @@ export default function OrderStatus() {
   return (
     <div className={`min-h-screen bg-krem font-sans text-ungu-gelap ${wa ? 'pb-[96px] lg:pb-0' : ''}`}>
       <div className="hidden lg:block">
-        <Navbar cta={<Link to="/pesan" className="flex h-12 items-center rounded-[10px] bg-ungu-gelap px-5 text-[15px] font-bold text-white">Pesan sekarang</Link>} />
+        {/* Tombol kanan = Tanya MooBot (pembeli di sini sudah memesan; pertanyaan lebih berguna daripada pesan lagi) */}
+        <Navbar />
       </div>
       <header className="flex items-center gap-4 px-5 pb-2 pt-5 lg:hidden">
         <Link to="/" aria-label="Ke beranda"><Svg d={I.kembali} className="size-6" /></Link>

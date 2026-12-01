@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../../api/client'
 import { useAuth } from '../../hooks/useAuth'
@@ -93,6 +93,41 @@ export function NotifLonceng({ r }) {
   return <Popover ikon="lonceng" label="Notifikasi" titik={ada}><Notifikasi r={r} /></Popover>
 }
 
+const SIDEBAR = [...OPERASIONAL, ...PENGATURAN]
+// Isi halaman masuk bergeser dari arah menu yang dipilih: HP mendatar (tab bar bawah), desktop tegak
+// (sidebar). Arah dikunci saat dipasang supaya render ulang (mis. badge dimuat ulang) tidak memotong
+// animasi. Gerak-minimal: tanpa animasi.
+function GeserMasuk({ arahHp, arahDesktop, children }) {
+  const [kelas] = useState(() => [
+    arahHp > 0 ? 'max-lg:motion-safe:animate-geser-kanan' : arahHp < 0 ? 'max-lg:motion-safe:animate-geser-kiri' : '',
+    arahDesktop > 0 ? 'lg:motion-safe:animate-geser-bawah' : arahDesktop < 0 ? 'lg:motion-safe:animate-geser-atas' : '',
+  ].join(' ').trim())
+  return <div className={kelas}>{children}</div>
+}
+
+// Posisi menu sidebar yang aktif (relatif ke <nav>), untuk latar sorot yang meluncur
+function useSorotSidebar(navRef, deps) {
+  const [sorot, setSorot] = useState(null)
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    const ukur = () => {
+      const a = nav.querySelector('a[aria-current="page"]')
+      const n = nav.getBoundingClientRect()
+      if (!a || !n.width) return setSorot((s) => s && { ...s, tampil: false })
+      const r = a.getBoundingClientRect()
+      // animasi baru aktif setelah posisi pertama, supaya tidak meluncur dari atas saat halaman dibuka
+      setSorot((s) => ({ top: r.top - n.top, left: r.left - n.left, width: r.width, height: r.height, tampil: true, animasi: !!s?.tampil }))
+    }
+    ukur()
+    const ro = new ResizeObserver(ukur)
+    ro.observe(nav)
+    return () => ro.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps)
+  return sorot
+}
+
 export default function AdminLayout() {
   const { admin, setAdmin } = useAuth()
   const { pathname } = useLocation()
@@ -102,6 +137,16 @@ export default function AdminLayout() {
   const [tanyaKeluar, setTanyaKeluar] = useState(false)
   const [cari, setCari] = useState('')
   const cariRef = useRef(null)
+  const tabKe = TAB.findIndex((t) => t.to === pathname)
+  const tabLalu = useRef(tabKe)
+  useEffect(() => { if (tabKe >= 0) tabLalu.current = tabKe }, [tabKe])
+  const arah = tabKe >= 0 && tabLalu.current >= 0 ? Math.sign(tabKe - tabLalu.current) : 0
+  const sisiKe = SIDEBAR.findIndex((t) => t.to === pathname)
+  const sisiLalu = useRef(sisiKe)
+  useEffect(() => { if (sisiKe >= 0) sisiLalu.current = sisiKe }, [sisiKe])
+  const arahDesktop = sisiKe >= 0 && sisiLalu.current >= 0 ? Math.sign(sisiKe - sisiLalu.current) : 0
+  const navRef = useRef(null)
+  const sorot = useSorotSidebar(navRef, [pathname, admin])
 
   // Angka badge dan notifikasi; dimuat ulang saat pindah halaman supaya ikut berubah setelah aksi
   useEffect(() => {
@@ -143,7 +188,7 @@ export default function AdminLayout() {
   const navItem = (warnaIkon) => (item) => (
     <li key={item.to}>
       <NavLink to={item.to}
-        className={({ isActive }) => `relative flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[14.5px] tracking-[-0.01em] transition-colors ${isActive ? 'bg-krem-field font-bold text-ungu-gelap before:absolute before:-left-5 before:top-1/2 before:h-8 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-ungu' : 'font-medium text-abu hover:bg-krem-field/60 hover:text-ungu-gelap'}`}>
+        className={({ isActive }) => `relative flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[14.5px] tracking-[-0.01em] transition-colors duration-300 ${isActive ? 'font-bold text-ungu-gelap' : 'font-medium text-abu hover:bg-krem-field/60 hover:text-ungu-gelap'}`}>
         <Ikon d={item.ikon} className={`size-5 shrink-0 ${warnaIkon}`} />
         <span className="flex-1 leading-tight">{item.label}</span>
         {item.badge && badge(ringkasan) && <span className="text-xs font-bold text-ungu-gelap">{badge(ringkasan)}</span>}
@@ -162,7 +207,16 @@ export default function AdminLayout() {
           <img src={logo} alt="" className="h-9 w-auto" />
           <span className="text-[21px] font-extrabold">Macyourmoo</span>
         </Link>
-        <nav aria-label="Menu admin" className="mb-8 mt-8 flex flex-col gap-6">
+        <nav ref={navRef} aria-label="Menu admin" className="relative mb-8 mt-8 flex flex-col gap-6">
+          {/* Latar + garis ungu menu aktif, meluncur ke menu yang dipilih (ukuran = item menu) */}
+          {sorot && (
+            <span aria-hidden="true"
+              className={`pointer-events-none absolute rounded-[12px] bg-krem-field ${sorot.tampil ? '' : 'opacity-0'} ${
+                sorot.animasi ? 'transition-[top,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none' : ''}`}
+              style={{ top: sorot.top, left: sorot.left, width: sorot.width, height: sorot.height }}>
+              <span className="absolute -left-5 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-ungu" />
+            </span>
+          )}
           <div>
             <p className="mb-1.5 px-3 font-lilita text-[19px] leading-none tracking-wide text-ungu">Operasional</p>
             <ul className="flex flex-col gap-1">{OPERASIONAL.map(navItem('text-ungu'))}</ul>
@@ -224,16 +278,23 @@ export default function AdminLayout() {
         )}
 
         <main className={`px-4 pt-4 lg:p-0 ${tabBar ? 'pb-24 lg:pb-0' : 'pb-6'}`}>
-          <Outlet context={{ ...admin, ringkasan, bukaPanduan: () => setPanduan(true), keluar: () => setTanyaKeluar(true), perbaruiAdmin: (ubah) => setAdmin((a) => ({ ...a, ...ubah })) }} />
+          {/* key hanya berganti antar-menu utama, jadi halaman lain (mis. detail pesanan) tidak dipasang ulang */}
+          <GeserMasuk key={tabKe >= 0 || sisiKe >= 0 ? pathname : 'lain'} arahHp={arah} arahDesktop={arahDesktop}>
+            <Outlet context={{ ...admin, ringkasan, bukaPanduan: () => setPanduan(true), keluar: () => setTanyaKeluar(true), perbaruiAdmin: (ubah) => setAdmin((a) => ({ ...a, ...ubah })) }} />
+          </GeserMasuk>
         </main>
       </div>
 
       {/* HP: tab bar bawah di halaman utama */}
       {tabBar && (
         <nav aria-label="Menu admin" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(30,5,77,0.08)] lg:hidden print:hidden">
+          {/* Garis penanda tab aktif (40px, di tengah kolom 20%) meluncur ke tab yang dipilih */}
+          <span aria-hidden="true"
+            className="pointer-events-none absolute top-0 h-1 w-10 rounded-b-full bg-ungu transition-[left] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            style={{ left: `calc(${tabKe * 20 + 10}% - 20px)` }} />
           {TAB.map((t) => (
             <NavLink key={t.to} to={t.to} end={t.end}
-              className={({ isActive }) => `relative flex flex-col items-center gap-1 pb-2.5 pt-3 text-xs font-semibold ${isActive ? 'font-bold text-ungu before:absolute before:top-0 before:h-1 before:w-10 before:rounded-b-full before:bg-ungu' : 'text-abu'}`}>
+              className={({ isActive }) => `relative flex flex-col items-center gap-1 pb-2.5 pt-3 text-xs transition-colors duration-300 ${isActive ? 'font-bold text-ungu' : 'font-semibold text-abu'}`}>
               <span className="relative">
                 <Ikon d={t.ikon} className="size-6" />
                 {t.badge && badge(ringkasan) && <span className="absolute -right-3 -top-1.5 text-[10px] font-bold text-[#dc2626]">{badge(ringkasan)}</span>}

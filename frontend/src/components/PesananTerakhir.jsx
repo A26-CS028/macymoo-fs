@@ -6,7 +6,8 @@ import { labelTanggal, todayJakarta } from '../utils/date'
 // Pita di bawah navbar: pesanan yang pernah dikirim (atau statusnya pernah dibuka) dari perangkat ini,
 // dengan tautan ke halaman status. Tidak tampil bila daftar kosong. Menempel di atas layar saat digulir
 // supaya tetap terlihat; z-40 di bawah modal (z-50) dan toast (z-[60]).
-export default function PesananTerakhir() {
+// diBawahNavbar: menempel tepat di bawah navbar beranda yang juga menempel (tinggi 64px HP, 84px desktop)
+export default function PesananTerakhir({ diBawahNavbar }) {
   const [list, setList] = useState(() => pesananTersimpan(todayJakarta()))
 
   // Tanggal di localStorage bisa basi bila penjual menjadwal ulang: cocokkan dengan server sekali
@@ -29,7 +30,7 @@ export default function PesananTerakhir() {
   }
 
   return (
-    <aside aria-label="Pesananmu" className="sticky top-0 z-40 bg-ungu-gelap text-white shadow-[0_4px_12px_rgba(30,5,77,0.15)]">
+    <aside aria-label="Pesananmu" className={`sticky top-0 z-40 ${diBawahNavbar ? 'top-16 lg:top-[84px]' : ''} bg-ungu-gelap text-white shadow-[0_4px_12px_rgba(30,5,77,0.15)]`}>
       <ul className="mx-auto flex max-w-[1440px] flex-col px-4 py-1.5 lg:px-16">
         {list.map((p) => (
           <li key={p.token} className="flex items-center gap-2.5 py-1.5 text-xs font-semibold sm:gap-3 sm:text-[13px] lg:text-sm">

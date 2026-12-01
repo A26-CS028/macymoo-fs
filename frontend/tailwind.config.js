@@ -30,6 +30,17 @@ export default {
         // Figma "Sorotan Menu" Gerak 1-3: foto samping naik-turun, foto utama membesar-mengecil
         melayang: { '0%, 100%': { transform: 'translateY(0)' }, '33%': { transform: 'translateY(6px)' }, '66%': { transform: 'translateY(2px)' } },
         bernapas: { '0%, 100%': { transform: 'scale(1)' }, '33%': { transform: 'scale(0.97)' }, '66%': { transform: 'scale(1.017)' } },
+        // Tab bar admin HP: isi halaman masuk sedikit dari arah tab yang dipilih. Tanpa fill-mode,
+        // jadi setelah selesai tidak ada transform tersisa (elemen fixed di dalamnya tetap normal)
+        'geser-kanan': { from: { opacity: '0', transform: 'translateX(24px)' }, to: { opacity: '1', transform: 'translateX(0)' } },
+        'geser-kiri': { from: { opacity: '0', transform: 'translateX(-24px)' }, to: { opacity: '1', transform: 'translateX(0)' } },
+        // Sidebar desktop (tegak): menu di bawah -> isi masuk dari bawah, menu di atas -> dari atas
+        'geser-bawah': { from: { opacity: '0', transform: 'translateY(16px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+        'geser-atas': { from: { opacity: '0', transform: 'translateY(-16px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+        // Modal: latar memudar, sheet HP naik dari bawah, popup desktop muncul sedikit membesar
+        'latar-masuk': { from: { opacity: '0' }, to: { opacity: '1' } },
+        'sheet-naik': { from: { transform: 'translateY(100%)' }, to: { transform: 'translateY(0)' } },
+        'pop-masuk': { from: { opacity: '0', transform: 'translateY(8px) scale(0.95)' }, to: { opacity: '1', transform: 'translateY(0) scale(1)' } },
       },
       animation: {
         'teks-putar': 'teks-putar 12s ease-in-out infinite',
@@ -37,6 +48,13 @@ export default {
         ulasan: 'ulasan 30s linear infinite',
         melayang: 'melayang 3.5s ease-in-out infinite',
         bernapas: 'bernapas 3.5s ease-in-out infinite',
+        'geser-kanan': 'geser-kanan 280ms cubic-bezier(0.22,1,0.36,1)',
+        'geser-kiri': 'geser-kiri 280ms cubic-bezier(0.22,1,0.36,1)',
+        'geser-bawah': 'geser-bawah 280ms cubic-bezier(0.22,1,0.36,1)',
+        'geser-atas': 'geser-atas 280ms cubic-bezier(0.22,1,0.36,1)',
+        'latar-masuk': 'latar-masuk 200ms ease-out',
+        'sheet-naik': 'sheet-naik 340ms cubic-bezier(0.22,1,0.36,1)',
+        'pop-masuk': 'pop-masuk 260ms cubic-bezier(0.22,1,0.36,1)',
       },
     },
   },

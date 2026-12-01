@@ -146,7 +146,7 @@ export default function MooBotWidget({ onClose, menus = [] }) {
   const sisa = MAX - text.length
 
   return (
-    <Modal onClose={onClose} hideHeader titleId="judul-moobot"
+    <Modal onClose={onClose} hideHeader titleId="judul-moobot" animasi
       boxClass="flex h-[88vh] w-full flex-col overflow-hidden rounded-t-[24px] bg-krem text-ungu-gelap shadow-xl outline-none lg:h-[min(720px,92vh)] lg:w-[400px] lg:rounded-[24px]">
       {/* Kepala: HP polos di atas krem, desktop pita ungu gelap dengan ikon kuning */}
       <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-[#e9e2d4] lg:hidden" />

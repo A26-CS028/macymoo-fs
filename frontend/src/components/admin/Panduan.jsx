@@ -61,7 +61,7 @@ export default function Panduan({ onClose }) {
   }
 
   return (
-    <Modal title="Panduan Dasbor Macyourmoo" subtitle="Tonton tur lengkapnya, atau baca buku sakunya kapan saja" onClose={onClose} titleId="judul-panduan" width="lg:w-[960px]">
+    <Modal title="Panduan Dasbor Macyourmoo" subtitle="Tonton tur lengkapnya, atau baca buku sakunya kapan saja" onClose={onClose} titleId="judul-panduan" width="lg:w-[960px]" animasi>
       <div className="grid gap-4 lg:grid-cols-[1fr_230px] lg:gap-5">
         <div className="min-w-0">
           <video ref={video} src={VIDEO} poster={POSTER} controls preload="none" playsInline onTimeUpdate={ikutBab}
