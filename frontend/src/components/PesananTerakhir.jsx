@@ -3,7 +3,8 @@ import { pesananTersimpan, lupakanPesanan } from '../utils/pesananku'
 import { labelTanggal, todayJakarta } from '../utils/date'
 
 // Pita di bawah navbar: pesanan yang pernah dikirim dari perangkat ini, dengan tautan ke halaman status.
-// Tidak tampil bila belum pernah memesan dari browser ini.
+// Tidak tampil bila belum pernah memesan dari browser ini. Menempel di atas layar saat digulir supaya
+// tetap terlihat; z-40 di bawah modal (z-50) dan toast (z-[60]).
 export default function PesananTerakhir() {
   const [list, setList] = useState(() => pesananTersimpan(todayJakarta()))
   if (!list.length) return null
@@ -14,7 +15,7 @@ export default function PesananTerakhir() {
   }
 
   return (
-    <aside aria-label="Pesananmu" className="bg-ungu-gelap text-white">
+    <aside aria-label="Pesananmu" className="sticky top-0 z-40 bg-ungu-gelap text-white shadow-[0_4px_12px_rgba(30,5,77,0.15)]">
       <ul className="mx-auto flex max-w-[1440px] flex-col px-4 py-1.5 lg:px-16">
         {list.map((p) => (
           <li key={p.token} className="flex items-center gap-2.5 py-1.5 text-xs font-semibold sm:gap-3 sm:text-[13px] lg:text-sm">
