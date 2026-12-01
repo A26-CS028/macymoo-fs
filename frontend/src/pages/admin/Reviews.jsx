@@ -11,6 +11,62 @@ const tgl = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', h
 // Penanda bantu: kemungkinan nomor HP di komentar (data pribadi)
 const adaNomor = (s) => /(?:\+?62|0)8[\d\s-]{7,}/.test(s || '')
 
+function AnonimkanPelanggan() {
+  const [hp, setHp] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [hasil, setHasil] = useState(null) // { ok, text, codes }
+
+  async function anonimkan(e) {
+    e.preventDefault()
+    const nomor = hp.replace(/[\s-]/g, '')
+    if (!nomor) return
+    if (!window.confirm(`Anonimkan semua pesanan dengan nomor ${hp.trim()}?\n\nNama, nomor HP, dan alamat dihapus permanen dan tidak bisa dikembalikan. Menu, total, dan pembayaran tetap untuk rekap.`)) return
+    setBusy(true); setHasil(null)
+    try {
+      const r = await api('/admin/customers/anonymize', { method: 'POST', body: JSON.stringify({ phone: nomor }) })
+      setHasil({ ok: true, text: `${r.anonymized_orders} pesanan dianonimkan`, codes: r.order_codes })
+      setHp('')
+    } catch (err) {
+      const text = err.status === 404 ? 'Tidak ada pesanan dengan nomor ini. Cek lagi nomornya.'
+        : err.status === 400 ? err.details?.[0]?.message || err.message // mis. "Nomor HP tidak valid. Contoh: …"
+          : err.message // 409: pesanan yang masih berjalan disebut kodenya
+      setHasil({ ok: false, text })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="rounded-[20px] bg-white p-5 lg:p-6" aria-labelledby="judul-anonim">
+      <div className="flex items-start justify-between gap-2">
+        <h2 id="judul-anonim" className="text-lg font-bold">Anonimkan Data Pelanggan</h2>
+        <span className="text-xs font-bold text-ungu">UU PDP</span>
+      </div>
+      <p className="mt-1 text-[13px] font-medium text-abu">Hapus nama, nomor HP, dan alamat atas permintaan pelanggan. Omzet & rekap tetap tersimpan.</p>
+      <form onSubmit={anonimkan}>
+        <label htmlFor="anonim-hp" className="sr-only">Nomor HP pelanggan</label>
+        <div className="relative mt-4">
+          <Ikon d="cari" className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-abu" />
+          <input id="anonim-hp" type="tel" inputMode="tel" autoComplete="off" placeholder="0812-3456-7781" value={hp}
+            onChange={(e) => { setHp(e.target.value); setHasil(null) }}
+            className="h-12 w-full rounded-[12px] bg-krem-field pl-11 pr-4 text-[15px] font-medium outline-none focus:ring-2 focus:ring-ungu/40" />
+        </div>
+        <button type="submit" disabled={busy || !hp.trim()}
+          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#dc2626] text-[15px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
+          <Ikon d="anonim" />{busy ? 'Menganonimkan…' : 'Anonimkan Nomor HP'}
+        </button>
+      </form>
+      <p className="mt-2 text-xs font-semibold text-[#dc2626]">Tindakan permanen. Pesanan yang masih berjalan harus selesai atau dibatalkan dulu.</p>
+      {hasil && (
+        <div role={hasil.ok ? 'status' : 'alert'} className={`mt-4 rounded-[12px] px-4 py-3 text-sm font-bold ${hasil.ok ? 'bg-ungu-gelap text-white' : 'bg-[#fde8e8] text-[#b91c1c]'}`}>
+          {hasil.ok ? `✓ ${hasil.text}` : hasil.text}
+          {hasil.codes?.length > 0 && <p className="mt-1 text-xs font-semibold text-white/80">{hasil.codes.join(', ')}</p>}
+        </div>
+      )}
+    </section>
+  )
+}
+
 export default function Reviews() {
   const [list, setList] = useState(null)
   const [tab, setTab] = useState('pending')
@@ -93,30 +149,10 @@ export default function Reviews() {
           </ul>
         </section>
 
-        {/* Anonimisasi data pelanggan (UU PDP). shortcut: endpoint POST /admin/customers/anonymize belum dibuat; tempatnya disiapkan. */}
-        <div className="flex flex-col gap-4 lg:gap-5">
-          <section className="rounded-[20px] bg-white p-5 lg:p-6" aria-labelledby="judul-anonim">
-            <div className="flex items-start justify-between gap-2">
-              <h2 id="judul-anonim" className="text-lg font-bold">Anonimkan Data Pelanggan</h2>
-              <span className="text-xs font-bold text-ungu">UU PDP</span>
-            </div>
-            <p className="mt-1 text-[13px] font-medium text-abu">Hapus jejak data pribadi atas permintaan pelanggan. Omzet & rekap tetap tersimpan.</p>
-            <label htmlFor="anonim-hp" className="sr-only">Nomor HP pelanggan</label>
-            <div className="relative mt-4">
-              <Ikon d="cari" className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-abu" />
-              <input id="anonim-hp" type="tel" inputMode="tel" disabled placeholder="0812-3456-7781"
-                className="h-12 w-full rounded-[12px] bg-krem-field pl-11 pr-4 text-[15px] font-medium outline-none disabled:cursor-not-allowed" />
-            </div>
-            <button type="button" disabled title="Segera: endpoint anonimisasi belum tersedia"
-              className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#dc2626] text-[15px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
-              <Ikon d="anonim" />Anonimkan Nomor HP
-            </button>
-            <p className="mt-2 text-xs font-semibold text-[#dc2626]">Tindakan permanen dan tercatat di riwayat · fitur segera tersedia</p>
-          </section>
-          <section className="rounded-[20px] bg-white p-5 lg:p-6" aria-labelledby="judul-riwayat-anonim">
-            <h2 id="judul-riwayat-anonim" className="text-lg font-bold">Riwayat anonimisasi</h2>
-            <p className="mt-2 text-sm font-medium text-abu">Belum ada.</p>
-          </section>
+        {/* Anonimisasi data pelanggan (UU PDP, KF "Anonimkan data"): nama, HP, alamat dikosongkan di semua pesanan
+            dengan nomor itu. Tidak ada tabel riwayat; pesanan yang sudah dianonimkan tampil "Dianonimkan". */}
+        <div>
+          <AnonimkanPelanggan />
         </div>
       </div>
     </div>

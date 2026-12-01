@@ -1615,8 +1615,13 @@ paths:
       tags: [Admin - Tambahan]
       summary: Anonimkan data berdasarkan nomor HP
       description: |
-        Nama, HP, dan alamat dikosongkan di semua pesanan dengan nomor itu; menu dan total tetap
-        untuk rekap. Tidak ada pesanan dengan nomor itu -> 404.
+        Nama, HP, dan alamat dikosongkan di semua pesanan dengan nomor itu; menu, catatan, total,
+        dan pembayaran tetap untuk rekap. Nomor dinormalkan seperti saat pesanan dibuat
+        (`08…`, `+62…`, `62…` -> `62…`). Tidak ada pesanan dengan nomor itu -> 404.
+        Masih ada pesanan `menunggu_konfirmasi`, `menunggu_pembayaran`, atau `diproses` dengan nomor
+        itu -> 409 `ORDERS_ACTIVE` (kodenya disebut di `message` dan `details`) dan tidak ada yang diubah;
+        pesanan itu perlu selesai atau dibatalkan dulu karena masih butuh alamat dan nomor WhatsApp.
+        Tidak ada tabel riwayat: pesanan yang sudah dianonimkan dikenali dari `customer_name` kosong.
       security:
         - cookieAuth: []
       requestBody:
@@ -1636,16 +1641,24 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [anonymized_orders]
+                required: [anonymized_orders, order_codes]
                 properties:
                   anonymized_orders:
                     type: integer
+                    example: 2
+                  order_codes:
+                    type: array
+                    items:
+                      type: string
+                    example: [MYM-AAAAA, MYM-BBBBB]
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 
   /admin/recap:
     get:
