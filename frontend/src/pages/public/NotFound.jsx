@@ -4,7 +4,7 @@ import logo from '../../assets/landing/logo.webp'
 import pola from '../../assets/landing/pola-brokoli.svg'
 
 // 404 (Figma: Token 404 desktop/HP). token=true untuk link status yang salah; selain itu halaman umum.
-// shortcut: tombol "Tanya Nabila via WA" dari desain belum ada karena nomor Nabila belum punya endpoint publik.
+// shortcut: tombol "Tanya via WA" dari desain belum dibuat; nomornya sudah tersedia di GET /contact (dipakai MooBot).
 export default function NotFound({ token = false }) {
   return (
     <div className="flex min-h-screen flex-col bg-krem font-sans text-ungu-gelap">

@@ -23,9 +23,11 @@ const byId = (id) => db.admins.find((a) => a.id === Number(id));
 const byEmail = (e) => db.admins.find((a) => a.email && a.email.toLowerCase() === e && a.email_verified_at);
 
 // Pool palsu: meniru tepat query yang dipakai route akun dan auth
+const log = [];
 const pool = {
   query: async (sql, p = []) => {
     const q = sql.replace(/\s+/g, ' ');
+    log.push(q);
     if (q.includes('INTO rate_limits')) return { rows: [{ hits: 1 }] };
     if (q.startsWith('SELECT id, username, password_changed_at FROM admin_users')) return { rows: byId(p[0]) ? [byId(p[0])] : [] };
     if (q.startsWith('SELECT id, username, password_hash FROM admin_users WHERE username')) return { rows: db.admins.filter((a) => a.username === p[0]) };
@@ -212,6 +214,13 @@ test('lupa kata sandi: kode ke email terverifikasi, reset, sesi lama keluar, log
   assert.equal(login.status, 200);
   const cookieBaru = login.headers.get('set-cookie').split(';')[0];
   assert.equal((await call('GET', '/admin/account', undefined, cookieBaru)).status, 200);
+});
+
+test('reset kata sandi: email tidak terdaftar tetap menjalankan query kode, jadi lama respons tidak membocorkan email admin', async () => {
+  const mulai = log.length;
+  const r = await call('POST', '/auth/reset-password', { email: 'tidak-ada@contoh.id', code: '123456', new_password: 'sandi-baru-456' }, null);
+  assert.equal(r.status, 400);
+  assert.ok(log.slice(mulai).some((q) => q.startsWith('UPDATE admin_codes SET attempts')));
 });
 
 test('ganti kata sandi: perangkat ini dapat sesi baru, sesi lain keluar, kode reset aktif gugur', async () => {

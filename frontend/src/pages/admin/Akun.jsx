@@ -188,11 +188,10 @@ export default function Akun() {
     return () => clearTimeout(t)
   }, [notice])
 
-  // Perbarui data di halaman ini dan nama di header dasbor
   const saved = (ubah, pesan) => {
     if (ubah) {
       setAkun((a) => ({ ...a, ...ubah }))
-      if (ubah.username) admin.perbaruiAdmin?.({ username: ubah.username })
+      if (ubah.username) admin.perbaruiAdmin({ username: ubah.username })
     }
     setNotice(pesan)
   }

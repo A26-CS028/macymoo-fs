@@ -42,4 +42,4 @@ async function pakaiKode(db, { adminId, purpose, kode }) {
   return baris.email;
 }
 
-module.exports = { terbitkanKode, pakaiKode, hashKode, buatKode, kodeSalah, BERLAKU_MS, MAKS_SALAH };
+module.exports = { terbitkanKode, pakaiKode, kodeSalah };

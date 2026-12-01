@@ -277,7 +277,7 @@ paths:
                   balance_due: 107000
                   refund_due: 0
                   shipping_pending: false
-                wa_link: https://wa.me/6281200000000?text=Halo%20Kak%20Nabila%2C%20saya%20sudah%20pesan%20dengan%20kode%20MYM-7K2QF
+                wa_link: https://wa.me/6281200000000?text=Halo%20Kak%2C%20saya%20sudah%20pesan%20dengan%20kode%20MYM-7K2QF
                 created_at: '2026-11-12T10:15:00+07:00'
         '400':
           $ref: '#/components/responses/BadRequest'
@@ -656,6 +656,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '409':
           $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
 
   /admin/account/password:
     patch:
@@ -681,6 +683,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
 
   /admin/account/email:
     post:
@@ -702,12 +706,26 @@ paths:
       responses:
         '202':
           description: Kode dikirim
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sent_to: { type: string, format: email }
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '409':
           $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          description: Pengiriman email belum diatur atau gagal (EMAIL_UNAVAILABLE)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
   /admin/account/email/verify:
     post:
@@ -731,6 +749,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
 
   # ---------------------------------------------------------------------------
   # ADMIN: PESANAN
@@ -2616,9 +2636,9 @@ components:
           format: uri
           nullable: true
           description: |
-            Tombol Kabari Nabila: link `wa.me` ke `wa_number` di Pengaturan admin, teks berisi kode pesanan.
+            Tombol Kabari Macyourmoo: link `wa.me` ke `wa_number` di Pengaturan admin, teks berisi kode pesanan.
             `null` bila `wa_number` belum diisi; frontend menyembunyikan tombolnya.
-          example: https://wa.me/6281200000000?text=Halo%20Kak%20Nabila%2C%20saya%20sudah%20pesan%20dengan%20kode%20MYM-7K2QF
+          example: https://wa.me/6281200000000?text=Halo%20Kak%2C%20saya%20sudah%20pesan%20dengan%20kode%20MYM-7K2QF
         created_at:
           type: string
           format: date-time
@@ -2846,7 +2866,7 @@ components:
           type: string
           nullable: true
           pattern: '^62[0-9]{8,13}$'
-          description: Nomor WhatsApp Nabila untuk tombol Kabari Nabila (`wa.me`). Hanya angka, awalan 62. Boleh tampil di link publik. Kirim `null` untuk menghapus; bila `null`, tombol disembunyikan.
+          description: Nomor WhatsApp Macyourmoo untuk tombol Kabari Macyourmoo dan tombol WhatsApp di MooBot (`wa.me`). Hanya angka, awalan 62. Boleh tampil di link publik. Kirim `null` untuk menghapus; bila `null`, tombol disembunyikan.
           example: '6281200000000'
     ClosedDate:
       type: object
