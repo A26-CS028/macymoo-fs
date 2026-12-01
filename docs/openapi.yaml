@@ -138,7 +138,7 @@ paths:
                       - { id: 4, menu_id: 1, option_group: keju, name: Tambah keju, extra_price: 3000 }
                   - id: 2
                     name: Nutrimac
-                    description: Mac & cheese, brokoli, dada ayam panggang
+                    description: Mac & cheese, brokoli, ayam panggang
                     price: 37000
                     photo_url: https://example.com/menu-2.jpg
                     is_available: true

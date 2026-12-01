@@ -14,7 +14,7 @@ const opsi = (menuId, startId, ayam) => [
 // photo_url null: frontend memakai foto bawaan dari src/assets/menu
 const MENUS = [
   { id: 1, name: 'Mackster', description: 'Mac & cheese, saus keju kornet', price: 35000, photo_url: null, is_available: true, options: opsi(1, 1, false) },
-  { id: 2, name: 'Nutrimac', description: 'Mac & cheese, brokoli, dada ayam panggang', price: 37000, photo_url: null, is_available: true, options: opsi(2, 5, true) },
+  { id: 2, name: 'Nutrimac', description: 'Mac & cheese, brokoli, ayam panggang', price: 37000, photo_url: null, is_available: true, options: opsi(2, 5, true) },
   { id: 3, name: 'Wraphoria', description: 'Mac & cheese dan ayam krispi dalam tortila', price: 27000, photo_url: null, is_available: true, options: opsi(3, 13, true) },
   { id: 4, name: 'Mac Bites', description: '4 bites berbalut paper rice, isian ayam krispi, saus keju', price: 25000, photo_url: null, is_available: true, options: opsi(4, 19, true) },
 ]
