@@ -63,11 +63,11 @@ export default function OrderDetail() {
   const done = useCallback((_, text) => { setModal(null); setNotice({ text }); load() }, [load])
   const close = useCallback(() => setModal(null), [])
 
-  async function aksi(key, path, opts, text) {
+  async function aksi(key, path, opts, text, extra) {
     setBusy(key); setNotice(null)
     try {
       const res = await api(path, opts)
-      setNotice({ text: typeof text === 'function' ? text(res) : text, wa: res?.wa_link })
+      setNotice({ text: typeof text === 'function' ? text(res) : text, wa: res?.wa_link, ...extra })
       load()
     } catch (e) {
       setNotice({ error: e.message })
@@ -86,6 +86,14 @@ export default function OrderDetail() {
   const bisaBayar = tertagih || (o.status === 'dibatalkan' && t.paid_net > 0)
   const belumTerkirim = o.deliveries.filter((d) => d.delivery_status !== 'terkirim').length
   const multi = o.deliveries.length > 1
+  const pdfUrl = `${API}/admin/orders/${o.id}/invoice.pdf`
+
+  function revisiInvoice() {
+    const akhir = o.invoices.at(-1)
+    const baru = `${akhir.invoice_no}-v${akhir.revision + 1}`
+    if (!window.confirm(`Terbitkan revisi invoice ${akhir.display_no}?\n\nNomornya menjadi ${baru}. Pakai bila isi pesanan berubah setelah invoice dikirim ke pelanggan. Revisi tidak bisa dibatalkan.`)) return
+    aksi('revisi', `/admin/orders/${o.id}/invoice/revise`, { method: 'POST' }, (r) => `Invoice ${r.display_no} terbit`, { pdf: pdfUrl })
+  }
 
   return (
     <div className="mx-auto max-w-[1180px] pb-10">
@@ -120,7 +128,7 @@ export default function OrderDetail() {
           )}
           {/* Pesanan dibatalkan tidak mendapat invoice baru; invoice yang terbit sebelum batal tetap bisa diunduh */}
           {sudahKonfirmasi && (o.status !== 'dibatalkan' || o.invoices.length > 0) && (
-            <a href={`${API}/admin/orders/${o.id}/invoice.pdf`} target="_blank" rel="noopener" className={`${kelasTombol('putih')} text-ungu-gelap`}>Invoice PDF</a>
+            <a href={pdfUrl} target="_blank" rel="noopener" className={`${kelasTombol('putih')} text-ungu-gelap`}>Invoice PDF</a>
           )}
           {aktif && <Button varian="putih" onClick={() => setModal('jadwal')}>Jadwal ulang</Button>}
           {aktif && <Button varian="putih" onClick={() => setModal('batal')} className="text-[#dc2626]">Batalkan</Button>}
@@ -131,6 +139,7 @@ export default function OrderDetail() {
         <div role={notice.error ? 'alert' : 'status'} className={`mt-4 flex flex-wrap items-center gap-3 rounded-[10px] px-4 py-3 text-sm font-bold ${notice.error ? 'bg-[#fde8e8] text-[#b91c1c]' : 'bg-ungu-gelap text-white'}`}>
           {notice.error || `✓ ${notice.text}`}
           {notice.wa && <a href={notice.wa} target="_blank" rel="noopener" className="rounded-lg bg-kuning px-3 py-1.5 text-ungu-gelap">Kirim lewat WhatsApp</a>}
+          {notice.pdf && <a href={notice.pdf} target="_blank" rel="noopener" className="rounded-lg bg-kuning px-3 py-1.5 text-ungu-gelap">Buka invoice PDF</a>}
         </div>
       )}
 
@@ -233,7 +242,19 @@ export default function OrderDetail() {
                 ))}
               </ul>
             )}
-            {o.invoices.length > 0 && <p className="mt-3 text-xs font-semibold text-abu-label">Invoice {o.invoices.at(-1).display_no}</p>}
+            {o.invoices.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-abu-label">
+                <span>Invoice {o.invoices.at(-1).display_no}</span>
+                {/* Revisi dipakai bila isi pesanan berubah setelah invoice dikirim. Nomor tetap, akhiran -v2, -v3, dst.
+                    Pesanan dibatalkan tidak direvisi; invoice lamanya tetap bisa diunduh. */}
+                {o.status !== 'dibatalkan' && (
+                  <button type="button" disabled={busy === 'revisi'} onClick={revisiInvoice}
+                    className="font-bold text-kuning underline underline-offset-2 disabled:cursor-wait disabled:opacity-60">
+                    {busy === 'revisi' ? 'Menerbitkan…' : 'Terbitkan revisi'}
+                  </button>
+                )}
+              </div>
+            )}
           </section>
         </div>
       </div>
