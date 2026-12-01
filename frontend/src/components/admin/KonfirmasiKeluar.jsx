@@ -8,7 +8,7 @@ import macBites from '../../assets/menu/mac-bites.webp'
 export default function KonfirmasiKeluar({ username, onBatal, onKeluar }) {
   const [keluar, setKeluar] = useState(false)
   return (
-    <Modal onClose={onBatal} hideHeader titleId="judul-keluar" width="lg:w-[440px]">
+    <Modal onClose={onBatal} hideHeader titleId="judul-keluar" width="lg:w-[440px]" animasi>
       <div className="flex flex-col items-center text-center">
         <div className="relative mt-2 flex size-28 items-center justify-center">
           <span className="absolute inset-0 animate-pulse rounded-full bg-kuning/30" aria-hidden="true" />

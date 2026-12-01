@@ -99,10 +99,18 @@ export default function MenuOptions({ menu, sel, onChange }) {
           <div className="w-full lg:w-auto">
           <GroupLabel id={`ayam-${menu.id}`} title="Bagian ayam" />
           {/* Dua tombol sama lebar. Mobile: selebar kartu. Desktop: 88px per tombol supaya muat di samping Tingkat pedas */}
-          <div role="radiogroup" aria-labelledby={`ayam-${menu.id}`} className="flex gap-1 rounded-[10px] bg-krem-field p-1">
+          <div role="radiogroup" aria-labelledby={`ayam-${menu.id}`} className="relative flex gap-1 rounded-[10px] bg-krem-field p-1">
+            {/* Latar ungu pilihan aktif meluncur ke tombol yang dipilih. Lebarnya = satu tombol
+                (lebar isi dikurangi celah 4px, dibagi jumlah tombol); geser = indeks × (lebar sendiri + celah) */}
+            <span aria-hidden="true"
+              className="pointer-events-none absolute inset-y-1 left-1 rounded-lg bg-ungu-gelap transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              style={{
+                width: `calc((100% - 8px - ${4 * (ayam.length - 1)}px) / ${ayam.length})`,
+                transform: `translateX(calc(${Math.max(0, ayam.findIndex((o) => o.id === s.ayam))} * (100% + 4px)))`,
+              }} />
             {ayam.map((o) => (
               <button key={o.id} type="button" role="radio" aria-checked={s.ayam === o.id} onClick={() => set({ ayam: o.id })}
-                className={`h-[34px] flex-1 rounded-lg text-[13px] font-bold lg:w-[88px] lg:flex-none ${s.ayam === o.id ? 'bg-ungu-gelap text-white' : 'text-abu'}`}>
+                className={`relative h-[34px] flex-1 rounded-lg text-[13px] font-bold transition-colors duration-300 lg:w-[88px] lg:flex-none ${s.ayam === o.id ? 'text-white' : 'text-abu'}`}>
                 {o.name.replace(/^ayam\s+/i, '').replace(/^./, (c) => c.toUpperCase())}
               </button>
             ))}
