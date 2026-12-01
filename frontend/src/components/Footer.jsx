@@ -3,7 +3,7 @@ import { INSTAGRAM, INSTAGRAM_URL } from '../utils/kontak'
 
 export default function Footer() {
   return (
-    <footer className="bg-ungu-gelap px-5 pb-8 pt-7 text-white lg:flex lg:h-[116px] lg:items-center lg:justify-between lg:px-16 lg:py-0">
+    <footer data-nav="ungu" className="bg-ungu-gelap px-5 pb-8 pt-7 text-white lg:flex lg:h-[116px] lg:items-center lg:justify-between lg:px-16 lg:py-0">
       <a href="/" className="flex items-center gap-2.5">
         <img src={logo} alt="" className="h-[30px] w-[37px] object-contain lg:h-9 lg:w-[45px]" />
         <span className="text-[17px] font-extrabold lg:text-xl">Macyourmoo</span>

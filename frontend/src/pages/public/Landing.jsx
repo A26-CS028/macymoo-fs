@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useSessionState } from '../../hooks/useSessionState'
-import OrderForm from '../../components/OrderForm'
 import { api } from '../../api/client'
 import { rupiah } from '../../utils/format'
 import { menuPhoto, fallbackToLocal } from '../../utils/menuPhoto'
@@ -10,7 +9,6 @@ import MenuCard from '../../components/MenuCard'
 import Footer from '../../components/Footer'
 import Reviews from '../../components/Reviews'
 import Lengkung from '../../components/Lengkung'
-import MooBotWidget from '../../components/MooBotWidget'
 import PesananTerakhir from '../../components/PesananTerakhir'
 import heroDesktop from '../../assets/landing/hero-desktop-kuning.webp'
 import heroMobile from '../../assets/landing/hero-mobile-kuning.webp'
@@ -18,6 +16,10 @@ import menuDesktop from '../../assets/landing/menu-desktop.webp'
 import menuMobile from '../../assets/landing/menu-mobile.webp'
 import gelombang from '../../assets/landing/gelombang.svg'
 import iconArrow from '../../assets/landing/icon-arrow-right.svg'
+
+// Form pre-order desktop (di bawah lipatan) dan MooBot (dibuka lewat tombol) tidak perlu ikut JS awal beranda
+const OrderForm = lazy(() => import('../../components/OrderForm'))
+const MooBotWidget = lazy(() => import('../../components/MooBotWidget'))
 
 // Animasi teks-putar (tailwind.config.js) dibuat untuk tepat 5 baris.
 const teksPutar = (menus) => [
@@ -77,7 +79,7 @@ function Sorotan({ menus, active, setActive, slots }) {
           style={{ animationDelay: `${-slot * 0.6}s` }}>
           <button type="button" onClick={() => setActive(i)} disabled={mati}
             aria-label={main ? undefined : `Lihat ${menu.name}`}
-            className={`flex-none transition-all duration-700 ease-in-out ${s.img}`}>
+            className={`flex-none transition-all duration-700 ease-in-out enabled:hover:brightness-110 ${s.img}`}>
             <img src={menuPhoto(menu)} onError={fallbackToLocal(menu)} alt={main ? `Foto ${menu.name}` : ''}
               className={`size-full object-contain transition-[filter] duration-700 ${
                 main ? 'drop-shadow-[0_30px_40px_rgba(30,5,77,0.28)]' : ''}`} />
@@ -102,7 +104,7 @@ function Hero({ menus }) {
   const teks = teksPutar(menus)
 
   return (
-    <section className="relative h-[788px] overflow-hidden bg-kuning lg:h-[680px]">
+    <section data-nav="kuning" className="relative h-[788px] overflow-hidden bg-kuning lg:h-[680px]">
       <picture>
         <source media="(min-width: 1024px)" srcSet={heroDesktop} />
         <img src={heroMobile} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover object-top" />
@@ -169,6 +171,14 @@ export default function Landing() {
   const [, setLastOrder] = useSessionState('mm-pesanan-terakhir', null)
   const [mooBot, setMooBot] = useState(false)
   const navigate = useNavigate()
+  // Bagian Pre-order hanya tampil di desktop (lg); di HP form ada di /pesan, jadi jangan diunduh/dirender
+  const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const ubah = (e) => setDesktop(e.matches)
+    mq.addEventListener('change', ubah)
+    return () => mq.removeEventListener('change', ubah)
+  }, [])
 
   function loadMenus() {
     setStatus('loading')
@@ -197,14 +207,14 @@ export default function Landing() {
 
   return (
     <div className={`bg-krem font-sans text-ungu-gelap ${porsi ? 'pb-[92px] lg:pb-0' : ''}`}>
-      <Navbar onMooBot={() => setMooBot(true)} />
-      <PesananTerakhir />
-      {mooBot && <MooBotWidget menus={menus} onClose={() => setMooBot(false)} />}
+      <Navbar onMooBot={() => setMooBot(true)} menempel />
+      <PesananTerakhir diBawahNavbar />
+      {mooBot && <Suspense><MooBotWidget menus={menus} onClose={() => setMooBot(false)} /></Suspense>}
       <main>
         <Hero menus={menus} />
         <Reviews />
 
-        <section id="menu" className="relative scroll-mt-4 overflow-hidden bg-kuning px-5 pb-[110px] pt-[72px] lg:px-16 lg:pb-[200px] lg:pt-[150px]">
+        <section id="menu" data-nav="kuning" className="relative scroll-mt-[72px] overflow-hidden lg:scroll-mt-[100px] bg-kuning px-5 pb-[110px] pt-[72px] lg:px-16 lg:pb-[200px] lg:pt-[150px]">
           <picture>
             <source media="(min-width: 1024px)" srcSet={menuDesktop} />
             <img src={menuMobile} alt="" className="absolute inset-0 size-full object-cover object-top" />
@@ -250,14 +260,16 @@ export default function Landing() {
         </section>
 
         {/* Form pre-order desktop (Figma: bagian "Pre-order"); di HP form ada di halaman /pesan */}
-        <section id="pre-order" className="hidden scroll-mt-4 bg-krem px-16 pb-24 pt-10 lg:block" aria-labelledby="judul-preorder">
+        <section id="pre-order" data-nav="krem" className="hidden scroll-mt-4 bg-krem lg:scroll-mt-[100px] px-16 pb-24 pt-10 lg:block" aria-labelledby="judul-preorder">
           <div className="mx-auto max-w-[1312px]">
             <div className="mb-7 flex items-end justify-between">
               <h2 id="judul-preorder" className="font-lilita text-[56px] leading-[1.15]">Pre-order</h2>
               <p className="text-base font-bold text-abu">Tanpa login · paling lambat H-1 · area Jakarta</p>
             </div>
-            <OrderForm menus={menus} cart={cart} setCart={setCart}
-              onSubmitted={(order, context) => { setLastOrder({ order, context }); navigate('/pesanan/terkirim', { state: { order, context } }) }} />
+            {desktop && <Suspense>
+              <OrderForm menus={menus} cart={cart} setCart={setCart}
+                onSubmitted={(order, context) => { setLastOrder({ order, context }); navigate('/pesanan/terkirim', { state: { order, context } }) }} />
+            </Suspense>}
           </div>
         </section>
       </main>
