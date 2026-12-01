@@ -2,22 +2,15 @@ const express = require('express');
 const pool = require('../../db/pool');
 const { calculateOrder } = require('../../services/pricing');
 const { publicToken, orderCode } = require('../../services/token');
-const { waLink } = require('../../services/waLink');
+const { waLink, statusLink } = require('../../services/waLink');
 const { labelItems } = require('../../services/aiClient');
 const rateLimit = require('../../middleware/rateLimit');
 const validate = require('../../middleware/validate');
 const verifyTurnstile = require('../../middleware/turnstile');
 const { publicOrderCreate } = require('../../validators/order');
 const { httpError } = require('../../middleware/errorHandler');
-const { frontendOrigin } = require('../../config/env');
 
 const router = express.Router();
-
-// " Status pesanan: https://.../s/<token>" atau kosong bila FRONTEND_ORIGIN belum diisi
-function statusLink(token) {
-  const base = (frontendOrigin || '').replace(/\/$/, '');
-  return base ? ` Status pesanan: ${base}/s/${token}` : '';
-}
 
 async function createOrder(body) {
   const client = await pool.connect();

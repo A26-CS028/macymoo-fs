@@ -61,3 +61,9 @@ test('filter daftar pesanan: status dan tanggal divalidasi', () => {
   assert.deepStrictEqual(fields(check(listQuery, { status: 'hilang' })), ['status']);
   assert.deepStrictEqual(fields(check(listQuery, { date: '20-11-2026' })), ['date']);
 });
+
+test('labelTanggal untuk pesan WA', () => {
+  const { labelTanggal } = require('../src/utils/date');
+  assert.strictEqual(labelTanggal('2026-12-04'), 'Jum, 4 Des');
+  assert.strictEqual(labelTanggal('2026-11-30'), 'Sen, 30 Nov');
+});
