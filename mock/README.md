@@ -1,8 +1,6 @@
-# mock: server tiruan macymoo
+# Server tiruan macymoo
 
-Server tiruan yang dibuat otomatis dari `docs/openapi.yaml` memakai [Prism](https://github.com/stoplightio/prism).
-Tidak ada kode dan tidak ada database: jawaban diambil dari `example` di kontrak, atau dibuat dari skemanya.
-Dipakai FS, AI, dan DS supaya bisa mulai integrasi sebelum backend asli jadi.
+Server tiruan ini dibuat otomatis dari `docs/openapi.yaml` dengan [Prism](https://github.com/stoplightio/prism). Tidak ada kode dan tidak ada database. Jawabannya diambil dari `example` di kontrak, atau dibuat dari skemanya. Path FS, AI, dan DS memakainya untuk mulai integrasi tanpa menunggu backend asli.
 
 ## Menjalankan
 
@@ -14,12 +12,12 @@ npm install
 npm start
 ```
 
-Server jalan di `http://localhost:4010`. Kontrak dibaca ulang otomatis saat `docs/openapi.yaml` berubah.
+Server berjalan di `http://localhost:4010`. Kontrak dibaca ulang otomatis saat `docs/openapi.yaml` berubah.
 
 | Perintah | Isi jawaban |
 |---|---|
-| `npm start` | Tetap: `example` dari kontrak; kalau tidak ada, nilai contoh dari skema (`"string"`, `0`) |
-| `npm run start:dynamic` | Acak tiap permintaan, tetap sesuai skema |
+| `npm start` | Tetap: `example` dari kontrak. Kalau tidak ada, nilai contoh dari skema (`"string"`, `0`) |
+| `npm run start:dynamic` | Acak di tiap permintaan, tetap sesuai skema |
 
 ## Alamat
 
@@ -66,14 +64,12 @@ curl -X POST http://localhost:4010/moobot/chat \
   -d '{"message":"halo","turnstile_token":"apa-saja"}'
 ```
 
-Berguna untuk menguji tampilan gagal: 404 token salah, 409 transisi tidak sah, 429 rate limit, 503 AI gagal.
+Cocok untuk menguji tampilan gagal: 404 token salah, 409 transisi tidak sah, 429 rate limit, 503 AI gagal.
 
 ## Batasan
 
-- Request divalidasi terhadap kontrak: body yang salah bentuk dibalas 400. Aturan bisnis tidak dicek
-  (tanggal sebelum besok, tanggal tutup, menu habis, Turnstile, transisi status).
-- Tidak menyimpan apa pun: `POST /orders` selalu membalas contoh yang sama, dan token apa saja (minimal 32 karakter) dianggap ada.
-- Nilai cookie dan secret tidak diperiksa, hanya keberadaannya. Login tidak menyetel cookie sungguhan.
-- Endpoint tanpa `example` di kontrak membalas nilai contoh dari skema. Kalau butuh data yang masuk akal,
-  tambahkan `example` di `docs/openapi.yaml`, jangan di folder ini.
+- Request divalidasi terhadap kontrak, jadi body yang salah bentuk dibalas 400. Aturan bisnis tidak dicek: tanggal sebelum besok, tanggal tutup, menu habis, Turnstile, dan transisi status lolos begitu saja.
+- Tidak ada yang tersimpan. `POST /orders` selalu membalas contoh yang sama, dan token apa saja (minimal 32 karakter) dianggap ada.
+- Yang diperiksa hanya keberadaan cookie dan secret, bukan nilainya. Login tidak menyetel cookie sungguhan.
+- Endpoint tanpa `example` di kontrak membalas nilai contoh dari skema. Kalau butuh data yang lebih masuk akal, tambahkan `example` di `docs/openapi.yaml`, bukan di folder ini.
 - Endpoint PDF dan Excel membalas 200 dengan isi contoh, bukan file sungguhan.
