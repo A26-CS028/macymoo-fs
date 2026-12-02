@@ -27,6 +27,7 @@ function Kalender({ closed, onToggle, busy }) {
   const offset = (new Date(`${first}T00:00:00Z`).getUTCDay() + 6) % 7 // Senin = 0
   const geser = (n) => setBulan(new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7))
   const judul = new Date(`${first}T00:00:00Z`).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const tutupBulanIni = closed.filter((c) => c.closed_date.startsWith(bulan)).length
 
   return (
     <div>
@@ -48,10 +49,11 @@ function Kalender({ closed, onToggle, busy }) {
           return (
             <button key={d} type="button" disabled={lewat || kini || busy === d} onClick={() => onToggle(d, tutup)}
               aria-pressed={!!tutup} aria-label={`${labelTanggal(d).panjang}${tutup ? ', ditutup. Klik untuk membuka' : lewat ? ', sudah lewat' : kini ? ', hari ini' : ', buka. Klik untuk menutup'}`}
-              className={`flex h-11 items-center justify-center rounded-[10px] text-[15px] font-semibold transition-colors lg:h-12 ${
-                kini ? 'bg-kuning font-extrabold' : tutup ? 'bg-[#e8dcc6] font-bold text-[#dc2626] line-through hover:bg-[#dccdb2]' : lewat ? 'text-abu' : 'bg-krem-field hover:bg-[#ece4d6]'
+              className={`flex h-11 flex-col items-center justify-center rounded-[10px] text-[15px] font-semibold leading-none transition-colors lg:h-12 ${
+                kini ? 'bg-kuning font-extrabold' : tutup ? 'bg-[#dc2626] font-bold text-white hover:bg-[#b91c1c]' : lewat ? 'text-abu' : 'bg-krem-field hover:bg-[#ece4d6]'
               } ${busy === d ? 'animate-pulse' : ''}`}>
               {Number(d.slice(8))}
+              {tutup && <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wide lg:text-[10px]">Tutup</span>}
             </button>
           )
         })}
@@ -59,7 +61,12 @@ function Kalender({ closed, onToggle, busy }) {
       <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-abu">
         <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-kuning" />Hari ini</span>
         <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-krem-field ring-1 ring-[#e4dccb]" />Buka</span>
-        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#e8dcc6]" />Tutup</span>
+        <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#dc2626]" />Tutup</span>
+      </p>
+      <p className="mt-2 text-xs font-semibold text-ungu-gelap" aria-live="polite">
+        {tutupBulanIni
+          ? `${tutupBulanIni} tanggal ditutup bulan ini · klik tanggal merah untuk membuka lagi`
+          : 'Belum ada tanggal ditutup bulan ini · klik tanggal untuk menutup'}
       </p>
     </div>
   )
@@ -165,7 +172,7 @@ export default function Settings() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[26px] font-extrabold max-lg:hidden lg:text-[30px]">Bank, QRIS & Tutup Tanggal</h1>
-          <p className="text-sm font-medium text-abu max-lg:hidden">Atur cara bayar dan tanggal Nabila tidak menerima pesanan</p>
+          <p className="text-sm font-medium text-abu max-lg:hidden">Atur cara bayar dan tanggal Macyourmoo tidak menerima pesanan</p>
         </div>
         <Button type="submit" memuat={saving} teksMemuat="Menyimpan…" disabled={!berubah} className="hidden h-11 lg:inline-flex">Simpan Pengaturan</Button>
       </div>
@@ -174,7 +181,7 @@ export default function Settings() {
       {error && <div className="mt-4"><ErrorBox error={error} /></div>}
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[290fr_320fr_480fr] lg:gap-5">
-        {/* Rekening bank + nomor WA (tombol Kabari Nabila) */}
+        {/* Rekening bank + nomor WA (tombol Kabari Macyourmoo dan WhatsApp MooBot) */}
         <section className={`${kartu} order-3 flex flex-col lg:order-none`} aria-labelledby="judul-rekening">
           <h2 id="judul-rekening" className="text-lg font-bold">Rekening Bank</h2>
           <p className="hidden text-[13px] font-medium text-abu lg:block">Tampil di halaman tagihan pelanggan</p>
@@ -203,12 +210,12 @@ export default function Settings() {
             </div>
             <div>
               <label htmlFor="pemilik" className={labelCls}>Atas nama</label>
-              <input id="pemilik" className={fieldCls} maxLength={100} value={form.bank_account_holder} onChange={set('bank_account_holder')} placeholder="Nabila Putri" />
+              <input id="pemilik" className={fieldCls} maxLength={100} value={form.bank_account_holder} onChange={set('bank_account_holder')} placeholder="Nama pemilik rekening" />
             </div>
             <div>
-              <label htmlFor="wa" className={labelCls}>Nomor WhatsApp Nabila</label>
+              <label htmlFor="wa" className={labelCls}>Nomor WhatsApp Macyourmoo</label>
               <input id="wa" type="tel" inputMode="tel" className={fieldCls} maxLength={20} value={form.wa_number} onChange={set('wa_number')} placeholder="0812…" aria-describedby="wa-info" />
-              <p id="wa-info" className="mt-1 text-xs font-medium text-abu">Untuk tombol "Kabari Nabila" dan "Kirim bukti via WA" di halaman pelanggan</p>
+              <p id="wa-info" className="mt-1 text-xs font-medium text-abu">Untuk tombol "Kabari Macyourmoo" dan "Kirim bukti via WA" di halaman pelanggan</p>
             </div>
             {form.bank_account_number && (
               <div className="rounded-[16px] bg-ungu-gelap px-4 py-3.5 text-white">
@@ -260,20 +267,7 @@ export default function Settings() {
                 className="h-12 shrink-0 rounded-[10px] bg-ungu-gelap px-4 text-sm font-bold text-white disabled:opacity-50">Tutup</button>
             </div>
           )}
-          <p className="mt-3 text-xs font-medium text-abu">Klik tanggal untuk menutup atau membuka lagi.</p>
           <div className="mt-3"><Kalender closed={closed} onToggle={toggle} busy={busyDate} /></div>
-          {closed.length > 0 && (
-            <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-              {closed.map((c) => (
-                <li key={c.id}>
-                  <button type="button" onClick={() => toggle(c.closed_date, c)} aria-label={`Buka lagi ${labelTanggal(c.closed_date).panjang}`}
-                    className="flex items-center gap-1 text-xs font-bold text-[#dc2626] hover:underline">
-                    <Svg d="M6 6l12 12M18 6L6 18" className="size-3" />{labelTanggal(c.closed_date).panjang}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
         </section>
       </div>
     </form>

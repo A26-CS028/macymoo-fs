@@ -12,12 +12,12 @@ const router = express.Router();
 
 // Aturan pemesanan (KF) belum punya tabel, jadi teks tetap; sama dengan context.example.txt macymoo-ai.
 const ATURAN = `ATURAN
-- Tanggal kirim paling cepat besok. Pesanan hari ini lewat WhatsApp, keputusan Nabila.
-- Pesanan dimasak setelah dikonfirmasi Nabila.
-- Pengiriman: diantar Nabila (ongkir dikonfirmasi Nabila) atau Ambil Sendiri (Rp0).
-- Pembayaran: QRIS GoPay, transfer bank, atau tunai. Batas bayar di muka 4 jam setelah tagihan dikirim.
-- DP tidak ada di form; hubungi Nabila lewat WhatsApp.
-- Pembatalan dan jadwal ulang dilakukan Nabila lewat WhatsApp.`;
+- Tanggal kirim paling cepat besok. Pesanan hari ini lewat WhatsApp, keputusan penjual.
+- Pesanan dimasak setelah dikonfirmasi penjual.
+- Pengiriman: Antar ke alamat (ongkir dikonfirmasi penjual) atau Ambil Sendiri (Rp0).
+- Pembayaran: QRIS GoPay, transfer bank, atau tunai. Batas bayar di muka 4 jam setelah tagihan dikirim. Bukti bayar dikirim lewat tombol Kirim Bukti via WA di link status.
+- DP tidak ada di form; hubungi Macyourmoo lewat WhatsApp.
+- Pembatalan dan jadwal ulang dilakukan penjual. Pelanggan minta batal lewat tombol Minta pembatalan di link status; jika sudah bayar, pembatalan dan pengembalian dana dikonfirmasi dulu lewat chat dengan penjual.`;
 const MAX_CONTEXT = 8000; // batas FastAPI (MooBotChatRequest)
 
 const rp = require('../../utils/rupiah');
@@ -69,7 +69,7 @@ router.post(
         .query('INSERT INTO chat_logs (user_message, bot_reply) VALUES ($1, $2)', [req.body.message, reply])
         .catch((err) => console.error('Simpan chat_logs gagal:', err.message));
       if (reply === null) {
-        throw httpError(503, 'AI_UNAVAILABLE', 'MooBot sedang tidak bisa menjawab. Coba lagi nanti atau hubungi Nabila lewat WhatsApp.');
+        throw httpError(503, 'AI_UNAVAILABLE', 'MooBot sedang tidak bisa menjawab. Coba lagi nanti atau hubungi Macyourmoo lewat WhatsApp.');
       }
       res.json({ reply });
     } catch (err) {

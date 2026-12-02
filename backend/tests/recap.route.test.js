@@ -15,7 +15,7 @@ const pool = {
     if (sql.includes('admin_users')) return { rows: [{ id: 7, username: 'nabila' }] };
     calls.push({ sql, params });
     if (sql.includes('recap_deliveries')) return { rows: [{ period_start: '2026-11-27', subtotal: '270000', shipping_total: '40000' }] };
-    if (sql.includes('recap_orders')) return { rows: [{ period_start: '2026-11-27', orders_count: '2', discount_total: '6000', paid_net: '30000', outstanding: '310000' }] };
+    if (sql.includes('recap_orders')) return { rows: [{ period_start: '2026-11-27', orders_count: '2', discount_total: '6000', paid_net: '30000', outstanding: '310000', unbilled: '677000' }] };
     return { rows: [] };
   },
 };
@@ -63,17 +63,24 @@ test('harian: bentuk respons sesuai RecapRow, angka dari kedua view digabung', a
   const body = await res.json();
   assert.deepEqual(Object.keys(body), ['period', 'from', 'to', 'rows']);
   assert.equal(body.rows.length, 3);
-  assert.deepEqual(body.rows[0], { period_start: '2026-11-27', period_end: '2026-11-27', orders_count: 2, subtotal: 270000, shipping_total: 40000, discount_total: 6000, paid_net: 30000, outstanding: 310000 });
+  assert.deepEqual(body.rows[0], { period_start: '2026-11-27', period_end: '2026-11-27', orders_count: 2, subtotal: 270000, shipping_total: 40000, discount_total: 6000, paid_net: 30000, outstanding: 310000, unbilled: 677000 });
   assert.equal(body.rows[2].subtotal, 0);
   assert.equal(calls.length, 2);
   for (const c of calls) assert.deepEqual(c.params, ['2026-11-27', '2026-11-29']);
 });
 
-test('SQL: hanya diproses + selesai di kedua sisi, tidak menyentuh nama/HP/alamat', async () => {
+test('SQL: angka hanya diproses + selesai, outstanding/unbilled ikut menunggu_pembayaran dan dipisah menurut tagihan terkirim, tanpa nama/HP/alamat', async () => {
   calls.length = 0;
   await get('?from=2026-11-23&to=2026-11-29&period=weekly');
   const orders = calls.find((c) => c.sql.includes('COUNT(*)')).sql;
-  assert.match(orders, /FROM recap_orders\s+WHERE status IN \('diproses', 'selesai'\)/);
+  // FS #80: menunggu_pembayaran ikut dibaca, tetapi hanya masuk ke outstanding
+  assert.match(orders, /FROM recap_orders\s+WHERE status IN \('diproses', 'selesai', 'menunggu_pembayaran'\)/);
+  for (const kolom of ['orders_count', 'discount_total', 'paid_net']) {
+    assert.match(orders, new RegExp(`FILTER \\(WHERE status IN \\('diproses', 'selesai'\\)\\)(, 0\\))? AS ${kolom}`));
+  }
+  assert.match(orders, /SUM\(outstanding\) FILTER \(\s*WHERE order_id IN \(SELECT id FROM orders WHERE invoice_sent_at IS NOT NULL\)\s*\), 0\) AS outstanding/);
+  // temuan uji 30 Nov: sisa yang tagihannya belum dikirim dipisah, bukan hilang
+  assert.match(orders, /SUM\(outstanding\) FILTER \(\s*WHERE order_id IN \(SELECT id FROM orders WHERE invoice_sent_at IS NULL\)\s*\), 0\) AS unbilled/);
   // recap_deliveries hanya membuang dibatalkan; menunggu_* harus disaring lewat recap_orders
   const deliveries = calls.find((c) => c.sql.includes('FROM recap_deliveries')).sql;
   assert.match(deliveries, /order_id IN \(SELECT order_id FROM recap_orders WHERE status IN \('diproses', 'selesai'\)\)/);
@@ -88,7 +95,7 @@ test('export.xlsx: tipe, nama file, dan isi sama dengan JSON', async () => {
   assert.match(res.headers.get('content-disposition'), /filename="rekap-daily-2026-11-27-2026-11-29\.xlsx"/);
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(Buffer.from(await res.arrayBuffer()));
-  assert.deepEqual(wb.getWorksheet('Rekap').getRow(2).values.slice(1), ['2026-11-27', '2026-11-27', 2, 270000, 40000, 6000, 30000, 310000]);
+  assert.deepEqual(wb.getWorksheet('Rekap').getRow(2).values.slice(1), ['2026-11-27', '2026-11-27', 2, 270000, 40000, 6000, 30000, 310000, 677000]);
 });
 
 test('export.xlsx: parameter tidak valid tetap 400, bukan file', async () => {

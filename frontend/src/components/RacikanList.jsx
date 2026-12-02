@@ -13,8 +13,12 @@ function Catatan({ value, onChange, id }) {
   const [open, setOpen] = useState(!!value)
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="self-start text-xs font-bold text-ungu underline-offset-2 hover:underline">
-        + Catatan khusus porsi ini
+      <button type="button" onClick={() => setOpen(true)}
+        className="flex h-8 items-center gap-1.5 self-start rounded-full bg-[#ece4d6] px-3 text-xs font-bold text-ungu-gelap transition-colors hover:bg-[#e2d7c4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ungu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-3.5 shrink-0" aria-hidden="true">
+          <path d="M4 20h4L18.5 9.5a2.1 2.1 0 00-3-3L5 17v3z" />
+        </svg>
+        Tambah catatan (mis. saus dipisah)
       </button>
     )
   }

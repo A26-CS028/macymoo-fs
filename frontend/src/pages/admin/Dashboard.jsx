@@ -223,7 +223,7 @@ export default function Dashboard() {
         </div>
         <div className="lg:hidden"><NotifLonceng r={admin?.ringkasan} /></div>
         <div className="hidden items-center gap-3 lg:flex">
-          <Link to="/dapur/maclab" className="rounded-[10px] bg-ungu px-5 py-3 text-[15px] font-bold text-white">+ Buat Pesanan Besar</Link>
+          <Link to="/dapur/maclab" className="rounded-[10px] bg-ungu px-5 py-3 text-[15px] font-bold text-white">+ Buat Pesanan MacLab</Link>
           {/* shortcut: rekap Excel menunggu tim DS; tempatnya disiapkan */}
           <button type="button" disabled title="Segera: menunggu rekap dari tim Data Science"
             className="flex items-center gap-2 rounded-[10px] px-4 py-3 text-[15px] font-bold disabled:cursor-not-allowed disabled:opacity-50">
@@ -241,9 +241,9 @@ export default function Dashboard() {
         <Stat to="/dapur/pesanan" label="Menunggu pembayaran" angka={hitung('menunggu_pembayaran')} sub={telat ? `${telat} lewat batas 4 jam` : 'Belum ada yang lewat batas'} subCls={telat ? 'text-[#dc2626]' : 'text-abu'} />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:mt-5 lg:grid-cols-[1fr_1fr_1fr] lg:gap-5">
+      <div className="mt-4 grid gap-4 lg:mt-5 lg:grid-cols-2 lg:gap-5 xl:grid-cols-3">
         {/* Perlu tindakan: di HP tampil paling atas (Figma Mobile) */}
-        <section className="order-first rounded-[20px] bg-ungu-gelap p-5 text-white lg:order-last lg:col-start-3 lg:row-start-2 lg:p-6" aria-labelledby="judul-tindakan">
+        <section className="order-first rounded-[20px] bg-ungu-gelap p-5 text-white lg:order-last lg:p-6 xl:col-start-3 xl:row-start-2" aria-labelledby="judul-tindakan">
           <h2 id="judul-tindakan" className="text-lg font-bold">Perlu tindakan</h2>
           {urgent ? (
             <div className="mt-3">
@@ -291,7 +291,7 @@ export default function Dashboard() {
         <section className={kartu} aria-labelledby="judul-terbaru">
           <div className="flex items-center justify-between">
             <h2 id="judul-terbaru" className="text-lg font-bold">Pesanan terbaru</h2>
-            <Link to="/dapur/pesanan" className="text-sm font-bold text-ungu">Lihat semua</Link>
+            <Link to="/dapur/pesanan" className="tap text-sm font-bold text-ungu">Lihat semua</Link>
           </div>
           <ul className="mt-4 flex flex-col gap-3.5">
             {terbaru.map((o) => {
@@ -316,7 +316,7 @@ export default function Dashboard() {
         <section className={kartu} aria-labelledby="judul-masak">
           <div className="flex items-center justify-between">
             <h2 id="judul-masak" className="text-lg font-bold">Masak hari ini</h2>
-            <Link to="/dapur/masak?cetak=1" className="flex items-center gap-1.5 text-sm font-bold text-ungu"><Ikon d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2M6 14h12v7H6z" className="size-4" />Cetak</Link>
+            <Link to="/dapur/masak?cetak=1" className="tap flex items-center gap-1.5 text-sm font-bold text-ungu"><Ikon d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2M6 14h12v7H6z" className="size-4" />Cetak</Link>
           </div>
           <p className="text-[13px] font-medium text-abu">{labelTanggal(today).panjang} · {kitchen.portions_total} porsi siap dimasak</p>
           <ul className="mt-4 flex flex-col gap-3">

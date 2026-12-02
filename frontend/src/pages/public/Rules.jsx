@@ -23,17 +23,17 @@ const IKON = {
 }
 
 const ATURAN = [
-  ['kalender', 'Pre-Order H-1', 'Pesan paling lambat sehari sebelum tanggal kirim. Pesanan untuk hari ini lewat WhatsApp, keputusan Nabila.'],
-  ['jam', 'Bayar dalam 4 jam', 'Untuk bayar di muka: paling lambat 4 jam setelah tagihan dikirim. Lewat batas, Nabila bisa membatalkan pesanan.'],
-  ['truk', 'Ongkir dikonfirmasi', 'Antar dihitung Nabila per alamat. Ambil sendiri Rp0, boleh pesan GoSend sendiri.'],
-  ['ulang', 'Jadwal ulang & refund', 'Jika ada kendala, Nabila mengabari tanggal baru via WA. Tidak setuju: pesanan dibatalkan dan uang dikembalikan.'],
-  ['dompet', 'Cara bayar', 'QRIS GoPay, transfer bank, atau tunai. DP tidak ada di form; bicarakan dengan Nabila lewat WA.'],
-  ['batal', 'Ubah atau batal', 'Hubungi Nabila lewat WhatsApp. Pesanan dimasak setelah dikonfirmasi dan dibayar.'],
+  ['kalender', 'Pre-Order H-1', 'Pesan paling lambat sehari sebelum tanggal kirim. Pesanan untuk hari ini lewat WhatsApp, keputusan penjual.'],
+  ['jam', 'Bayar dalam 4 jam', 'Untuk bayar di muka: paling lambat 4 jam setelah tagihan dikirim. Lewat batas, penjual bisa membatalkan pesanan.'],
+  ['truk', 'Ongkir dikonfirmasi', 'Ongkir antar dihitung penjual per alamat. Ambil sendiri Rp0, boleh pesan GoSend sendiri.'],
+  ['ulang', 'Jadwal ulang & refund', 'Jika ada kendala, penjual mengabari tanggal baru via WA. Tidak setuju: pesanan dibatalkan dan uang dikembalikan.'],
+  ['dompet', 'Cara bayar', 'QRIS GoPay, transfer bank, atau tunai. DP tidak ada di form; bicarakan dengan penjual lewat WA.'],
+  ['batal', 'Ubah atau batal', 'Ketuk Minta pembatalan di halaman status, atau hubungi lewat WhatsApp. Sudah bayar: pembatalan dan pengembalian dana dikonfirmasi dulu lewat chat dengan penjual.'],
 ]
 const PRIVASI = [
   ['dokumen', 'Data yang disimpan', 'Nama, nomor WhatsApp, alamat antar, dan isi pesanan.'],
   ['perisai', 'Untuk apa', 'Hanya untuk memproses & mengantar pesanan. Tidak dijual atau dibagikan.'],
-  ['orang', 'Hak kamu', 'Minta data dianonimkan kapan saja lewat WhatsApp Nabila.'],
+  ['orang', 'Hak kamu', 'Minta data dianonimkan kapan saja lewat WhatsApp Macyourmoo.'],
   ['bot', 'Chat MooBot', 'Disimpan tanpa identitas. Diproses Gemini API (Google) dan dapat dipakai Google; jangan tulis data pribadi.'],
   ['gembok', 'Keamanan', 'Link status memakai token acak. Halaman ini memakai verifikasi Cloudflare Turnstile untuk menangkal bot.'],
 ]
@@ -77,6 +77,7 @@ export default function Rules({ tab = 'aturan' }) {
 
           {!privasi ? (
             <>
+              <h2 className="sr-only">Aturan Pemesanan</h2>
               <ul className="mt-5 flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:gap-4">{ATURAN.map(([i, j, s]) => <Kartu key={j} ikon={i} judul={j} isi={s} />)}</ul>
               <h2 className="mt-8 text-lg font-bold lg:mt-6">Kebijakan Privasi (UU PDP)</h2>
               <ul className="mt-4 flex flex-col gap-6 lg:grid lg:grid-cols-3 lg:gap-4">{PRIVASI.slice(0, 3).map(([i, j, s]) => <Kartu key={j} ikon={i} judul={j} isi={s} />)}</ul>
@@ -85,6 +86,7 @@ export default function Rules({ tab = 'aturan' }) {
           ) : (
             <>
               <p className="mt-5 text-[15px] font-medium text-abu">Macyourmoo mengikuti Undang-Undang Pelindungan Data Pribadi (UU PDP). Data dipakai seperlunya dan hanya untuk pesananmu.</p>
+              <h2 className="sr-only">Kebijakan Privasi (UU PDP)</h2>
               <ul className="mt-5 flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:gap-4">{PRIVASI.map(([i, j, s]) => <Kartu key={j} ikon={i} judul={j} isi={s} />)}</ul>
             </>
           )}

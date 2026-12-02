@@ -2,13 +2,13 @@
 // Dipasang di /admin; requireAdmin per route (sesi admin hanya dicek sekali).
 const express = require('express');
 const pool = require('../../db/pool');
-const { frontendOrigin } = require('../../config/env');
 const validate = require('../../middleware/validate');
 const { requireAdmin } = require('../../middleware/auth');
 const { httpError } = require('../../middleware/errorHandler');
 const { payDeadline } = require('../../services/paymentDeadline');
-const { waLink } = require('../../services/waLink');
-const { assertCanSendBill, assertCanDeliver, assertCanComplete } = require('../../services/fulfillmentRules');
+const { waLink, statusLink, pesanWa } = require('../../services/waLink');
+const { assertCanSendBill, assertCanDeliver, earlyScheduledDate, assertCanComplete } = require('../../services/fulfillmentRules');
+const { todayJakarta } = require('../../utils/date');
 const { deliveryUpdate } = require('../../validators/delivery');
 const { withOrder, loadDetail } = require('./orders'); // transaksi + detail yang sama dengan dasbor
 const { publicToken } = require('../../services/token');
@@ -16,6 +16,10 @@ const { publicToken } = require('../../services/token');
 const router = express.Router();
 const MAX_INT = 2147483647;
 const rp = require('../../utils/rupiah');
+// "Jum, 4 Des 14.30 WIB" untuk batas bayar di pesan WA
+const jamWib = (d) => `${new Intl.DateTimeFormat('id-ID', {
+  weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta',
+}).format(new Date(d))} WIB`;
 const notFound = (what) => httpError(404, 'NOT_FOUND', `${what} tidak ditemukan`);
 
 // Kirim Tagihan: catat waktu; bayar di muka memulai batas 4 jam. Status tidak berubah.
@@ -32,13 +36,17 @@ router.post('/orders/:id(\\d+)/send-bill', requireAdmin, async (req, res, next) 
         `INSERT INTO order_events (order_id, admin_id, event_type, from_status, to_status) VALUES ($1, $2, 'bill_sent', $3, $3)`,
         [o.id, req.admin.id, o.status]
       );
-      const base = (frontendOrigin || '').replace(/\/$/, ''); // domain macymoo-web
       const nama = o.customer_name ? ` ${o.customer_name}` : '';
-      const link = base ? ` Detail dan cara bayar: ${base}/s/${o.public_token}` : '';
+      const batas = payDeadline({ ...o, invoice_sent_at: sentAt });
       return {
         invoice_sent_at: sentAt,
-        pay_deadline_at: payDeadline({ ...o, invoice_sent_at: sentAt }),
-        wa_link: waLink(o.phone, `Halo Kak${nama}, tagihan pesanan ${o.order_code} sebesar ${rp(totals.balance_due)}.${link} Terima kasih!`),
+        pay_deadline_at: batas,
+        wa_link: waLink(o.phone, pesanWa(
+          `Halo Kak${nama}, ini Macyourmoo 👋 Pesananmu sudah kami konfirmasi, berikut tagihannya.`,
+          [`🧾 Kode pesanan: ${o.order_code}`, `Total tagihan: ${rp(totals.balance_due)}`, batas && `Batas bayar: ${jamWib(batas)}`],
+          statusLink(o.public_token, 'Detail dan cara bayar'),
+          'Setelah membayar, mohon kirim bukti transfernya di chat ini ya. Terima kasih! 🙏',
+        )),
       };
     });
     res.json({ invoice_sent_at, pay_deadline_at, wa_link });
@@ -56,12 +64,13 @@ router.patch('/deliveries/:id(\\d+)', requireAdmin, validate(deliveryUpdate), as
     if (!found.rows[0]) throw notFound('Pengiriman');
 
     const { detail } = await withOrder(found.rows[0].order_id, async (db, o) => {
-      const { rows } = await db.query('SELECT delivery_status FROM deliveries WHERE id = $1', [id]);
+      const { rows } = await db.query('SELECT delivery_status, delivery_date::text FROM deliveries WHERE id = $1', [id]);
       assertCanDeliver(o.status, rows[0].delivery_status);
       await db.query(`UPDATE deliveries SET delivery_status = 'terkirim', delivered_at = now() WHERE id = $1`, [id]);
+      // old_date terisi hanya bila ditandai sebelum tanggal kirimnya (jadwal asli untuk riwayat).
       await db.query(
-        `INSERT INTO order_events (order_id, delivery_id, admin_id, event_type, from_status, to_status) VALUES ($1, $2, $3, 'delivery_delivered', $4, $4)`,
-        [o.id, id, req.admin.id, o.status]
+        `INSERT INTO order_events (order_id, delivery_id, admin_id, event_type, from_status, to_status, old_date) VALUES ($1, $2, $3, 'delivery_delivered', $4, $4, $5)`,
+        [o.id, id, req.admin.id, o.status, earlyScheduledDate(rows[0].delivery_date, todayJakarta())]
       );
     });
     res.json(detail.deliveries.find((d) => d.id === id));

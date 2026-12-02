@@ -2,7 +2,7 @@
 -- Harga ayam paha (+2000) hanya contoh uji; harga asli diatur Nabila di Kelola menu.
 INSERT INTO menus (id, name, description, price, photo_url, is_available) VALUES
   (1, 'Mackster',  'Mac & cheese, saus keju kornet', 35000, NULL, true),
-  (2, 'Nutrimac',  'Mac & cheese, brokoli, dada ayam panggang', 37000, NULL, true),
+  (2, 'Nutrimac',  'Mac & cheese, brokoli, ayam panggang', 37000, NULL, true),
   (3, 'Wraphoria', 'Mac & cheese dan ayam krispi dalam tortila', 27000, NULL, true),
   (4, 'Mac Bites', '4 bites berbalut paper rice, isian ayam krispi, saus keju', 25000, NULL, true)
 ON CONFLICT (id) DO NOTHING;

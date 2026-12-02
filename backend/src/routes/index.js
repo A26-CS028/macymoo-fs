@@ -10,6 +10,7 @@ router.use(['/auth', '/admin'], (req, res, next) => {
   next();
 });
 router.use('/auth', require('./admin/auth'));
+router.use('/admin/account', require('./admin/account'));
 router.use('/admin/menus', require('./admin/menus'));
 router.use('/admin/uploads', require('./admin/uploads'));
 router.use('/admin/settings', require('./admin/settings'));
@@ -22,9 +23,11 @@ router.use('/admin/orders', require('./admin/orders'));
 
 router.use(require('./public/menus'));
 router.use(require('./public/closedDates'));
+router.use(require('./public/contact')); // GET /contact (link WhatsApp untuk MooBot)
 router.use('/admin/kitchen', require('./admin/kitchen'));
 router.use('/admin/recap', require('./admin/recap'));
 router.use('/admin/reviews', require('./admin/reviews'));
+router.use('/admin/customers', require('./admin/customers'));
 router.use(require('./public/reviews'));
 router.use(require('./public/orderStatus')); // GET /orders/status/:token
 router.use(require('./public/orders'));

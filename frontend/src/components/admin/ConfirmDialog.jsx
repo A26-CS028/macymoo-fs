@@ -42,7 +42,7 @@ export default function ConfirmDialog({ orderId, onClose, onDone }) {
     e.preventDefault()
     setError(null)
     if (antar.some((d) => fees[d.id] === undefined || fees[d.id] === '')) {
-      setError({ message: 'Isi ongkir untuk setiap pengiriman Antar Nabila (isi 0 bila gratis).' })
+      setError({ message: 'Isi ongkir untuk setiap pengiriman Antar ke alamat (isi 0 bila gratis).' })
       return
     }
     setSaving(true)

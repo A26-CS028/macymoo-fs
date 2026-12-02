@@ -7,9 +7,10 @@ const { requireAdmin } = require('../../middleware/auth');
 const { httpError } = require('../../middleware/errorHandler');
 const { computeTotals } = require('../../services/pricing');
 const { nextStatus, RESCHEDULABLE } = require('../../services/orderStatus');
-const { waLink } = require('../../services/waLink');
+const { waLink, statusLink, pesanWa } = require('../../services/waLink');
 const { payDeadline, isOverdue } = require('../../services/paymentDeadline');
 const { displayNo } = require('../../services/invoiceNumber');
+const { labelTanggal } = require('../../utils/date');
 const { noteFlags } = require('../../services/noteRules');
 const { confirmOrder, rescheduleOrder, cancelOrder, listQuery } = require('../../validators/adminOrder');
 
@@ -268,7 +269,12 @@ router.post('/:id(\\d+)/reschedule', validate(rescheduleOrder), async (req, res,
       );
       const nama = o.customer_name ? ` ${o.customer_name}` : '';
       return {
-        wa_link: waLink(o.phone, `Halo Kak${nama}, pesanan ${o.order_code} perlu dijadwalkan ulang dari ${oldDate} ke ${new_date}. Alasan: ${reason}. Mohon balas apakah Kakak setuju. Terima kasih!`),
+        wa_link: waLink(o.phone, pesanWa(
+          `Halo Kak${nama}, ini Macyourmoo 👋 Mohon maaf, pesananmu perlu dijadwalkan ulang.`,
+          [`📅 Kode pesanan: ${o.order_code}`, `Tanggal semula: ${labelTanggal(oldDate)}`, `Tanggal baru: ${labelTanggal(new_date)}`, `Alasan: ${reason}`],
+          statusLink(o.public_token),
+          'Apakah Kakak setuju dengan tanggal baru ini? Mohon dibalas ya. Terima kasih! 🙏',
+        )),
       };
     });
     res.json({ order: detail, wa_link });

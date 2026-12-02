@@ -7,6 +7,10 @@ const env = {
   aiServiceUrl: process.env.AI_SERVICE_URL?.trim() || undefined,
   aiInternalSecret: process.env.AI_INTERNAL_SECRET?.trim() || undefined,
   aiTimeoutMs: Number(process.env.AI_TIMEOUT_MS) || 3000,
+  // Email kode verifikasi admin lewat Gmail SMTP (App Password). Opsional, lihat mailMode di bawah.
+  smtpUser: process.env.SMTP_USER?.trim() || undefined,
+  smtpPass: process.env.SMTP_PASS?.replace(/\s/g, '') || undefined, // App Password Google ditampilkan berspasi
+  mailFrom: process.env.MAIL_FROM?.trim() || undefined,
 };
 
 // Gagal saat start, bukan 500 di setiap login dan pesanan.
@@ -44,5 +48,10 @@ if (aiProblems.length) {
   env.aiServiceUrl = undefined;
 }
 env.aiProblems = aiProblems;
+
+// Mode email: 'smtp' bila SMTP_USER dan SMTP_PASS terisi. Tanpa itu, di luar Vercel kode dicetak ke log
+// server ('log', untuk uji lokal); di Vercel fitur email mati ('off') supaya kode tidak pernah masuk log production.
+env.mailMode = env.smtpUser && env.smtpPass ? 'smtp' : process.env.VERCEL ? 'off' : 'log';
+env.mailFrom ||= env.smtpUser ? `Macyourmoo <${env.smtpUser}>` : 'Macyourmoo <no-reply@localhost>';
 
 module.exports = env;

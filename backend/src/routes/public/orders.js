@@ -2,7 +2,8 @@ const express = require('express');
 const pool = require('../../db/pool');
 const { calculateOrder } = require('../../services/pricing');
 const { publicToken, orderCode } = require('../../services/token');
-const { waLink } = require('../../services/waLink');
+const { waLink, statusLink, pesanWa } = require('../../services/waLink');
+const { labelTanggal } = require('../../utils/date');
 const { labelItems } = require('../../services/aiClient');
 const rateLimit = require('../../middleware/rateLimit');
 const validate = require('../../middleware/validate');
@@ -150,7 +151,14 @@ async function createOrder(body) {
       ],
       items: outItems,
       totals: publicTotals,
-      wa_link: waLink(wa.rows[0]?.value, `Halo Kak Nabila, saya sudah pesan dengan kode ${code}`),
+      // Link status ikut di pesan supaya tersimpan di riwayat chat pembeli (bisa dibuka lagi kapan saja)
+      wa_link: waLink(wa.rows[0]?.value, pesanWa(
+        'Halo Kak, saya sudah pesan di Macyourmoo.',
+        [`Kode pesanan: ${code}`, `Tanggal kirim: ${labelTanggal(body.delivery_date)}`],
+        ['Pesanan:', ...outItems.map((it) => `- ${it.name} ×${it.qty}`)],
+        'Mohon dikonfirmasi ya, terima kasih!',
+        statusLink(token),
+      )),
       created_at: orderRes.rows[0].created_at,
     };
   } catch (err) {

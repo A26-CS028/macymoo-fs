@@ -138,7 +138,7 @@ paths:
                       - { id: 4, menu_id: 1, option_group: keju, name: Tambah keju, extra_price: 3000 }
                   - id: 2
                     name: Nutrimac
-                    description: Mac & cheese, brokoli, dada ayam panggang
+                    description: Mac & cheese, brokoli, ayam panggang
                     price: 37000
                     photo_url: https://example.com/menu-2.jpg
                     is_available: true
@@ -277,7 +277,7 @@ paths:
                   balance_due: 107000
                   refund_due: 0
                   shipping_pending: false
-                wa_link: https://wa.me/6281200000000?text=Halo%20Kak%20Nabila%2C%20saya%20sudah%20pesan%20dengan%20kode%20MYM-7K2QF
+                wa_link: https://wa.me/6281200000000?text=Halo%20Kak%2C%20saya%20sudah%20pesan%20dengan%20kode%20MYM-7K2QF
                 created_at: '2026-11-12T10:15:00+07:00'
         '400':
           $ref: '#/components/responses/BadRequest'
@@ -383,6 +383,30 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/ClosedDate'
+
+  /contact:
+    get:
+      tags: [Publik - Tambahan]
+      summary: Link WhatsApp Macyourmoo
+      description: |
+        Dipakai widget MooBot untuk tombol "Chat WhatsApp Macyourmoo". Nomor diambil dari
+        `wa_number` di Pengaturan admin; selama belum diisi, `wa_link` = null dan tombol tidak tampil.
+        Di-cache 60 detik (`Cache-Control: public, max-age=60`).
+      security: []
+      responses:
+        '200':
+          description: Link wa.me dengan sapaan, atau null
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [wa_link]
+                properties:
+                  wa_link:
+                    type: string
+                    format: uri
+                    nullable: true
+                    example: 'https://wa.me/6281234567890?text=Halo%20Macyourmoo%2C%20saya%20mau%20tanya.'
 
   /reviews:
     get:
@@ -522,6 +546,211 @@ paths:
                 $ref: '#/components/schemas/AdminUser'
         '401':
           $ref: '#/components/responses/Unauthorized'
+
+  /auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Lupa kata sandi, langkah 1 (kirim kode ke email)
+      description: |
+        Mengirim kode 6 digit (berlaku 15 menit, sekali pakai, gugur setelah 5 kali salah) ke email admin
+        yang sudah diverifikasi. Jawaban selalu 202 dengan pesan sama setelah ±5 detik (juga bila email lambat atau gagal terkirim), terdaftar
+        atau tidak, supaya email admin tidak bisa ditebak. Rate limit 5 per 15 menit per IP.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, turnstile_token]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+                turnstile_token: { type: string }
+      responses:
+        '202':
+          description: Diterima; kode dikirim bila email terdaftar
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          description: Pengiriman email belum diatur atau gagal (EMAIL_UNAVAILABLE)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Lupa kata sandi, langkah 2 (kode + kata sandi baru)
+      description: Semua sesi lama keluar. Kode salah, kedaluwarsa, atau email tidak terdaftar dijawab sama (INVALID_CODE).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, code, new_password]
+              properties:
+                email: { type: string, format: email }
+                code: { type: string, pattern: '^[0-9]{6}$' }
+                new_password: { type: string, minLength: 10, maxLength: 200 }
+      responses:
+        '200':
+          description: Kata sandi diganti; admin masuk ulang
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /admin/account:
+    get:
+      tags: [Auth]
+      summary: Akun admin yang sedang masuk
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Username, email (null bila belum diverifikasi), dan apakah email bisa dikirim
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer }
+                  username: { type: string }
+                  email: { type: string, nullable: true }
+                  email_ready: { type: boolean }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /admin/account/username:
+    patch:
+      tags: [Auth]
+      summary: Ganti username
+      description: Wajib kata sandi saat ini; salah dijawab 400 WRONG_PASSWORD (bukan 401). Username dipakai admin lain 409 USERNAME_TAKEN.
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, current_password]
+              properties:
+                username: { type: string, pattern: '^[A-Za-z0-9._-]{3,50}$' }
+                current_password: { type: string }
+      responses:
+        '200':
+          description: Username diganti
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /admin/account/password:
+    patch:
+      tags: [Auth]
+      summary: Ganti kata sandi
+      description: Sesi di perangkat lain keluar; perangkat ini mendapat cookie sesi baru. Kode reset yang masih aktif gugur.
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, new_password]
+              properties:
+                current_password: { type: string }
+                new_password: { type: string, minLength: 10, maxLength: 200, description: Harus beda dari kata sandi saat ini }
+      responses:
+        '200':
+          description: Kata sandi diganti
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /admin/account/email:
+    post:
+      tags: [Auth]
+      summary: Pasang email, langkah 1 (kirim kode ke alamat baru)
+      description: Email baru belum tersimpan sampai kodenya diverifikasi. Email dipakai admin lain 409 EMAIL_TAKEN.
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, current_password]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+                current_password: { type: string }
+      responses:
+        '202':
+          description: Kode dikirim
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sent_to: { type: string, format: email }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          description: Pengiriman email belum diatur atau gagal (EMAIL_UNAVAILABLE)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /admin/account/email/verify:
+    post:
+      tags: [Auth]
+      summary: Pasang email, langkah 2 (masukkan kode)
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '200':
+          description: Email tersimpan dan terverifikasi
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
 
   # ---------------------------------------------------------------------------
   # ADMIN: PESANAN
@@ -908,6 +1137,8 @@ paths:
       description: |
         Mengisi `delivered_at`. Hanya bila pesanan `diproses`; selain itu 409 (`INVALID_STATUS_TRANSITION`).
         Pengiriman yang sudah terkirim: 409 `DELIVERY_ALREADY_DELIVERED`.
+        Boleh ditandai sebelum `delivery_date` (dikirim lebih awal); dasbor meminta konfirmasi dulu, dan event
+        `delivery_delivered` di riwayat menyimpan jadwal aslinya di `old_date`. Tepat atau lewat tanggal: `old_date` null.
         Pesanan baru bisa Selesai setelah semua pengiriman terkirim.
       security:
         - cookieAuth: []
@@ -1406,8 +1637,13 @@ paths:
       tags: [Admin - Tambahan]
       summary: Anonimkan data berdasarkan nomor HP
       description: |
-        Nama, HP, dan alamat dikosongkan di semua pesanan dengan nomor itu; menu dan total tetap
-        untuk rekap. Tidak ada pesanan dengan nomor itu -> 404.
+        Nama, HP, dan alamat dikosongkan di semua pesanan dengan nomor itu; menu, catatan, total,
+        dan pembayaran tetap untuk rekap. Nomor dinormalkan seperti saat pesanan dibuat
+        (`08…`, `+62…`, `62…` -> `62…`). Tidak ada pesanan dengan nomor itu -> 404.
+        Masih ada pesanan `menunggu_konfirmasi`, `menunggu_pembayaran`, atau `diproses` dengan nomor
+        itu -> 409 `ORDERS_ACTIVE` (kodenya disebut di `message` dan `details`) dan tidak ada yang diubah;
+        pesanan itu perlu selesai atau dibatalkan dulu karena masih butuh alamat dan nomor WhatsApp.
+        Tidak ada tabel riwayat: pesanan yang sudah dianonimkan dikenali dari `customer_name` kosong.
       security:
         - cookieAuth: []
       requestBody:
@@ -1427,16 +1663,24 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [anonymized_orders]
+                required: [anonymized_orders, order_codes]
                 properties:
                   anonymized_orders:
                     type: integer
+                    example: 2
+                  order_codes:
+                    type: array
+                    items:
+                      type: string
+                    example: [MYM-AAAAA, MYM-BBBBB]
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 
   /admin/recap:
     get:
@@ -1447,7 +1691,7 @@ paths:
         dan pembayaran hanya dari pesanan `diproses` dan `selesai`; filter status dipasang di query
         karena `recap_orders` juga memuat `menunggu_*`. Pengecualian: `outstanding` (tagihan belum
         terbayar, DS Q4) juga memuat pesanan `menunggu_pembayaran` yang tagihannya sudah dikirim
-        (`invoice_sent_at` terisi).
+        (`invoice_sent_at` terisi). `unbilled` memakai status yang sama untuk tagihan yang belum dikirim.
         Omzet dan ongkir per pengiriman dari `recap_deliveries` (dikelompokkan per `delivery_date`, D02);
         diskon, pembayaran, dan sisa tagihan per pesanan dari `recap_orders`.
         Disepakati di FS #38 & #71: kolom per pesanan dikelompokkan menurut
@@ -1495,6 +1739,46 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/RecapRow'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /admin/recap/insights:
+    get:
+      tags: [Admin - Tambahan]
+      summary: Panel pertanyaan bisnis DS Q1–Q5 di Rekap
+      description: |
+        Rumus dari tim Data Science (macymoo-ds `docs/business_questions.md`, notebook 02 dan 03;
+        aturan D01–D05). Hanya angka, nama menu/opsi, dan alasan riwayat; tanpa nama, HP, alamat,
+        token, atau kode pesanan.
+        Q1 (omzet per menu), Q2 (porsi per hari kirim), Q5 (opsi kustom): pesanan `diproses` dan
+        `selesai`, menurut `deliveries.delivery_date`. Q3 (diundur, dibatalkan, lewat batas bayar) dan
+        Q4 (tagihan terbuka): per pesanan, menurut tanggal kirim pertama. Q2 menghitung rata-rata dari
+        semua tanggal kalender di rentang (hari tanpa kiriman = 0). Lewat batas bayar (D04): bayar di
+        muka, pernah lewat 4 jam setelah Kirim Tagihan. Umur tagihan Q4 dihitung dari `invoice_sent_at`.
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Jawaban Q1–Q5 untuk rentang tanggal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecapInsights'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2133,6 +2417,7 @@ components:
           type: string
           format: date
           nullable: true
+          description: "`rescheduled`: tanggal lama. `delivery_delivered`: jadwal asli bila ditandai terkirim lebih awal, selain itu null."
         new_date:
           type: string
           format: date
@@ -2391,9 +2676,9 @@ components:
           format: uri
           nullable: true
           description: |
-            Tombol Kabari Nabila: link `wa.me` ke `wa_number` di Pengaturan admin, teks berisi kode pesanan.
+            Tombol Kabari Macyourmoo: link `wa.me` ke `wa_number` di Pengaturan admin, teks berisi kode pesanan.
             `null` bila `wa_number` belum diisi; frontend menyembunyikan tombolnya.
-          example: https://wa.me/6281200000000?text=Halo%20Kak%20Nabila%2C%20saya%20sudah%20pesan%20dengan%20kode%20MYM-7K2QF
+          example: https://wa.me/6281200000000?text=Halo%20Kak%2C%20saya%20sudah%20pesan%20dengan%20kode%20MYM-7K2QF
         created_at:
           type: string
           format: date-time
@@ -2621,7 +2906,7 @@ components:
           type: string
           nullable: true
           pattern: '^62[0-9]{8,13}$'
-          description: Nomor WhatsApp Nabila untuk tombol Kabari Nabila (`wa.me`). Hanya angka, awalan 62. Boleh tampil di link publik. Kirim `null` untuk menghapus; bila `null`, tombol disembunyikan.
+          description: Nomor WhatsApp Macyourmoo untuk tombol Kabari Macyourmoo dan tombol WhatsApp di MooBot (`wa.me`). Hanya angka, awalan 62. Boleh tampil di link publik. Kirim `null` untuk menghapus; bila `null`, tombol disembunyikan.
           example: '6281200000000'
     ClosedDate:
       type: object
@@ -2653,6 +2938,116 @@ components:
         created_at:
           type: string
           format: date-time
+    RecapInsights:
+      type: object
+      required: [from, to, menu_revenue, busiest_days, disruptions, open_bills, custom_options]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        menu_revenue:
+          description: DS Q1. Omzet = qty × (harga + opsi), tanpa ongkir dan diskon. Item tanpa menu_id masuk `other` (Lainnya).
+          type: object
+          properties:
+            total_revenue: { type: integer }
+            menus:
+              type: array
+              items:
+                type: object
+                properties:
+                  menu_id: { type: integer }
+                  name: { type: string }
+                  qty: { type: integer }
+                  revenue: { type: integer }
+                  share: { type: number, description: Persen dari total_revenue }
+            other:
+              type: object
+              properties:
+                qty: { type: integer }
+                revenue: { type: integer }
+                share: { type: number }
+        busiest_days:
+          description: DS Q2. Porsi = qty item selain kolaborasi (D03, D05).
+          type: object
+          properties:
+            total_portions: { type: integer }
+            weekdays:
+              type: array
+              description: Senin sampai Minggu
+              items:
+                type: object
+                properties:
+                  day: { type: string, example: Kamis }
+                  days: { type: integer, description: Jumlah tanggal kalender hari itu di rentang }
+                  total: { type: integer }
+                  average: { type: number }
+            busiest_day: { type: string, nullable: true }
+            peak_date:
+              type: object
+              nullable: true
+              properties:
+                date: { type: string, format: date }
+                portions: { type: integer }
+        disruptions:
+          description: DS Q3. Alasan maksimal 3 teratas.
+          type: object
+          properties:
+            orders: { type: integer }
+            rescheduled: { $ref: '#/components/schemas/InsightReasons' }
+            cancelled: { $ref: '#/components/schemas/InsightReasons' }
+            overdue:
+              type: object
+              properties:
+                orders: { type: integer }
+                billed: { type: integer, description: Pesanan bayar di muka yang tagihannya sudah dikirim }
+                share: { type: number }
+        open_bills:
+          description: DS Q4. Tagihan terkirim, tidak dibatalkan, Belum Bayar atau DP.
+          type: object
+          properties:
+            orders: { type: integer }
+            outstanding: { type: integer }
+            oldest_days: { type: number, nullable: true }
+            ages:
+              type: array
+              items:
+                type: object
+                properties:
+                  label: { type: string, enum: ['< 1 hari', '1–3 hari', '3–7 hari', '> 7 hari'] }
+                  orders: { type: integer }
+                  outstanding: { type: integer }
+        custom_options:
+          description: DS Q5. Item menu yang dimasak. Pedas wajib dipilih, jadi dipisah sebagai sebaran (`spice`, persen per porsi).
+          type: object
+          properties:
+            menu_items: { type: integer }
+            portions: { type: integer }
+            items_with_custom: { type: integer }
+            custom_share: { type: number }
+            options:
+              type: array
+              items: { $ref: '#/components/schemas/InsightOption' }
+            spice:
+              type: array
+              items: { $ref: '#/components/schemas/InsightOption' }
+    InsightReasons:
+      type: object
+      properties:
+        orders: { type: integer }
+        share: { type: number }
+        reasons:
+          type: array
+          items:
+            type: object
+            properties:
+              reason: { type: string }
+              count: { type: integer }
+    InsightOption:
+      type: object
+      properties:
+        name: { type: string }
+        items: { type: integer }
+        portions: { type: integer }
+        share: { type: number }
     RecapRow:
       type: object
       description: |
@@ -2660,9 +3055,9 @@ components:
         per pengiriman dari view `recap_deliveries`, dikelompokkan menurut `delivery_date`
         (Senin-Minggu). `orders_count`, `discount_total`, `paid_net`, dan `outstanding` per pesanan
         dari view `recap_orders`. Semua kolom hanya memuat pesanan `diproses` dan `selesai`,
-        kecuali `outstanding` yang juga memuat `menunggu_pembayaran` (lihat deskripsi kolomnya).
+        kecuali `outstanding` dan `unbilled` yang juga memuat `menunggu_pembayaran` (lihat deskripsi kolomnya).
         Tidak ada `grand_total`: angka itu menggabungkan dua sumber dengan dasar periode berbeda.
-      required: [period_start, period_end, orders_count, subtotal, shipping_total, discount_total, paid_net, outstanding]
+      required: [period_start, period_end, orders_count, subtotal, shipping_total, discount_total, paid_net, outstanding, unbilled]
       properties:
         period_start:
           type: string
@@ -2693,7 +3088,14 @@ components:
           description: |
             Tagihan belum terbayar (DS Q4): sisa tagihan (grand_total - paid_net, minimal 0)
             pesanan `diproses`, `selesai`, dan `menunggu_pembayaran` yang tagihannya sudah dikirim
-            (`orders.invoice_sent_at` tidak kosong). Tagihan yang belum dikirim tidak dihitung.
+            (`orders.invoice_sent_at` tidak kosong). Tagihan yang belum dikirim tidak dihitung (lihat `unbilled`).
+        unbilled:
+          allOf:
+            - $ref: '#/components/schemas/Rupiah'
+          description: |
+            Belum ditagih: sisa tagihan (grand_total - paid_net, minimal 0) pesanan `diproses`, `selesai`,
+            dan `menunggu_pembayaran` yang tagihannya belum dikirim (`orders.invoice_sent_at` kosong).
+            Termasuk pesanan yang tanggal kirimnya belum tiba. `outstanding` + `unbilled` = seluruh sisa tagihan.
 
     # ---- Internal FastAPI -------------------------------------------------
     MooLabelPredictRequest:

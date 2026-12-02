@@ -100,3 +100,46 @@ test('MacLab: option_ids per item paling banyak 5', () => {
   const { error } = maclabOrderCreate.validate(body, { abortEarly: false, stripUnknown: true });
   assert.deepStrictEqual(error.details.map((d) => d.path.join('.')), ['items.0.option_ids']);
 });
+
+test('jadwal ulang: pesan WA ke pelanggan memuat tanggal rapi dan link status', async () => {
+  const saved = { query: pool.query, connect: pool.connect };
+  const order = {
+    id: 12, order_code: 'MYM-UJI2', source: 'web', customer_name: 'Uji', phone: '6281200000000', status: 'menunggu_pembayaran',
+    pay_status: 'belum_bayar', pay_timing: 'di_muka', discount: 0, invoice_sent_at: null, public_token: 'tokenuji', created_at: new Date(),
+  };
+  const sql = []; // query di dalam transaksi
+  pool.query = async (q) => ({ rows: q.includes('admin_users') ? [{ id: 7, username: 'nabila' }] : [] });
+  pool.connect = async () => ({
+    query: async (q) => {
+      sql.push(q);
+      return {
+        rows: q.includes('FROM orders') ? [order]
+          : q.includes('delivery_date::text, delivery_status') ? [{ delivery_date: '2099-01-02', delivery_status: 'dijadwalkan' }]
+          : q.includes('FROM deliveries') ? [{ id: 5, order_id: 12, delivery_date: '2099-01-09', method: 'ambil_sendiri', shipping_fee: 0 }] : [],
+      };
+    },
+    release() {},
+  });
+  try {
+    const res = await fetch(`${base}/admin/orders/12/reschedule`, {
+      method: 'POST',
+      headers: { Cookie: cookie(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ delivery_id: 5, new_date: '2099-01-09', reason: 'Bahan habis' }),
+    });
+    const body = await res.json();
+    assert.strictEqual(res.status, 200, JSON.stringify(body));
+    const pesan = decodeURIComponent(new URL(body.wa_link).searchParams.get('text'));
+    assert.ok(body.wa_link.startsWith('https://wa.me/6281200000000?text='));
+    assert.match(pesan, /Tanggal semula: Jum, 2 Jan\nTanggal baru: Jum, 9 Jan\nAlasan: Bahan habis\n\nStatus pesanan:\nhttp:\/\/localhost:5173\/s\/tokenuji\n\nApakah Kakak setuju/);
+    assert.ok(sql.some((q) => q.includes('UPDATE deliveries SET delivery_date')));
+  } finally {
+    Object.assign(pool, saved);
+  }
+});
+
+test('statusLink memakai FRONTEND_ORIGIN; tanpa token kosong', () => {
+  const { statusLink } = require('../src/services/waLink');
+  assert.strictEqual(statusLink('abc'), 'Status pesanan:\nhttp://localhost:5173/s/abc');
+  assert.strictEqual(statusLink('abc', 'Detail dan cara bayar'), 'Detail dan cara bayar:\nhttp://localhost:5173/s/abc');
+  assert.strictEqual(statusLink(null), '');
+});

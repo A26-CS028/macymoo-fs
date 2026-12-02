@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import Navbar from '../../components/Navbar'
+import PesananTerakhir from '../../components/PesananTerakhir'
 import { rupiah } from '../../utils/format'
 import { labelTanggal } from '../../utils/date'
 import { useSessionState } from '../../hooks/useSessionState'
@@ -29,9 +30,10 @@ export default function OrderSummary() {
     return (
       <div className="min-h-screen bg-krem font-sans text-ungu-gelap">
         <Navbar />
+        <PesananTerakhir />
         <main className="mx-auto max-w-md p-6">
           <h1 className="font-lilita text-4xl">Data pesanan tidak ditemukan</h1>
-          <p className="mt-2 text-sm">Buka link status yang kamu simpan, atau pesan lagi dari halaman utama.</p>
+          <p className="mt-2 text-sm">Buka link status dari pesan WhatsApp Macyourmoo, atau pesan lagi dari halaman utama.</p>
           <Link to="/" className="mt-6 inline-block rounded-[10px] bg-ungu px-5 py-3 font-bold text-white">Ke halaman utama</Link>
         </main>
       </div>
@@ -50,7 +52,7 @@ export default function OrderSummary() {
   const statusLink = (
     <div className="flex items-center gap-2 text-ungu">
       <IconLink />
-      <a href={statusUrl} className="min-w-0 flex-1 truncate text-sm font-bold underline lg:text-[15px]">{statusUrl.replace(/^https?:\/\//, '')}</a>
+      <a href={statusUrl} className="-my-3 min-w-0 flex-1 truncate py-3 text-sm font-bold underline lg:text-[15px]">{statusUrl.replace(/^https?:\/\//, '')}</a>
       <button type="button" onClick={copy} aria-label="Salin link status" className="p-1"><IconCopy /></button>
       <span className="sr-only" aria-live="polite">{copied ? 'Link tersalin' : ''}</span>
       {copied && <span className="text-xs font-bold">Tersalin</span>}
@@ -75,7 +77,7 @@ export default function OrderSummary() {
           <div className="relative">
             <h1 className="font-lilita text-[60px] leading-[56px] lg:text-[96px] lg:leading-[92px]">Pesanan<br />masuk!</h1>
             <p className="mt-3 text-xl font-extrabold text-ungu lg:text-[28px]">{order.order_code}</p>
-            <p className="mt-2 hidden text-[15px] font-semibold lg:block">Simpan kode ini untuk cek status</p>
+            <p className="mt-2 hidden text-[15px] font-semibold lg:block">Sebutkan kode ini saat menghubungi Macyourmoo</p>
           </div>
           <img src={paketMenu} alt="Paket menu Macyourmoo" className="relative mx-auto mt-2 h-[250px] w-auto lg:absolute lg:bottom-[-12px] lg:right-[-12px] lg:mt-0 lg:h-[440px]" />
         </section>
@@ -83,11 +85,11 @@ export default function OrderSummary() {
         {/* Kartu putih */}
         <section className="relative -mt-6 flex-1 rounded-t-[24px] bg-white px-6 pb-8 pt-6 lg:mt-0 lg:flex lg:flex-1 lg:flex-col lg:rounded-[20px] lg:p-10">
           <h2 className="hidden text-2xl font-bold lg:block">Langkah berikutnya</h2>
-          <p className="text-base font-bold lg:hidden">Nabila akan kirim ongkir & tagihan lewat WhatsApp, biasanya 1–2 jam</p>
+          <p className="text-base font-bold lg:hidden">Macyourmoo akan kirim ongkir & tagihan lewat WhatsApp, biasanya 1–2 jam</p>
 
           <ol className="mt-8 hidden flex-col gap-7 lg:flex">
             {[
-              ['Hari ini', 'Nabila kirim ongkir & tagihan', 'Lewat WhatsApp, biasanya 1–2 jam'],
+              ['Hari ini', 'Macyourmoo kirim ongkir & tagihan', 'Lewat WhatsApp, biasanya 1–2 jam'],
               ['Maks. 4 jam', 'Bayar tagihan', 'QRIS atau transfer bank'],
               [tanggal, antar ? 'Dimasak & diantar' : 'Dimasak & siap diambil', antar ? `Ke ${context.address}` : 'Titik ambil dikirim lewat WhatsApp'],
             ].map(([kapan, judul, sub]) => (
@@ -115,7 +117,7 @@ export default function OrderSummary() {
               {order.wa_link && (
                 <a href={order.wa_link} target="_blank" rel="noopener noreferrer"
                   className="flex items-center gap-2 text-sm font-bold underline lg:h-[52px] lg:rounded-[10px] lg:bg-ungu-gelap lg:px-5 lg:text-[15px] lg:text-white lg:no-underline">
-                  <IconChat /> Kabari Nabila<span className="lg:hidden"> di WhatsApp</span>
+                  <IconChat /> Kabari Macyourmoo<span className="lg:hidden"> di WhatsApp</span>
                 </a>
               )}
             </div>

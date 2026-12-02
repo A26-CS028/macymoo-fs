@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { rupiah } from '../../utils/format'
 import { labelTanggal } from '../../utils/date'
 import { localPhoto } from '../../utils/menuPhoto'
+import Ikon from './Ikon'
 
 // Tabel Pesanan Masuk (Figma: Admin — Pesanan Masuk) dan kartu versi HP (Admin Mobile — Pesanan).
 // shortcut: ikon garis digambar ulang (bukan aset Figma); ganti dengan aset Figma bila sudah diekspor.
@@ -13,9 +14,6 @@ export const STATUS = {
   dibatalkan: ['Dibatalkan', 'text-[#dc2626]', 'bg-[#dc2626]'],
 }
 
-const Ikon = ({ d, className = 'size-[18px]' }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
-)
 const I = {
   centang: 'M5 12l5 5 9-10',
   kalender: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',
@@ -24,6 +22,7 @@ const I = {
   tas: 'M6 8h12l-1 12H7L6 8zM9 8a3 3 0 016 0',
   dompet: 'M3 7h15a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm0 0V6a2 2 0 012-2h11v3M16 13h1',
   dokumen: 'M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5zM14 3v5h5M9 13h6M9 17h6',
+  kanan: 'M9 6l6 6-6 6',
 }
 
 // "Jum, 7 Nov" atau rentang "9–13 Nov" untuk pesanan beberapa pengiriman
@@ -35,7 +34,7 @@ export function kirimLabel(dates) {
 }
 
 export function menuLabel(o) {
-  if (o.source === 'admin_form' && o.delivery_dates.length > 1) return `Pesanan besar · ${o.delivery_dates.length} tanggal kirim`
+  if (o.source === 'admin_form' && o.delivery_dates.length > 1) return `MacLab · ${o.delivery_dates.length} tanggal kirim`
   return o.items_summary.map((i) => `${i.qty}× ${i.name}`).join(', ')
 }
 
@@ -79,6 +78,13 @@ function Metode({ o }) {
 const belumOngkir = (o) => o.status === 'menunggu_konfirmasi' && o.delivery_methods.includes('antar_nabila')
 
 export default function OrderTable({ orders, onAction }) {
+  const navigate = useNavigate()
+  // Seluruh baris/kartu membuka detail; klik pada tombol aksi atau link tetap menjalankan aksinya sendiri
+  const bukaDetail = (o) => (e) => {
+    if (e.target.closest('button, a')) return
+    if (window.getSelection()?.toString()) return // sedang menyalin teks
+    navigate(`/dapur/pesanan/${o.id}`)
+  }
   return (
     <>
       {/* Desktop */}
@@ -94,7 +100,7 @@ export default function OrderTable({ orders, onAction }) {
           {orders.map((o) => {
             const a = aksiUntuk(o.status, o.pay_status)
             return (
-              <tr key={o.id} className="[&>td]:px-4 [&>td]:py-4">
+              <tr key={o.id} onClick={bukaDetail(o)} className="cursor-pointer transition-colors hover:bg-krem-field/60 [&>td]:px-4 [&>td]:py-4 first:[&>td]:rounded-l-[12px] last:[&>td]:rounded-r-[12px]">
                 <td className="whitespace-nowrap font-bold text-ungu"><Link to={`/dapur/pesanan/${o.id}`} className="hover:underline">{o.order_code}</Link></td>
                 <td className="max-w-[200px] font-bold"><span className="line-clamp-2" title={o.customer_name || undefined}>{o.customer_name || <span className="font-medium text-abu">Dianonimkan</span>}</span></td>
                 <td className="max-w-[170px] text-xs font-medium">{menuLabel(o)}</td>
@@ -109,23 +115,23 @@ export default function OrderTable({ orders, onAction }) {
                   <div className="flex items-center gap-1.5">
                     {a.konfirmasi && (
                       <button type="button" onClick={() => onAction('konfirmasi', o)} title="Konfirmasi" aria-label={`Konfirmasi ${o.order_code}`}
-                        className="flex size-8 items-center justify-center rounded-lg bg-ungu text-white hover:bg-ungu-tua"><Ikon d={I.centang} /></button>
+                        className="flex size-8 items-center justify-center rounded-lg bg-ungu text-white hover:bg-ungu-tua"><Ikon d={I.centang} className="size-[18px]" /></button>
                     )}
                     {a.bayar && (
                       <button type="button" onClick={() => onAction('bayar', o)} title={o.status === 'dibatalkan' ? 'Catat refund' : 'Catat pembayaran'} aria-label={`${o.status === 'dibatalkan' ? 'Catat refund' : 'Catat pembayaran'} ${o.order_code}`}
-                        className={`flex size-8 items-center justify-center rounded-lg ${o.status === 'menunggu_pembayaran' ? 'bg-[#2563eb] text-white hover:bg-[#1d4ed8]' : 'hover:bg-krem-field'}`}><Ikon d={I.dompet} /></button>
+                        className={`flex size-8 items-center justify-center rounded-lg ${o.status === 'menunggu_pembayaran' ? 'bg-[#2563eb] text-white hover:bg-[#1d4ed8]' : 'hover:bg-krem-field'}`}><Ikon d={I.dompet} className="size-[18px]" /></button>
                     )}
                     {a.invoice && (
                       <a href={`${API}/admin/orders/${o.id}/invoice.pdf`} target="_blank" rel="noopener" title="Invoice PDF" aria-label={`Invoice PDF ${o.order_code}`}
-                        className="flex size-8 items-center justify-center rounded-lg hover:bg-krem-field"><Ikon d={I.dokumen} /></a>
+                        className="flex size-8 items-center justify-center rounded-lg hover:bg-krem-field"><Ikon d={I.dokumen} className="size-[18px]" /></a>
                     )}
                     {a.jadwal && (
                       <button type="button" onClick={() => onAction('jadwal', o)} title="Jadwalkan ulang" aria-label={`Jadwalkan ulang ${o.order_code}`}
-                        className="flex size-8 items-center justify-center rounded-lg hover:bg-krem-field"><Ikon d={I.kalender} /></button>
+                        className="flex size-8 items-center justify-center rounded-lg hover:bg-krem-field"><Ikon d={I.kalender} className="size-[18px]" /></button>
                     )}
                     {a.batal && (
                       <button type="button" onClick={() => onAction('batal', o)} title="Batalkan" aria-label={`Batalkan ${o.order_code}`}
-                        className="flex size-8 items-center justify-center rounded-lg text-[#dc2626] hover:bg-[#fde8e8]"><Ikon d={I.silang} /></button>
+                        className="flex size-8 items-center justify-center rounded-lg text-[#dc2626] hover:bg-[#fde8e8]"><Ikon d={I.silang} className="size-[18px]" /></button>
                     )}
                   </div>
                 </td>
@@ -142,15 +148,19 @@ export default function OrderTable({ orders, onAction }) {
           const [label, text, dot] = STATUS[o.status]
           const first = o.items_summary[0]?.name || ''
           return (
-            <li key={o.id} className="flex flex-col rounded-[18px] bg-white p-4">
+            <li key={o.id} onClick={bukaDetail(o)}
+              className="flex min-w-0 cursor-pointer flex-col rounded-[18px] bg-white p-4 ring-ungu/40 transition-shadow hover:ring-2 has-[a:focus-visible]:ring-2">
               <div className="flex items-center justify-between gap-2 text-[13px] font-bold">
-                <Link to={`/dapur/pesanan/${o.id}`} className="text-ungu underline-offset-2 hover:underline">{o.order_code}</Link>
-                <span className={`inline-flex items-center gap-1.5 ${text}`}><span className={`size-1.5 rounded-full ${dot}`} />{label}</span>
+                <Link to={`/dapur/pesanan/${o.id}`} className="text-ungu outline-none" aria-label={`Buka detail pesanan ${o.order_code}`}>{o.order_code}</Link>
+                <span className="inline-flex items-center gap-2">
+                  <span className={`inline-flex items-center gap-1.5 ${text}`}><span className={`size-1.5 rounded-full ${dot}`} />{label}</span>
+                  <Ikon d={I.kanan} className="size-4 text-abu" />
+                </span>
               </div>
               <div className="mt-2 flex items-center gap-3">
                 <img src={localPhoto({ name: first })} alt="" className="size-11 shrink-0 object-contain" />
-                <div className="min-w-0">
-                  <p className="font-bold">{o.customer_name || 'Dianonimkan'}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="break-words font-bold">{o.customer_name || 'Dianonimkan'}</p>
                   <p className="text-xs font-medium text-abu">
                     {[menuLabel(o).replace(/×\s/g, ' '), o.payment_overdue ? 'lewat batas bayar' : null, kirimLabel(o.delivery_dates)].filter(Boolean).join(' · ')}
                   </p>
@@ -159,16 +169,16 @@ export default function OrderTable({ orders, onAction }) {
               {(a.konfirmasi || a.jadwal || a.bayar) && (
                 <div className="mt-auto grid grid-cols-2 gap-2 pt-3 text-sm font-bold">
                   {a.bayar && (
-                    <button type="button" onClick={() => onAction('bayar', o)} className={`col-span-2 flex h-10 items-center justify-center gap-2 rounded-[10px] ${o.status === 'menunggu_pembayaran' ? 'bg-[#2563eb] text-white' : 'bg-krem-field'}`}><Ikon d={I.dompet} />{o.status === 'dibatalkan' ? 'Catat refund' : 'Catat pembayaran'}</button>
+                    <button type="button" onClick={() => onAction('bayar', o)} className={`col-span-2 flex h-10 items-center justify-center gap-2 rounded-[10px] ${o.status === 'menunggu_pembayaran' ? 'bg-[#2563eb] text-white' : 'bg-krem-field'}`}><Ikon d={I.dompet} className="size-[18px]" />{o.status === 'dibatalkan' ? 'Catat refund' : 'Catat pembayaran'}</button>
                   )}
                   {(a.konfirmasi || a.jadwal) && (a.konfirmasi
-                    ? <button type="button" onClick={() => onAction('konfirmasi', o)} className="flex h-10 items-center justify-center gap-2 rounded-[10px] bg-ungu text-white"><Ikon d={I.centang} />Konfirmasi</button>
-                    : <button type="button" onClick={() => onAction('jadwal', o)} className="flex h-10 items-center justify-center gap-2 rounded-[10px] bg-krem-field"><Ikon d={I.kalender} />Jadwal ulang</button>)}
+                    ? <button type="button" onClick={() => onAction('konfirmasi', o)} className="flex h-10 items-center justify-center gap-2 rounded-[10px] bg-ungu text-white"><Ikon d={I.centang} className="size-[18px]" />Konfirmasi</button>
+                    : <button type="button" onClick={() => onAction('jadwal', o)} className="flex h-10 items-center justify-center gap-2 rounded-[10px] bg-krem-field"><Ikon d={I.kalender} className="size-[18px]" />Jadwal ulang</button>)}
                   {a.batal && <button type="button" onClick={() => onAction('batal', o)} className="flex h-10 items-center justify-center gap-2 rounded-[10px] bg-krem-field text-[#dc2626]">
-                    <Ikon d={I.silang} />{o.status === 'menunggu_konfirmasi' ? 'Tolak' : 'Batalkan'}
+                    <Ikon d={I.silang} className="size-[18px]" />{o.status === 'menunggu_konfirmasi' ? 'Tolak' : 'Batalkan'}
                   </button>}
                   {a.konfirmasi && (
-                    <button type="button" onClick={() => onAction('jadwal', o)} className="col-span-2 flex h-10 items-center justify-center gap-2 rounded-[10px] bg-krem-field"><Ikon d={I.kalender} />Usulkan tanggal lain</button>
+                    <button type="button" onClick={() => onAction('jadwal', o)} className="col-span-2 flex h-10 items-center justify-center gap-2 rounded-[10px] bg-krem-field"><Ikon d={I.kalender} className="size-[18px]" />Usulkan tanggal lain</button>
                   )}
                 </div>
               )}

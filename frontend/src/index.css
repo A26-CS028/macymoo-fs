@@ -6,6 +6,46 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Area sentuh minimal 44 px untuk link dan tombol teks kecil, tanpa mengubah tata letak
+   (temuan uji 30 Nov, KF 16 no. 16). Area tambahan tak terlihat, berpusat vertikal di elemen.
+   Jangan dipakai pada elemen overflow-hidden/truncate (pseudo-element ikut terpotong). */
+@layer utilities {
+  .tap {
+    position: relative;
+  }
+  .tap::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: max(100%, 44px);
+    transform: translateY(-50%);
+  }
+}
+
+/* Umpan balik hover di desktop (perangkat ber-pointer) untuk tombol/link yang belum punya hover: sendiri.
+   Hanya warna/opacity yang berubah, posisi dan ukuran tetap. Warna gelap mengikuti komponen Button. */
+@media (hover: hover) and (pointer: fine) {
+  :is(button, a):not([class*='hover:']):not([class*='transition']) {
+    transition: background-color 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+  }
+  :is(button, a)[class*='bg-']:not([class*='hover:']):not(:disabled):hover {
+    filter: brightness(0.94);
+  }
+  :is(button, a)[class~='bg-ungu']:not([class*='hover:']):not(:disabled):hover { filter: none; background-color: #33008a; }
+  :is(button, a)[class~='bg-ungu-gelap']:not([class*='hover:']):not(:disabled):hover { filter: none; background-color: #2c0a6b; }
+  :is(button, a)[class~='bg-kuning']:not([class*='hover:']):not(:disabled):hover { filter: none; background-color: #f0ad12; }
+  :is(button, a):is([class~='bg-krem'], [class~='bg-krem-field'], [class~='bg-white']):not([class*='hover:']):not(:disabled):hover {
+    filter: none;
+    background-color: #ece4d6;
+  }
+  /* Link/tombol teks (tanpa latar, tanpa gambar): sedikit memudar */
+  :is(button, a):not([class*='bg-']):not([class*='hover:']):not(:has(img)):not(:disabled):hover {
+    opacity: 0.75;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

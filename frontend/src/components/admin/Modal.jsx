@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 
 // Modal dasbor (Figma: Modal — Konfirmasi/Jadwalkan Ulang/Batalkan). Di HP tampil sebagai sheet dari bawah.
 // Esc atau klik latar menutup; fokus dipindah ke dalam modal dan dikembalikan saat ditutup.
-export default function Modal({ title, subtitle, onClose, children, width = 'lg:w-[580px]', titleId = 'judul-modal', hideHeader, boxClass }) {
+// animasi: latar memudar masuk; kotak naik dari bawah (HP, sheet) atau muncul membesar (desktop, popup).
+export default function Modal({ title, subtitle, onClose, children, width = 'lg:w-[580px]', titleId = 'judul-modal', hideHeader, boxClass, animasi }) {
   const box = useRef(null)
   const close = useRef(onClose)
   close.current = onClose
@@ -33,9 +34,11 @@ export default function Modal({ title, subtitle, onClose, children, width = 'lg:
   }, []) // sekali saat dibuka; onClose lewat ref supaya fokus tidak melompat tiap render
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ungu-gelap/40 lg:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className={`fixed inset-0 z-50 flex items-end justify-center bg-ungu-gelap/40 lg:items-center ${animasi ? 'motion-safe:animate-latar-masuk' : ''}`}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
-        className={boxClass || `max-h-[92vh] w-full overflow-y-auto rounded-t-[24px] bg-white px-5 pb-6 pt-2.5 text-ungu-gelap shadow-xl outline-none lg:rounded-[24px] lg:p-7 ${width}`}>
+        className={`${boxClass || `max-h-[92vh] w-full overflow-y-auto rounded-t-[24px] bg-white px-5 pb-6 pt-2.5 text-ungu-gelap shadow-xl outline-none lg:rounded-[24px] lg:p-7 ${width}`} ${
+          animasi ? 'max-lg:motion-safe:animate-sheet-naik lg:motion-safe:animate-pop-masuk' : ''}`}>
         {!boxClass && <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[#e4dccb] lg:hidden" />}
         {!hideHeader && (
           <div className="mb-5 flex items-start justify-between gap-4">

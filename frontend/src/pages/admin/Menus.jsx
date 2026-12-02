@@ -12,6 +12,9 @@ import Button from '../../components/ui/Button'
 // shortcut: "Riwayat Perubahan Harga" dari Figma belum ada karena belum ada endpoint riwayatnya.
 const GROUP_LABEL = { pedas: 'Pedas', keju: 'Keju', ayam: 'Ayam', tanpa_makaroni: 'Tanpa makaroni', tanpa_brokoli: 'Tanpa brokoli' } // = OPTION_GROUPS backend
 const MAX_PHOTO = 2 * 1024 * 1024 // sama dengan batas server
+// Tombol garis untuk aksi sekunder di kartu menu (sebelumnya link teks, mudah dikira bukan tombol)
+const TOMBOL_GARIS = 'inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] border-2 border-ungu/30 bg-white px-3 text-xs font-bold text-ungu transition-colors hover:border-ungu'
+const IKON_OPSI = 'M4 20h4L18.5 9.5a2.1 2.1 0 00-3-3L5 17v3z'
 const angka = (s) => Number(String(s).replace(/\D/g, '')) || 0
 const fieldErrors = (err) => Object.fromEntries((err.details || []).map((d) => [d.field, d.message]))
 const Svg = ({ d, className = 'size-4' }) => (
@@ -159,17 +162,17 @@ export default function Menus() {
                 <p className={`mt-1.5 text-xs font-medium ${naik ? 'text-ungu' : 'text-abu'}`}>
                   {naik ? `${v.price > m.price ? 'Naik' : 'Turun'} dari ${rupiah(m.price)} · berlaku untuk pesanan berikutnya` : 'Harga baru berlaku untuk pesanan berikutnya'}
                 </p>
-                <div className="mt-1 flex flex-wrap gap-x-3 text-xs font-bold text-ungu lg:hidden">
-                  <GantiFoto menu={m} onSaved={terima} onError={setError} className="underline-offset-2 hover:underline">Ganti foto</GantiFoto>
-                  <button type="button" onClick={() => setDetail(m)} className="underline-offset-2 hover:underline">Detail & opsi</button>
+                <div className="mt-2 flex flex-wrap gap-2 lg:hidden">
+                  <GantiFoto menu={m} onSaved={terima} onError={setError} className={TOMBOL_GARIS}><Svg d={IKON_FOTO} />Ganti foto</GantiFoto>
+                  <button type="button" onClick={() => setDetail(m)} className={TOMBOL_GARIS}><Svg d={IKON_OPSI} />Detail & opsi</button>
                 </div>
 
                 <div className="mt-3 hidden items-center justify-between rounded-[12px] bg-krem-field px-3 py-2.5 lg:flex">
                   <span className="text-sm font-semibold">Tersedia hari ini</span>
                   <Toggle on={v.is_available} onChange={(on) => ubah(m, { is_available: on })} label={`${m.name} tersedia`} />
                 </div>
-                <button type="button" onClick={() => setDetail(m)} className="mt-3 hidden text-left text-xs font-bold text-ungu hover:underline lg:block">
-                  Detail & opsi ({m.options.length} opsi)
+                <button type="button" onClick={() => setDetail(m)} className={`${TOMBOL_GARIS} mt-3 hidden lg:inline-flex`}>
+                  <Svg d={IKON_OPSI} />Detail & opsi ({m.options.length} opsi)
                 </button>
                 <button type="button" onClick={() => simpan([m.id])} disabled={!berubah || !!saving}
                   className={`mt-auto hidden h-10 rounded-[10px] text-sm font-bold transition-colors lg:mt-4 lg:block ${berubah ? 'bg-ungu text-white' : 'bg-krem-field text-ungu-gelap disabled:opacity-60'}`}>

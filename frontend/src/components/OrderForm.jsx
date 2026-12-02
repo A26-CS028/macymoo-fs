@@ -4,6 +4,7 @@ import { rupiah } from '../utils/format'
 import { todayJakarta, addDays, labelTanggal } from '../utils/date'
 import { menuPhoto, fallbackToLocal } from '../utils/menuPhoto'
 import { useSessionState } from '../hooks/useSessionState'
+import { simpanPesanan } from '../utils/pesananku'
 import { optionSummary, selectedOptions } from './MenuOptions'
 import RacikanList from './RacikanList'
 import { racikanOf, MAX_RACIKAN } from '../utils/racikan'
@@ -21,6 +22,7 @@ import Button from './ui/Button'
 // Harga di sini hanya pratinjau; server menghitung ulang dari database.
 const NOTE_MAX = 200
 const MAX_ITEMS = 20 // batas items di POST /orders
+const TUTUP = 'tutup' // activeKey saat semua opsi menu ditutup (klik ulang menu yang terbuka)
 const PHONE_RE = /^(?:\+62|62|0)8\d{8,12}$/ // sama dengan backend/src/validators/order.js
 const EMPTY_FORM = { customer_name: '', phone: '', delivery_date: '', method: 'antar_nabila', address: '', note: '', agree_rules: false }
 
@@ -75,7 +77,9 @@ export default function OrderForm({ menus, cart, setCart, onSubmitted }) {
   }), [menus, cart, opsi])
   const subtotal = lines.reduce((a, l) => a + l.total, 0)
   const itemCount = lines.reduce((a, l) => a + l.rs.length, 0)
-  const [activeMenu, activeIdx] = (activeKey && cart[activeKey.split(':')[0]] ? activeKey : `${lines[0]?.menu.id}:0`).split(':').map(Number)
+  // TUTUP = pembeli menutup semua opsi; selain itu kunci tak valid jatuh ke racikan 1 menu pertama
+  const kunci = activeKey === TUTUP ? null : activeKey && cart[activeKey.split(':')[0]] ? activeKey : `${lines[0]?.menu.id}:0`
+  const [activeMenu, activeIdx] = kunci ? kunci.split(':').map(Number) : [null, null]
 
   // Ubah racikan satu menu; jumlah dihitung ulang dari keranjang supaya selalu cocok
   const editRacikan = (id, fn) => setOpsi((o) => ({ ...o, [id]: fn(racikanOf(cart[id], o[id])).map(({ sel, note, qty }) => ({ sel, note, qty })) }))
@@ -111,7 +115,7 @@ export default function OrderForm({ menus, cart, setCart, onSubmitted }) {
     if (!form.customer_name.trim()) e.customer_name = 'Nama wajib diisi'
     if (!PHONE_RE.test(form.phone.replace(/[\s-]/g, ''))) e.phone = 'Diawali 08 atau +62. Contoh: 081234567890'
     if (!form.delivery_date || form.delivery_date <= today || closed.includes(form.delivery_date)) e.delivery_date = 'Pilih tanggal kirim mulai besok'
-    if (antar && !form.address.trim()) e.address = 'Alamat wajib diisi bila diantar Nabila'
+    if (antar && !form.address.trim()) e.address = 'Alamat wajib diisi bila pilih Antar ke alamat'
     if (!form.agree_rules) e.agree_rules = 'Setujui Aturan & Kebijakan Privasi dulu'
     if (!token) e.turnstile = 'Tunggu verifikasi keamanan selesai'
     return e
@@ -134,7 +138,7 @@ export default function OrderForm({ menus, cart, setCart, onSubmitted }) {
       // Satu racikan = satu item. shortcut: kontrak belum punya catatan level pesanan, jadi catatan umum
       // ditempel di depan catatan item pertama sampai kontrak punya kolomnya.
       items: lines.flatMap((l) => l.rs).map((r, i) => {
-        const itemNote = [i === 0 && note, r.note?.trim()].filter(Boolean).join(' — ')
+        const itemNote = [i === 0 && note, r.note?.trim()].filter(Boolean).join('; ')
         return { menu_id: r.menu.id, qty: r.qty, option_ids: r.opts.map((o) => o.id), ...(itemNote && { note: itemNote }) }
       }),
       agree_rules: true,
@@ -145,6 +149,7 @@ export default function OrderForm({ menus, cart, setCart, onSubmitted }) {
     setSending(true)
     try {
       const order = await api('/orders', { method: 'POST', body: JSON.stringify(body) })
+      simpanPesanan(order, body.delivery_date) // supaya halaman status bisa dibuka lagi dari beranda
       setCart({}); setOpsi({}); setForm(EMPTY_FORM)
       onSubmitted(order, { address: body.address, delivery_date: body.delivery_date, method: body.method })
     } catch (err) {
@@ -195,7 +200,7 @@ export default function OrderForm({ menus, cart, setCart, onSubmitted }) {
           {lines.map(({ menu, qty, total, rs }) => (
             <li key={menu.id}>
               <div className="flex gap-3.5">
-                <button type="button" onClick={() => setActiveKey(`${menu.id}:0`)} aria-expanded={activeMenu === menu.id}
+                <button type="button" onClick={() => setActiveKey(activeMenu === menu.id ? TUTUP : `${menu.id}:0`)} aria-expanded={activeMenu === menu.id}
                   aria-label={`Ubah opsi ${menu.name}`} className="flex flex-1 gap-3.5 text-left">
                   <img src={menuPhoto(menu)} onError={fallbackToLocal(menu)} alt="" className="size-[68px] shrink-0 object-contain" />
                   <span className="min-w-0">
@@ -232,7 +237,7 @@ export default function OrderForm({ menus, cart, setCart, onSubmitted }) {
           ))}
         </ul>
 
-        <label htmlFor="po-note" className={`${label} mt-6`}>Catatan untuk Nabila</label>
+        <label htmlFor="po-note" className={`${label} mt-6`}>Catatan untuk penjual</label>
         <div className="relative">
           <textarea id="po-note" rows={3} maxLength={NOTE_MAX} value={form.note} onChange={set('note')}
             placeholder="Misalnya: saus kejunya dipisah ya"
@@ -287,7 +292,7 @@ export default function OrderForm({ menus, cart, setCart, onSubmitted }) {
           <legend className={label}>Cara terima</legend>
           <div className="flex flex-col gap-3">
             {[
-              ['antar_nabila', 'Antar oleh Nabila', 'Ongkir dikabari lewat WhatsApp'],
+              ['antar_nabila', 'Antar ke alamat', 'Ongkir dikabari lewat WhatsApp'],
               ['ambil_sendiri', 'Ambil sendiri', 'Gratis ongkir'],
             ].map(([value, title, sub]) => (
               <label key={value} className="flex cursor-pointer items-center gap-3 py-2">
@@ -335,7 +340,7 @@ export default function OrderForm({ menus, cart, setCart, onSubmitted }) {
             )))}
           </dl>
           <p className="mt-5 font-lilita text-[44px] leading-tight text-kuning" aria-live="polite">{rupiah(subtotal)}</p>
-          <p className="text-[13px] font-medium text-abu-label">{antar ? 'Belum termasuk ongkir' : 'Estimasi total, final setelah Nabila konfirmasi'}</p>
+          <p className="text-[13px] font-medium text-abu-label">{antar ? 'Belum termasuk ongkir' : 'Estimasi total, final setelah dikonfirmasi penjual'}</p>
         </div>
 
         <div className="flex flex-col gap-4 lg:mt-auto">
