@@ -1744,6 +1744,46 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  /admin/recap/insights:
+    get:
+      tags: [Admin - Tambahan]
+      summary: Panel pertanyaan bisnis DS Q1–Q5 di Rekap
+      description: |
+        Rumus dari tim Data Science (macymoo-ds `docs/business_questions.md`, notebook 02 dan 03;
+        aturan D01–D05). Hanya angka, nama menu/opsi, dan alasan riwayat; tanpa nama, HP, alamat,
+        token, atau kode pesanan.
+        Q1 (omzet per menu), Q2 (porsi per hari kirim), Q5 (opsi kustom): pesanan `diproses` dan
+        `selesai`, menurut `deliveries.delivery_date`. Q3 (diundur, dibatalkan, lewat batas bayar) dan
+        Q4 (tagihan terbuka): per pesanan, menurut tanggal kirim pertama. Q2 menghitung rata-rata dari
+        semua tanggal kalender di rentang (hari tanpa kiriman = 0). Lewat batas bayar (D04): bayar di
+        muka, pernah lewat 4 jam setelah Kirim Tagihan. Umur tagihan Q4 dihitung dari `invoice_sent_at`.
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Jawaban Q1–Q5 untuk rentang tanggal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecapInsights'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
   /admin/recap/export.xlsx:
     get:
       tags: [Admin - Tambahan]
@@ -2898,6 +2938,116 @@ components:
         created_at:
           type: string
           format: date-time
+    RecapInsights:
+      type: object
+      required: [from, to, menu_revenue, busiest_days, disruptions, open_bills, custom_options]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        menu_revenue:
+          description: DS Q1. Omzet = qty × (harga + opsi), tanpa ongkir dan diskon. Item tanpa menu_id masuk `other` (Lainnya).
+          type: object
+          properties:
+            total_revenue: { type: integer }
+            menus:
+              type: array
+              items:
+                type: object
+                properties:
+                  menu_id: { type: integer }
+                  name: { type: string }
+                  qty: { type: integer }
+                  revenue: { type: integer }
+                  share: { type: number, description: Persen dari total_revenue }
+            other:
+              type: object
+              properties:
+                qty: { type: integer }
+                revenue: { type: integer }
+                share: { type: number }
+        busiest_days:
+          description: DS Q2. Porsi = qty item selain kolaborasi (D03, D05).
+          type: object
+          properties:
+            total_portions: { type: integer }
+            weekdays:
+              type: array
+              description: Senin sampai Minggu
+              items:
+                type: object
+                properties:
+                  day: { type: string, example: Kamis }
+                  days: { type: integer, description: Jumlah tanggal kalender hari itu di rentang }
+                  total: { type: integer }
+                  average: { type: number }
+            busiest_day: { type: string, nullable: true }
+            peak_date:
+              type: object
+              nullable: true
+              properties:
+                date: { type: string, format: date }
+                portions: { type: integer }
+        disruptions:
+          description: DS Q3. Alasan maksimal 3 teratas.
+          type: object
+          properties:
+            orders: { type: integer }
+            rescheduled: { $ref: '#/components/schemas/InsightReasons' }
+            cancelled: { $ref: '#/components/schemas/InsightReasons' }
+            overdue:
+              type: object
+              properties:
+                orders: { type: integer }
+                billed: { type: integer, description: Pesanan bayar di muka yang tagihannya sudah dikirim }
+                share: { type: number }
+        open_bills:
+          description: DS Q4. Tagihan terkirim, tidak dibatalkan, Belum Bayar atau DP.
+          type: object
+          properties:
+            orders: { type: integer }
+            outstanding: { type: integer }
+            oldest_days: { type: number, nullable: true }
+            ages:
+              type: array
+              items:
+                type: object
+                properties:
+                  label: { type: string, enum: ['< 1 hari', '1–3 hari', '3–7 hari', '> 7 hari'] }
+                  orders: { type: integer }
+                  outstanding: { type: integer }
+        custom_options:
+          description: DS Q5. Item menu yang dimasak. Pedas wajib dipilih, jadi dipisah sebagai sebaran (`spice`, persen per porsi).
+          type: object
+          properties:
+            menu_items: { type: integer }
+            portions: { type: integer }
+            items_with_custom: { type: integer }
+            custom_share: { type: number }
+            options:
+              type: array
+              items: { $ref: '#/components/schemas/InsightOption' }
+            spice:
+              type: array
+              items: { $ref: '#/components/schemas/InsightOption' }
+    InsightReasons:
+      type: object
+      properties:
+        orders: { type: integer }
+        share: { type: number }
+        reasons:
+          type: array
+          items:
+            type: object
+            properties:
+              reason: { type: string }
+              count: { type: integer }
+    InsightOption:
+      type: object
+      properties:
+        name: { type: string }
+        items: { type: integer }
+        portions: { type: integer }
+        share: { type: number }
     RecapRow:
       type: object
       description: |

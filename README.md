@@ -16,7 +16,7 @@ Dasbor admin di `/dapur`:
 - Pesanan Masuk: konfirmasi, kirim tagihan (batas bayar 4 jam), catat DP, pelunasan, atau refund, buat invoice PDF dan revisinya, jadwal ulang, batal, serta tandai terkirim dan selesai.
 - Daftar Masak per tanggal, lengkap dengan label MooLabel dari catatan pembeli.
 - MacLab untuk pesanan khusus: item bebas, bundling, bonus, dan beberapa tanggal kirim dalam satu pesanan.
-- Rekap harian dan mingguan (omzet, dibayar bersih, tagihan belum terbayar, belum ditagih), bisa diunduh sebagai Excel.
+- Rekap harian dan mingguan (omzet, dibayar bersih, tagihan belum terbayar, belum ditagih), bisa diunduh sebagai Excel, dengan panel 5 pertanyaan bisnis tim Data Science (omzet per menu, hari terpadat, pesanan diundur/dibatalkan/lewat batas bayar, tagihan terbuka, opsi kustom).
 - Kelola menu dan harga, atur rekening bank, QRIS, nomor WhatsApp, dan tanggal tutup, moderasi ulasan, serta anonimkan data pelanggan.
 - Akun & Keamanan: ganti username, kata sandi, dan email pemulihan. Lupa kata sandi dipulihkan lewat kode yang dikirim ke email.
 - Panduan Dasbor: video tur dan buku panduan PDF (`frontend/public/panduan/`).
@@ -116,6 +116,6 @@ Selama `npm run dev`, mock di browser aktif secara bawaan: endpoint yang ada di 
 ### 4. Tes
 
 ```bash
-npm --prefix backend test    # 195 tes, tanpa database (pool diganti tiruan)
+npm --prefix backend test    # 204 tes, tanpa database (pool diganti tiruan)
 npm --prefix frontend test   # 16 tes fungsi bantu
 ```
