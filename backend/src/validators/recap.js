@@ -39,4 +39,7 @@ const recapQuery = Joi.object({
     return v;
   });
 
-module.exports = { recapQuery, MAX_DAYS };
+// GET /admin/recap/insights: hanya from dan to (period tidak dipakai, ikut dibuang bila dikirim).
+const insightsQuery = recapQuery.fork(['period'], (s) => s.optional());
+
+module.exports = { recapQuery, insightsQuery, MAX_DAYS };
