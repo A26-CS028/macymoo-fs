@@ -25,7 +25,7 @@ Dasbor admin di `/dapur`:
 
 | Folder | Isi |
 |---|---|
-| `frontend/` | React (Vite, Tailwind), di-deploy ke Vercel |
+| `frontend/` | React (Vite, Tailwind), di-deploy ke Vercel. Semua panggilan API lewat Axios di `src/api/client.js` |
 | `backend/` | Express, migrasi Neon, di-deploy ke Vercel |
 | `docs/` | `openapi.yaml` (kontrak API), `erd.md` |
 | `mock/` | Server tiruan dari `openapi.yaml` untuk AI dan DS |
@@ -111,11 +111,13 @@ npm run dev
 
 Vite meneruskan `/api` ke `http://localhost:3000`, jadi `VITE_API_URL` tidak perlu diisi. Tanpa `VITE_TURNSTILE_SITE_KEY`, mode dev memakai kunci uji Cloudflare. Halaman admin ada di `/dapur`.
 
-Selama `npm run dev`, mock di browser aktif secara bawaan: endpoint yang ada di `src/api/mock.js` (menu, tanggal tutup, ulasan, dan pembuatan pesanan beserta status-nya) dijawab tanpa backend, sedangkan endpoint lain tetap diteruskan ke backend asli. Isi `VITE_MOCK=false` di `frontend/.env` kalau ingin memakai backend sepenuhnya. Mock tidak ikut ke build produksi. Untuk server tiruan dari `openapi.yaml`, lihat `mock/README.md`.
+Selama `npm run dev`, mock di browser aktif secara bawaan: endpoint yang ada di `src/api/mock.js` (menu, tanggal tutup, ulasan, dan pembuatan pesanan beserta status-nya) dijawab tanpa backend, sedangkan endpoint lain tetap diteruskan ke backend asli. Isi `VITE_MOCK=false` di `frontend/.env` kalau ingin memakai backend sepenuhnya. Mock tidak ikut ke build produksi.
+
+Panggilan API frontend memakai satu instance Axios (`src/api/client.js`): base URL `VITE_API_URL` (bawaan `/api/v1`), cookie sesi ikut (`withCredentials`), dan body JSON dikirim dengan `Content-Type: application/json`. Respons di luar 2xx diubah `src/api/apiError.js` menjadi `Error` dengan `status`, `code`, `details`, dan `retryAfter` sesuai format error di `openapi.yaml`. Kalau jaringan putus, `status` kosong dan halaman menampilkan pesan koneksi. Respons 401 dari route `/admin` mengembalikan admin ke halaman login. Untuk server tiruan dari `openapi.yaml`, lihat `mock/README.md`.
 
 ### 4. Tes
 
 ```bash
 npm --prefix backend test    # 204 tes, tanpa database (pool diganti tiruan)
-npm --prefix frontend test   # 16 tes fungsi bantu
+npm --prefix frontend test   # 20 tes fungsi bantu dan pembentuk error API
 ```
