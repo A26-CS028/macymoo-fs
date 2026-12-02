@@ -11,6 +11,7 @@ import { addDays, labelTanggal, todayJakarta } from '../../utils/date'
 const API = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '')
 const PERIODE = [['Harian', 'daily'], ['Mingguan', 'weekly']] // backend hanya menerima daily dan weekly
 const MAKS_HARI = 366 // sama dengan validators/recap.js
+const PER_HALAMAN = 7 // jumlah baris tabel omzet per halaman
 const jumlah = (rows, k) => rows.reduce((s, r) => s + r[k], 0)
 const MENU = ['Nutrimac', 'Mackster', 'Wraphoria', 'Mac Bites']
 const HARI = ['S', 'S', 'R', 'K', 'J', 'S', 'M']
@@ -39,6 +40,7 @@ export default function Recap() {
   const [awal, setAwal] = useState(() => addDays(todayJakarta(), -27))
   const [rekap, setRekap] = useState(null)
   const [error, setError] = useState('')
+  const [halaman, setHalaman] = useState(1)
 
   const hari = (Date.parse(akhir) - Date.parse(awal)) / 864e5 + 1
   const salahRentang = !awal || !akhir ? 'Pilih tanggal awal dan akhir'
@@ -49,12 +51,14 @@ export default function Recap() {
   useEffect(() => {
     if (salahRentang) return
     let batal = false // abaikan jawaban lama bila filter sudah berubah
-    setRekap(null); setError('')
+    setRekap(null); setError(''); setHalaman(1)
     api(`/admin/recap?${query}`).then((r) => { if (!batal) setRekap(r) }).catch((e) => { if (!batal) setError(e.message) })
     return () => { batal = true }
   }, [query, salahRentang])
 
   const rows = rekap?.rows || []
+  const totalHalaman = Math.max(1, Math.ceil(rows.length / PER_HALAMAN))
+  const rowsHalaman = rows.slice((halaman - 1) * PER_HALAMAN, halaman * PER_HALAMAN)
   const omzet = jumlah(rows, 'subtotal')
   const pesanan = jumlah(rows, 'orders_count')
   const kartu = rekap && [
@@ -126,7 +130,7 @@ export default function Recap() {
                     <th className="text-right font-semibold">Omzet</th><th className="hidden text-right font-semibold sm:table-cell">Ongkir</th><th className="text-right font-semibold">Pesanan</th></tr>
                 </thead>
                 <tbody>
-                  {rows.map((r) => (
+                  {rowsHalaman.map((r) => (
                     <tr key={r.period_start} className="border-t border-abu-label/30">
                       <td className="whitespace-nowrap py-2 font-semibold">{labelPeriode(r)}</td>
                       <td className="hidden px-3 sm:table-cell"><span className="block h-2.5 rounded-full bg-ungu" style={{ width: `${(r.subtotal / tertinggi) * 100}%` }} /></td>
@@ -138,6 +142,15 @@ export default function Recap() {
                 </tbody>
               </table>
             </div>
+            {totalHalaman > 1 && (
+              <nav aria-label="Halaman" className="mt-3 flex items-center justify-between text-sm font-semibold">
+                <button type="button" onClick={() => setHalaman((h) => h - 1)} disabled={halaman === 1}
+                  className="rounded-[10px] bg-krem-field px-4 py-2 disabled:opacity-40">Sebelumnya</button>
+                <span className="text-abu">Halaman {halaman} dari {totalHalaman}</span>
+                <button type="button" onClick={() => setHalaman((h) => h + 1)} disabled={halaman === totalHalaman}
+                  className="rounded-[10px] bg-krem-field px-4 py-2 disabled:opacity-40">Berikutnya</button>
+              </nav>
+            )}
           </Kartu>
         </>
       )}
