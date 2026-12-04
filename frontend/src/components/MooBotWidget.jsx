@@ -9,7 +9,7 @@ import Turnstile from './Turnstile'
 // Widget MooBot (Figma: Overlay MooBot FAQ desktop, sheet MooBot HP). Riwayat hanya di state:
 // hilang saat refresh atau ditutup (KF 9.4). Tiap pertanyaan butuh token Turnstile baru.
 // shortcut: label "Di luar topik" belum ada karena API hanya mengirim `reply`; tambah bila FastAPI mengirim kategori.
-const MAX = 500
+const MAX = 200
 
 // Jawaban cadangan saat AI gagal (KF 9.7 F02, F12, F11); harga dari /menus, bukan ditulis tetap.
 // wa = link wa.me dari GET /contact, null selama nomor belum diisi admin di Pengaturan.
@@ -143,7 +143,6 @@ export default function MooBotWidget({ onClose, menus = [] }) {
   }
 
   const faq = (k) => add({ from: 'user', text: k }, { from: 'bot', text: FAQ[k](menus, wa), label: 'Jawaban FAQ' })
-  const sisa = MAX - text.length
 
   return (
     <Modal onClose={onClose} hideHeader titleId="judul-moobot" animasi
@@ -195,7 +194,7 @@ export default function MooBotWidget({ onClose, menus = [] }) {
           </button>
         </div>
         {!token && !busy && text.trim() && <p role="status" className="mt-1 text-[11px] font-semibold text-abu">Menunggu verifikasi keamanan…</p>}
-        {sisa < 100 && <p className="mt-1 text-right text-[11px] font-semibold text-abu">Sisa {sisa} karakter</p>}
+        {text && <p className="mt-1 text-right text-[11px] font-semibold text-abu">{text.length}/{MAX}</p>}
       </form>
     </Modal>
   )
