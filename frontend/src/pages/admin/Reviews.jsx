@@ -7,7 +7,7 @@ import bintangKosong from '../../assets/landing/icon-bintang-kosong.svg'
 
 // Moderasi Ulasan (Figma: Moderasi & Privasi PDP, bagian ulasan). Tolak hanya spam, kata kasar,
 // atau data pribadi; bukan ulasan negatif. Ulasan yang tampil ada di beranda ("Kata mereka").
-const TAB = [['pending', 'Menunggu'], ['approved', 'Tampil'], ['rejected', 'Disembunyikan']]
+const TAB = [['pending', 'Menunggu'], ['approved', 'Tampil'], ['rejected', 'Disembunyikan'], ['keluhan', 'Keluhan']]
 const tgl = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
 // Penanda bantu: kemungkinan nomor HP di komentar (data pribadi)
 const adaNomor = (s) => /(?:\+?62|0)8[\d\s-]{7,}/.test(s || '')
@@ -68,14 +68,61 @@ function AnonimkanPelanggan() {
   )
 }
 
+// Keluhan dari chat MooBot (bukan ulasan): hanya dibaca dan dihapus, tidak pernah tampil di publik.
+function DaftarKeluhan({ list, setList, gagalMuat }) {
+  const [error, setError] = useState('')
+  const [menghapus, setMenghapus] = useState(null)
+
+  async function hapus(k) {
+    if (!window.confirm('Hapus keluhan ini?\n\nKeluhan akan hilang permanen dan tidak bisa dikembalikan.')) return
+    setMenghapus(k.id); setError('')
+    try {
+      await api(`/admin/complaints/${k.id}`, { method: 'DELETE' })
+      setList((l) => l.filter((x) => x.id !== k.id))
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setMenghapus(null)
+    }
+  }
+
+  return (
+    <>
+      <p className="mt-3 text-xs font-medium text-abu">Chat MooBot tidak beridentitas: tidak ada nama, nomor, atau kode pesanan. Tampil maksimal 100 terbaru.</p>
+      {(error || gagalMuat) && <p role="alert" className="mt-4 rounded-[10px] bg-[#fde8e8] px-4 py-3 text-sm font-semibold text-[#b91c1c]">{error || gagalMuat}</p>}
+      {!list && !gagalMuat && <p role="status" className="py-8 text-center text-sm font-semibold text-abu">Memuat keluhan…</p>}
+      {list && !list.length && <p className="py-8 text-center text-sm font-semibold text-abu">Tidak ada keluhan.</p>}
+      <ul className="mt-4 flex flex-col gap-3">
+        {(list || []).map((k) => (
+          <li key={k.id} className="rounded-[18px] bg-white p-4 lg:bg-krem-field lg:p-5">
+            <p className="text-xs font-medium text-abu">{tgl.format(new Date(k.created_at))} WIB</p>
+            <p className="mt-2 whitespace-pre-wrap break-words text-[15px] font-medium">{k.user_message}</p>
+            {adaNomor(k.user_message) && <p className="mt-1 text-xs font-bold text-[#d97706]">⚠ Terdeteksi nomor HP · data pribadi, hapus bila tidak diperlukan</p>}
+            <button type="button" disabled={menghapus !== null} onClick={() => hapus(k)}
+              className="mt-3 h-10 w-full rounded-[10px] bg-krem-field px-4 text-sm font-bold text-[#b91c1c] hover:bg-[#fde8e8] disabled:opacity-50 lg:h-9 lg:w-auto lg:bg-white">
+              {menghapus === k.id ? 'Menghapus…' : 'Hapus'}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
 export default function Reviews() {
   const [list, setList] = useState(null)
   const [tab, setTab] = useState('pending')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(null)
 
+  const [keluhan, setKeluhan] = useState(null)
+  const [gagalKeluhan, setGagalKeluhan] = useState('')
+
   const load = () => api('/admin/reviews').then((r) => setList(r.reviews)).catch((e) => setError(e.message))
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    load()
+    api('/admin/complaints').then((r) => setKeluhan(r.complaints)).catch((e) => setGagalKeluhan(e.message))
+  }, [])
 
   async function moderasi(r, status) {
     setBusy(r.id); setError('')
@@ -104,19 +151,21 @@ export default function Reviews() {
         <section className="lg:rounded-[20px] lg:bg-white lg:p-6" aria-labelledby="judul-moderasi">
           <div className="hidden items-start justify-between gap-3 lg:flex">
             <div>
-              <h2 id="judul-moderasi" className="text-lg font-bold">Moderasi Ulasan Terverifikasi</h2>
-              <p className="text-[13px] font-medium text-abu">Hanya dari link token, maks 7 hari setelah pesanan Selesai</p>
+              <h2 id="judul-moderasi" className="text-lg font-bold">{tab === 'keluhan' ? 'Keluhan MooBot' : 'Moderasi Ulasan Terverifikasi'}</h2>
+              <p className="text-[13px] font-medium text-abu">{tab === 'keluhan' ? 'Dari chat MooBot, tidak tampil di ulasan publik' : 'Hanya dari link token, maks 7 hari setelah pesanan Selesai'}</p>
             </div>
-            <p className="shrink-0 text-xs font-bold">Menunggu {jumlah('pending')} · Tampil {jumlah('approved')} · Disembunyikan {jumlah('rejected')}</p>
+            {tab !== 'keluhan' && <p className="shrink-0 text-xs font-bold">Menunggu {jumlah('pending')} · Tampil {jumlah('approved')} · Disembunyikan {jumlah('rejected')}</p>}
           </div>
-          <div role="tablist" aria-label="Status ulasan" className="flex gap-5 border-b border-abu-label/40 text-sm font-semibold lg:mt-4">
+          <div role="tablist" aria-label="Ulasan dan keluhan" className="flex flex-wrap gap-x-3 whitespace-nowrap border-b border-abu-label/40 text-[13px] font-semibold sm:gap-x-5 sm:text-sm lg:mt-4">
             {TAB.map(([k, label]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
                 className={`-mb-px border-b-2 pb-2 ${tab === k ? 'border-ungu-gelap text-ungu-gelap' : 'border-transparent text-abu hover:text-ungu-gelap'}`}>
-                {label} {list && jumlah(k)}
+                {label} {k === 'keluhan' ? keluhan?.length : list && jumlah(k)}
               </button>
             ))}
           </div>
+          {tab === 'keluhan' ? <DaftarKeluhan list={keluhan} setList={setKeluhan} gagalMuat={gagalKeluhan} /> : (
+          <>
           <p className="mt-3 text-xs font-medium text-abu">Tolak hanya spam, kata kasar, atau data pribadi; bukan ulasan negatif.</p>
 
           {error && <p role="alert" className="mt-4 rounded-[10px] bg-[#fde8e8] px-4 py-3 text-sm font-semibold text-[#b91c1c]">{error}</p>}
@@ -165,6 +214,8 @@ export default function Reviews() {
           </li>
         ))}
           </ul>
+          </>
+          )}
         </section>
 
         {/* Anonimisasi data pelanggan (UU PDP, KF "Anonimkan data"): nama, HP, alamat dikosongkan di semua pesanan
