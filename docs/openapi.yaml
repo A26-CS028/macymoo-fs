@@ -325,6 +325,7 @@ paths:
         Satu pesan per permintaan; riwayat percakapan tidak dikirim dan hanya ada di layar.
         Pesan dan jawaban disimpan di `chat_logs` tanpa identitas.
         Layanan AI gagal -> 503 `AI_UNAVAILABLE`; widget menampilkan pesan jelas dan form PO tetap jalan.
+        Bila AI menandai keluhan (`escalate: true`), admin diberi tahu lewat Telegram tanpa isi pesan.
         Turnstile gagal -> 400 `TURNSTILE_FAILED`.
         Token Turnstile sekali pakai, jadi widget meminta token baru untuk tiap pesan (mode invisible).
       security: []
@@ -3194,3 +3195,12 @@ components:
       properties:
         reply:
           type: string
+        intent:
+          type: string
+          nullable: true
+          enum: [keluhan, lainnya, pemesanan, tanya_produk, null]
+          description: Hasil klasifikasi intent di FastAPI. `null` bila model intent tidak bisa dipakai. Tidak diteruskan Express ke browser.
+        escalate:
+          type: boolean
+          description: "`true` bila pesan dikenali sebagai keluhan; Express memberi tahu admin. Tidak diteruskan ke browser."
+

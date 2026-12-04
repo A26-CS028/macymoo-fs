@@ -1,6 +1,7 @@
 const express = require('express');
 const pool = require('../../db/pool');
 const { chat } = require('../../services/aiClient');
+const { notifyComplaint } = require('../../services/telegram');
 const rateLimit = require('../../middleware/rateLimit');
 const validate = require('../../middleware/validate');
 const verifyTurnstile = require('../../middleware/turnstile');
@@ -63,7 +64,8 @@ router.post(
   verifyTurnstile,
   async (req, res, next) => {
     try {
-      const reply = await chat(req.body.message, await buildContext());
+      const jawaban = await chat(req.body.message, await buildContext());
+      const reply = jawaban?.reply ?? null;
       // tanpa identitas (KF 11); gagal simpan log tidak menggagalkan jawaban
       await pool
         .query('INSERT INTO chat_logs (user_message, bot_reply) VALUES ($1, $2)', [req.body.message, reply])
@@ -71,6 +73,8 @@ router.post(
       if (reply === null) {
         throw httpError(503, 'AI_UNAVAILABLE', 'MooBot sedang tidak bisa menjawab. Coba lagi nanti atau hubungi Macyourmoo lewat WhatsApp.');
       }
+      // ditunggu sebelum membalas: di Vercel proses berhenti setelah respons terkirim
+      if (jawaban.escalate) await notifyComplaint();
       res.json({ reply });
     } catch (err) {
       next(err);
