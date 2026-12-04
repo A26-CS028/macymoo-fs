@@ -11,6 +11,9 @@ const env = {
   smtpUser: process.env.SMTP_USER?.trim() || undefined,
   smtpPass: process.env.SMTP_PASS?.replace(/\s/g, '') || undefined, // App Password Google ditampilkan berspasi
   mailFrom: process.env.MAIL_FROM?.trim() || undefined,
+  // Notifikasi pesanan baru ke Telegram admin. Opsional: salah satu kosong = notifikasi dimatikan.
+  telegramBotToken: process.env.TELEGRAM_BOT_TOKEN?.trim() || undefined,
+  telegramAdminChatId: process.env.TELEGRAM_ADMIN_CHAT_ID?.trim() || undefined,
 };
 
 // Gagal saat start, bukan 500 di setiap login dan pesanan.

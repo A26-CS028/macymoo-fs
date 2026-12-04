@@ -5,6 +5,7 @@ const { publicToken, orderCode } = require('../../services/token');
 const { waLink, statusLink, pesanWa } = require('../../services/waLink');
 const { labelTanggal } = require('../../utils/date');
 const { labelItems } = require('../../services/aiClient');
+const { notifyNewOrder } = require('../../services/telegram');
 const rateLimit = require('../../middleware/rateLimit');
 const validate = require('../../middleware/validate');
 const verifyTurnstile = require('../../middleware/turnstile');
@@ -187,7 +188,8 @@ router.post(
         }
       }
       // ditunggu sebelum membalas: di Vercel proses berhenti setelah respons terkirim
-      await labelItems(result.items.map((it) => ({ order_item_id: it.id, note: it.note })));
+      const labels = await labelItems(result.items.map((it) => ({ order_item_id: it.id, note: it.note })));
+      await notifyNewOrder(result, labels);
       res.status(201).json(result);
     } catch (err) {
       next(err);

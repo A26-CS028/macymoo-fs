@@ -24,11 +24,12 @@ async function callAI(path, body, timeoutMs = env.aiTimeoutMs) {
 const hasText = (note) => typeof note === 'string' && /[^\s\-–—]/.test(note);
 
 // items: [{ order_item_id, note }]. Tidak pernah throw: pesanan sudah tersimpan sebelum ini.
+// Hasil: daftar label unik yang didapat (untuk notifikasi admin), [] bila tidak ada atau AI gagal.
 async function labelItems(items) {
   const send = items.filter((i) => hasText(i.note)).map(({ order_item_id, note }) => ({ order_item_id, note }));
-  if (send.length === 0) return;
+  if (send.length === 0) return [];
   const res = await callAI('/v1/moolabel/predict', { items: send });
-  if (!Array.isArray(res?.items)) return;
+  if (!Array.isArray(res?.items)) return [];
 
   const sent = new Set(send.map((i) => i.order_item_id));
   const ids = [];
@@ -40,7 +41,7 @@ async function labelItems(items) {
       labels.push(String(label));
     }
   }
-  if (ids.length === 0) return;
+  if (ids.length === 0) return [];
   try {
     await pool.query(
       `INSERT INTO order_item_labels (order_item_id, label, model_version)
@@ -51,6 +52,7 @@ async function labelItems(items) {
   } catch (err) {
     console.error('Simpan label MooLabel gagal:', err.message);
   }
+  return [...new Set(labels)];
 }
 
 // FastAPI MooBot bisa sampai ±15 dtk (cold start + model cadangan), lebih lama dari MooLabel.
