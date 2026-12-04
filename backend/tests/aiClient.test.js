@@ -36,7 +36,7 @@ beforeEach(() => {
 });
 
 test('hanya catatan berisi yang dikirim, dengan X-Internal-Secret, lalu label tersimpan', async () => {
-  await labelItems([
+  const labels = await labelItems([
     { order_item_id: 1, note: 'saus dipisah, alergi kacang' },
     { order_item_id: 2, note: '' },
     { order_item_id: 3, note: ' - ' },
@@ -48,6 +48,7 @@ test('hanya catatan berisi yang dikirim, dengan X-Internal-Secret, lalu label te
   assert.deepStrictEqual(calls[0].body, { items: [{ order_item_id: 1, note: 'saus dipisah, alergi kacang' }] });
   assert.strictEqual(inserts.length, 1);
   assert.deepStrictEqual(inserts[0].params, [[1, 1], ['saus_terpisah', 'alergi'], 'linsvm-v2']);
+  assert.deepStrictEqual(labels, ['saus_terpisah', 'alergi']); // dipakai notifikasi Telegram admin
 });
 
 test('tanpa catatan atau tanpa AI_SERVICE_URL: AI tidak dipanggil', async () => {
@@ -66,7 +67,7 @@ test('AI 503, 401, jaringan putus, atau timeout: tidak throw dan tidak menyimpan
     () => { throw new DOMException('The operation was aborted due to timeout', 'TimeoutError'); },
   ]) {
     reply = r;
-    await labelItems([{ order_item_id: 1, note: 'saus dipisah' }]);
+    assert.deepStrictEqual(await labelItems([{ order_item_id: 1, note: 'saus dipisah' }]), []);
   }
   assert.strictEqual(calls.length, 4);
   assert.strictEqual(inserts.length, 0);

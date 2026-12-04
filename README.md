@@ -96,6 +96,7 @@ Isi `.env`:
 | `TURNSTILE_SECRET_KEY` | Kunci uji Cloudflare `1x0000000000000000000000000000000AA` (selalu lolos) |
 | `AI_SERVICE_URL`, `AI_INTERNAL_SECRET` | Kosongkan bila MooLabel/MooBot/sentimen tidak diuji. Bila diisi: `http://localhost:8000` (macymoo-ai lokal) dan secret yang sama dengan `INTERNAL_SECRET` di sana |
 | `AI_TIMEOUT_MS` | Kosongkan (bawaan 3000 ms). Ini batas tunggu panggilan ke macymoo-ai. Bila terlewat, pesanan tetap tersimpan tanpa label MooLabel dan daftar ulasan tampil tanpa label sentimen |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID` | Opsional. Notifikasi pesanan baru ke chat Telegram admin (token dari @BotFather, chat ID admin dengan bot). Kosongkan salah satu = notifikasi mati, pesanan tetap jalan. Pesan hanya berisi kode, tanggal, menu, subtotal, dan label MooLabel; tanpa nama, nomor HP, alamat, atau isi catatan |
 | `BLOB_READ_WRITE_TOKEN` | Hanya untuk unggah foto menu |
 | `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Kosongkan: kode verifikasi admin dicetak di log backend. Untuk kirim email sungguhan, isi Gmail dan App Password Google |
 
