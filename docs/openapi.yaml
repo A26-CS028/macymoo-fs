@@ -2019,7 +2019,10 @@ components:
       type: apiKey
       in: cookie
       name: macymoo_admin
-      description: JWT admin di cookie httpOnly (SameSite, Secure).
+      description: |
+        JWT admin di cookie httpOnly (SameSite, Secure). Permintaan `POST`, `PUT`, `PATCH`, dan `DELETE`
+        ke `/auth` dan `/admin` yang datang dari situs lain (`Origin` bukan `FRONTEND_ORIGIN` dan
+        `Sec-Fetch-Site` bukan `same-origin`) ditolak 403 `CROSS_SITE_REQUEST`.
     internalSecret:
       type: apiKey
       in: header

@@ -5,7 +5,7 @@
 const express = require('express');
 const { requireAdmin } = require('../../middleware/auth');
 const { httpError } = require('../../middleware/errorHandler');
-const { frontendOrigin } = require('../../config/env');
+const { FRONTEND } = require('../../middleware/origin');
 const { issueInvoice, reviseInvoice, fileName } = require('../../services/invoiceNumber');
 const { buildInvoicePdf } = require('../../services/invoicePdf');
 const { withOrder } = require('./orders'); // transaksi + detail yang sama dengan dasbor
@@ -28,14 +28,6 @@ function requireConfirmed(order) {
 // diambil dari Origin atau Referer dan harus sama dengan FRONTEND_ORIGIN. Klik dari dasbor mengirim
 // Referer (Referrer-Policy strict-origin-when-cross-origin, frontend/vercel.json). Tanpa keduanya
 // ditolak, karena situs lain bisa membuang Referer (referrerpolicy="no-referrer").
-const FRONTEND = (() => {
-  try {
-    return new URL(frontendOrigin).origin;
-  } catch {
-    return null;
-  }
-})();
-
 function dariDasbor(req) {
   const asal = req.get('Origin') || req.get('Referer');
   if (!asal || !FRONTEND) return false;
