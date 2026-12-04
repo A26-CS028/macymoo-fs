@@ -93,6 +93,11 @@ export default function OrderDetail() {
   const multi = o.deliveries.length > 1
   const pdfUrl = `${API}/admin/orders/${o.id}/invoice.pdf`
 
+  function linkBaru() {
+    if (!window.confirm('Buat link status baru?\n\nLink lama langsung tidak bisa dibuka. Kirim link baru ke pelanggan.')) return
+    aksi('link', `/admin/orders/${o.id}/new-link`, { method: 'POST' }, 'Link status baru dibuat. Kirim ke pelanggan')
+  }
+
   function revisiInvoice() {
     const akhir = o.invoices.at(-1)
     const baru = `${akhir.invoice_no}-v${akhir.revision + 1}`
@@ -220,6 +225,12 @@ export default function OrderDetail() {
               Waktu bayar: {o.pay_timing === 'di_muka' ? 'di muka (batas 4 jam setelah tagihan dikirim)' : o.pay_timing === 'setelah_kirim' ? 'setelah pesanan dikirim' : o.pay_timing || '-'}
             </p>
             {o.public_token && <a href={`/s/${o.public_token}`} target="_blank" rel="noopener" className="tap mt-1 block text-xs font-bold text-ungu underline">Lihat halaman status pelanggan</a>}
+            {o.public_token && (
+              <button type="button" disabled={busy === 'link'} onClick={linkBaru}
+                className="tap mt-2 block text-xs font-bold text-[#dc2626] underline underline-offset-2 disabled:cursor-wait disabled:opacity-60">
+                {busy === 'link' ? 'Membuat…' : 'Buat link baru'}
+              </button>
+            )}
           </section>
 
           <section className="rounded-[20px] bg-ungu-gelap p-5 text-white lg:p-6" aria-labelledby="judul-tagihan">
