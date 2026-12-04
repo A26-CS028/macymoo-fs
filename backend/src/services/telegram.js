@@ -27,7 +27,18 @@ function pesanPesananBaru(order, labels = []) {
   ].join('\n');
 }
 
-async function notifyNewOrder(order, labels = []) {
+// Isi chat tidak dikirim (alasan sama: bisa memuat data pribadi); tersimpan di tabel chat_logs.
+function pesanKeluhan() {
+  return [
+    '⚠️ Ada keluhan pelanggan lewat MooBot',
+    'Pelanggan diarahkan menghubungi lewat WhatsApp. Cek pesan masuk.',
+  ].join('\n');
+}
+
+const notifyNewOrder = (order, labels = []) => kirim(() => pesanPesananBaru(order, labels), 'pesanan');
+const notifyComplaint = () => kirim(pesanKeluhan, 'keluhan');
+
+async function kirim(buatPesan, jenis) {
   if (!env.telegramBotToken || !env.telegramAdminChatId) return false;
   try {
     const r = await fetch(`https://api.telegram.org/bot${env.telegramBotToken}/sendMessage`, {
@@ -35,7 +46,7 @@ async function notifyNewOrder(order, labels = []) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chat_id: env.telegramAdminChatId,
-        text: pesanPesananBaru(order, labels),
+        text: buatPesan(),
         disable_web_page_preview: true,
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -45,9 +56,9 @@ async function notifyNewOrder(order, labels = []) {
     return true;
   } catch (err) {
     // Hanya nama/status error: URL memuat token bot, jadi err utuh tidak dicatat
-    console.error('[telegram] notifikasi pesanan gagal:', err.name === 'Error' ? err.message : err.name);
+    console.error(`[telegram] notifikasi ${jenis} gagal:`, err.name === 'Error' ? err.message : err.name);
     return false;
   }
 }
 
-module.exports = { notifyNewOrder, pesanPesananBaru };
+module.exports = { notifyNewOrder, notifyComplaint, pesanPesananBaru };

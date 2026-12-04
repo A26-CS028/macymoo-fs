@@ -13,6 +13,7 @@ let logs;
 let aiCalls;
 let aiReply;
 let turnstileOk;
+let telegramCalls;
 pool.query = async (sql, params = []) => {
   if (sql.includes('INSERT INTO rate_limits')) return { rows: [{ hits: 1 }] };
   if (sql.includes('DELETE FROM rate_limits')) return { rows: [] };
@@ -41,6 +42,10 @@ global.fetch = async (url, opts) => {
   const u = String(url);
   if (u.startsWith('http://127.0.0.1')) return realFetch(url, opts); // permintaan tes ke app
   if (u.includes('challenges.cloudflare.com')) return { json: async () => ({ success: turnstileOk }) };
+  if (u.startsWith('https://api.telegram.org/')) {
+    telegramCalls.push(JSON.parse(opts.body));
+    return { ok: true, status: 200 };
+  }
   aiCalls.push({ url: u, opts, body: JSON.parse(opts.body) });
   return aiReply();
 };
@@ -58,6 +63,9 @@ beforeEach(() => {
   logs = [];
   aiCalls = [];
   turnstileOk = true;
+  telegramCalls = [];
+  env.telegramBotToken = '123:TOKEN-UJI';
+  env.telegramAdminChatId = '999';
   env.aiServiceUrl = 'http://ai.uji';
   env.aiInternalSecret = 'secret-uji';
   aiReply = () => ({ ok: true, status: 200, json: async () => ({ reply: 'Mackster harganya Rp35.000.' }) });
@@ -110,4 +118,23 @@ test('pesan kosong, lebih dari 500 karakter, atau Turnstile gagal: ditolak sebel
   assert.strictEqual((await res.json()).error.code, 'TURNSTILE_FAILED');
   assert.strictEqual(aiCalls.length, 0);
   assert.strictEqual(logs.length, 0);
+});
+
+test('keluhan (escalate dari AI): pemilik diberi tahu lewat Telegram tanpa isi pesan', async () => {
+  aiReply = () => ({ ok: true, status: 200, json: async () => ({ reply: 'Mohon maaf.', intent: 'keluhan', escalate: true }) });
+  const res = await ask({ message: 'pesanan Budi 081234567890 belum sampai' });
+  assert.strictEqual(res.status, 200);
+  assert.deepStrictEqual(await res.json(), { reply: 'Mohon maaf.' });
+  assert.strictEqual(telegramCalls.length, 1);
+  assert.strictEqual(telegramCalls[0].chat_id, '999');
+  assert.match(telegramCalls[0].text, /keluhan/i);
+  assert.ok(!/Budi|0812|belum sampai/.test(telegramCalls[0].text), telegramCalls[0].text);
+});
+
+test('bukan keluhan, atau escalate bukan true: Telegram tidak dipanggil', async () => {
+  for (const escalate of [undefined, false, 'true']) {
+    aiReply = () => ({ ok: true, status: 200, json: async () => ({ reply: 'Rp35.000.', escalate }) });
+    assert.strictEqual((await ask({ message: 'harga?' })).status, 200);
+  }
+  assert.strictEqual(telegramCalls.length, 0);
 });

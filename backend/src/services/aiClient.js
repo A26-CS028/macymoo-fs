@@ -58,10 +58,11 @@ async function labelItems(items) {
 // FastAPI MooBot bisa sampai ±15 dtk (cold start + model cadangan), lebih lama dari MooLabel.
 const MOOBOT_TIMEOUT_MS = 15000;
 
-// Jawaban MooBot, atau null bila AI gagal (pemanggil membalas 503).
+// { reply, escalate } dari MooBot, atau null bila AI gagal (pemanggil membalas 503).
+// escalate: pesan dikenali sebagai keluhan dan perlu diteruskan ke pemilik.
 async function chat(message, context) {
   const res = await callAI('/v1/moobot/chat', { message, context }, MOOBOT_TIMEOUT_MS);
-  return typeof res?.reply === 'string' ? res.reply : null;
+  return typeof res?.reply === 'string' ? { reply: res.reply, escalate: res.escalate === true } : null;
 }
 
 // Sentimen ulasan (model tambahan di macymoo-ai). reviews: [{ id, comment }].
