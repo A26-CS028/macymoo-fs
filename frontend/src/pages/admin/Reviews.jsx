@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../api/client'
+import { bertentangan } from '../../utils/sentimen'
 import Ikon from '../../components/admin/Ikon'
 import bintang from '../../assets/landing/icon-bintang.svg'
 import bintangKosong from '../../assets/landing/icon-bintang-kosong.svg'
@@ -137,10 +138,19 @@ export default function Reviews() {
             <p className="mt-2 text-[15px] font-medium">{r.comment || <span className="text-abu">Tanpa komentar</span>}</p>
             {r.sentiment && (
               <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-abu">
-                <span className={`rounded-full px-2 py-0.5 font-bold ${r.sentiment.label === 'positif' ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#fde8e8] text-[#b91c1c]'}`}>
-                  {r.sentiment.label === 'positif' ? 'Positif' : 'Negatif'}
-                </span>
-                <span>menurut model AI{r.sentiment.score != null && ` · skor ${Math.round(r.sentiment.score * 100)}/100`}</span>
+                {bertentangan(r.rating, r.sentiment.label) ? (
+                  <>
+                    <span className="rounded-full bg-[#fef3c7] px-2 py-0.5 font-bold text-[#92400e]">Perlu dibaca</span>
+                    <span>model AI tidak sejalan dengan bintang</span>
+                  </>
+                ) : (
+                  <>
+                    <span className={`rounded-full px-2 py-0.5 font-bold ${r.sentiment.label === 'positif' ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#fde8e8] text-[#b91c1c]'}`}>
+                      {r.sentiment.label === 'positif' ? 'Positif' : 'Negatif'}
+                    </span>
+                    <span>menurut model AI{r.sentiment.score != null && ` · skor ${Math.round(r.sentiment.score * 100)}/100`}</span>
+                  </>
+                )}
               </p>
             )}
             {adaNomor(r.comment) && <p className="mt-1 text-xs font-bold text-[#d97706]">⚠ Terdeteksi nomor HP · sembunyikan bila berisi data pribadi</p>}
