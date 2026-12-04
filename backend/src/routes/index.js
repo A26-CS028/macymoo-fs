@@ -1,5 +1,7 @@
 const express = require('express');
 
+const { adminOrigin } = require('../middleware/origin');
+
 const router = express.Router();
 
 router.get('/health', (req, res) => res.json({ ok: true }));
@@ -9,6 +11,7 @@ router.use(['/auth', '/admin'], (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
 });
+router.use(['/auth', '/admin'], adminOrigin);
 router.use('/auth', require('./admin/auth'));
 router.use('/admin/account', require('./admin/account'));
 router.use('/admin/menus', require('./admin/menus'));
