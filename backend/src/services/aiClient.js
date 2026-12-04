@@ -62,4 +62,21 @@ async function chat(message, context) {
   return typeof res?.reply === 'string' ? res.reply : null;
 }
 
-module.exports = { labelItems, chat };
+// Sentimen ulasan (model tambahan di macymoo-ai). reviews: [{ id, comment }].
+// Hasil: Map id -> { label, score, model_version }; kosong bila AI gagal (halaman tetap tampil).
+async function sentimentReviews(reviews) {
+  const send = reviews.filter((r) => hasText(r.comment)).map((r) => ({ review_id: r.id, text: r.comment }));
+  const hasil = new Map();
+  if (send.length === 0) return hasil;
+  const res = await callAI('/v1/sentiment/predict', { items: send });
+  if (!Array.isArray(res?.items)) return hasil;
+  const sent = new Set(send.map((r) => r.review_id));
+  for (const it of res.items) {
+    if (!sent.has(it.review_id) || !['positif', 'negatif'].includes(it.label)) continue;
+    const score = Number(it.score);
+    hasil.set(it.review_id, { label: it.label, score: Number.isFinite(score) ? score : null, model_version: res.model_version ?? null });
+  }
+  return hasil;
+}
+
+module.exports = { labelItems, chat, sentimentReviews };

@@ -6,6 +6,7 @@ const pool = require('../../db/pool');
 const validate = require('../../middleware/validate');
 const { requireAdmin } = require('../../middleware/auth');
 const { httpError } = require('../../middleware/errorHandler');
+const { sentimentReviews } = require('../../services/aiClient');
 
 const router = express.Router();
 router.use(requireAdmin);
@@ -26,7 +27,10 @@ router.get('/', async (req, res, next) => {
       `${SELECT} WHERE r.rating IS NOT NULL AND ($1::text IS NULL OR r.moderation_status = $1) ORDER BY r.created_at DESC LIMIT 200`,
       [status ?? null]
     );
-    res.json({ reviews: rows });
+    // Label sentimen dari model AI (bantuan baca, bukan dasar moderasi): null bila komentar kosong
+    // atau AI gagal/lambat. Tidak disimpan ke database; dihitung ulang setiap halaman dibuka.
+    const sentimen = await sentimentReviews(rows);
+    res.json({ reviews: rows.map((r) => ({ ...r, sentiment: sentimen.get(r.id) ?? null })) });
   } catch (err) {
     next(err);
   }

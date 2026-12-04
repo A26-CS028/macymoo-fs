@@ -2938,6 +2938,24 @@ components:
         created_at:
           type: string
           format: date-time
+        sentiment:
+          description: |
+            Hanya di `GET /admin/reviews`. Label sentimen komentar dari model AI
+            (`POST /v1/sentiment/predict` di macymoo-ai), dihitung saat daftar dibuka dan tidak disimpan.
+            `null` bila komentar kosong atau layanan AI gagal. Bantuan baca, bukan dasar moderasi.
+          type: object
+          nullable: true
+          properties:
+            label:
+              type: string
+              enum: [positif, negatif]
+            score:
+              type: number
+              nullable: true
+              description: 0 sampai 1, makin tinggi makin positif
+            model_version:
+              type: string
+              nullable: true
     RecapInsights:
       type: object
       required: [from, to, menu_revenue, busiest_days, disruptions, open_bills, custom_options]
