@@ -1664,6 +1664,62 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /admin/complaints:
+    get:
+      tags: [Admin - Tambahan]
+      summary: Daftar keluhan dari chat MooBot
+      description: |
+        Baris `chat_logs` yang balasan botnya diawali teks balasan keluhan (`BALAS_KELUHAN` di
+        macymoo-ai). Chat tidak beridentitas. Terbaru di atas, maksimal 100. Bukan ulasan.
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Daftar keluhan
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [complaints]
+                properties:
+                  complaints:
+                    type: array
+                    maxItems: 100
+                    items:
+                      type: object
+                      required: [id, user_message, created_at]
+                      properties:
+                        id:
+                          type: integer
+                        user_message:
+                          type: string
+                        created_at:
+                          type: string
+                          format: date-time
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /admin/complaints/{id}:
+    delete:
+      tags: [Admin - Tambahan]
+      summary: Hapus permanen satu keluhan
+      description: Hanya baris keluhan yang bisa dihapus; chat biasa dijawab 404.
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Keluhan dihapus
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /admin/customers/anonymize:
     post:
       tags: [Admin - Tambahan]

@@ -17,7 +17,7 @@ Dasbor admin di `/dapur`:
 - Daftar Masak per tanggal, lengkap dengan label MooLabel dari catatan pembeli.
 - MacLab untuk pesanan khusus: item bebas, bundling, bonus, dan beberapa tanggal kirim dalam satu pesanan.
 - Rekap harian dan mingguan (omzet, dibayar bersih, tagihan belum terbayar, belum ditagih), bisa diunduh sebagai Excel, dengan panel 5 pertanyaan bisnis tim Data Science (omzet per menu, hari terpadat, pesanan diundur/dibatalkan/lewat batas bayar, tagihan terbuka, opsi kustom).
-- Kelola menu dan harga, atur rekening bank, QRIS, nomor WhatsApp, dan tanggal tutup, moderasi ulasan (dengan label sentimen positif/negatif dari model AI sebagai bantuan baca; bila label berlawanan dengan bintang, yang tampil "Perlu dibaca"), serta anonimkan data pelanggan.
+- Kelola menu dan harga, atur rekening bank, QRIS, nomor WhatsApp, dan tanggal tutup, moderasi ulasan (dengan label sentimen positif/negatif dari model AI sebagai bantuan baca; bila label berlawanan dengan bintang, yang tampil "Perlu dibaca"), baca dan hapus permanen keluhan dari chat MooBot, serta anonimkan data pelanggan.
 - Akun & Keamanan: ganti username, kata sandi, dan email pemulihan. Lupa kata sandi dipulihkan lewat kode yang dikirim ke email.
 - Panduan Dasbor: video tur dan buku panduan PDF (`frontend/public/panduan/`).
 - Notifikasi Telegram ke admin untuk pesanan baru dan keluhan yang dikenali MooBot (opsional, tanpa data pribadi).
@@ -120,6 +120,6 @@ Panggilan API frontend memakai satu instance Axios (`src/api/client.js`): base U
 ### 4. Tes
 
 ```bash
-npm --prefix backend test    # 219 tes, tanpa database (pool diganti tiruan)
+npm --prefix backend test    # 222 tes, tanpa database (pool diganti tiruan)
 npm --prefix frontend test   # 21 tes fungsi bantu dan pembentuk error API
 ```
