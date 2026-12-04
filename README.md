@@ -8,7 +8,7 @@ Pembeli tidak perlu akun. Yang tersedia:
 
 - Form pre-order di `/pesan`. Ada empat menu dengan opsi tingkat pedas, tambah keju, dan ayam dada atau paha (tergantung menu). Pembeli bisa menulis catatan per item, memilih tanggal kirim paling cepat besok, dan memilih diantar atau ambil sendiri. Form dilindungi Cloudflare Turnstile.
 - Halaman status pesanan di `/s/<token>`. Link-nya dikirim lewat pesan WhatsApp. Dari halaman ini pembeli bisa mengirim bukti bayar atau meminta pembatalan lewat WhatsApp dengan pesan yang sudah terisi; pembatalan tetap dilakukan admin. Beranda menampilkan pita "Pesananmu" berisi paling banyak 3 pesanan yang dikirim dari perangkat itu.
-- MooBot, widget chat untuk pertanyaan soal menu, harga, dan aturan. Di bawah jawaban tertentu ada tombol ke WhatsApp dan Instagram Macyourmoo. Jawabannya dibuat di [macymoo-ai](https://github.com/A26-CS028/macymoo-ai).
+- MooBot, widget chat untuk pertanyaan soal menu, harga, dan aturan. Di bawah jawaban tertentu ada tombol ke WhatsApp dan Instagram Macyourmoo. Jawabannya dibuat di [macymoo-ai](https://github.com/A26-CS028/macymoo-ai), yang lebih dulu mengklasifikasi intent pesan: keluhan dibalas permintaan maaf dan dikabarkan ke admin, pertanyaan di luar usaha ditolak.
 - Ulasan lewat `/ulasan/<token>`, berlaku 7 hari setelah pesanan selesai. Ulasan tampil setelah disetujui admin. Ada juga halaman Aturan Pemesanan dan Kebijakan Privasi.
 
 Dasbor admin di `/dapur`:
@@ -20,6 +20,7 @@ Dasbor admin di `/dapur`:
 - Kelola menu dan harga, atur rekening bank, QRIS, nomor WhatsApp, dan tanggal tutup, moderasi ulasan (dengan label sentimen positif/negatif dari model AI sebagai bantuan baca), serta anonimkan data pelanggan.
 - Akun & Keamanan: ganti username, kata sandi, dan email pemulihan. Lupa kata sandi dipulihkan lewat kode yang dikirim ke email.
 - Panduan Dasbor: video tur dan buku panduan PDF (`frontend/public/panduan/`).
+- Notifikasi Telegram ke admin untuk pesanan baru dan keluhan yang dikenali MooBot (opsional, tanpa data pribadi).
 
 ## Isi repo
 
@@ -32,7 +33,7 @@ Dasbor admin di `/dapur`:
 
 ## Repo terkait
 
-- [macymoo-ai](https://github.com/A26-CS028/macymoo-ai): FastAPI (MooLabel, MooBot, sentimen ulasan), pelatihan model
+- [macymoo-ai](https://github.com/A26-CS028/macymoo-ai): FastAPI (MooLabel, MooBot dengan klasifikasi intent, sentimen ulasan), pelatihan model
 - [macymoo-ds](https://github.com/A26-CS028/macymoo-ds): analisis data, dataset MooLabel, dan dataset sentimen ulasan
 
 ## Deploy
