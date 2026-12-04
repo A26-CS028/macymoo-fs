@@ -17,7 +17,7 @@ Dasbor admin di `/dapur`:
 - Daftar Masak per tanggal, lengkap dengan label MooLabel dari catatan pembeli.
 - MacLab untuk pesanan khusus: item bebas, bundling, bonus, dan beberapa tanggal kirim dalam satu pesanan.
 - Rekap harian dan mingguan (omzet, dibayar bersih, tagihan belum terbayar, belum ditagih), bisa diunduh sebagai Excel, dengan panel 5 pertanyaan bisnis tim Data Science (omzet per menu, hari terpadat, pesanan diundur/dibatalkan/lewat batas bayar, tagihan terbuka, opsi kustom).
-- Kelola menu dan harga, atur rekening bank, QRIS, nomor WhatsApp, dan tanggal tutup, moderasi ulasan, serta anonimkan data pelanggan.
+- Kelola menu dan harga, atur rekening bank, QRIS, nomor WhatsApp, dan tanggal tutup, moderasi ulasan (dengan label sentimen positif/negatif dari model AI sebagai bantuan baca), serta anonimkan data pelanggan.
 - Akun & Keamanan: ganti username, kata sandi, dan email pemulihan. Lupa kata sandi dipulihkan lewat kode yang dikirim ke email.
 - Panduan Dasbor: video tur dan buku panduan PDF (`frontend/public/panduan/`).
 
@@ -32,8 +32,8 @@ Dasbor admin di `/dapur`:
 
 ## Repo terkait
 
-- [macymoo-ai](https://github.com/A26-CS028/macymoo-ai): FastAPI (MooLabel, MooBot), pelatihan model
-- [macymoo-ds](https://github.com/A26-CS028/macymoo-ds): analisis data dan pembuat dataset MooLabel
+- [macymoo-ai](https://github.com/A26-CS028/macymoo-ai): FastAPI (MooLabel, MooBot, sentimen ulasan), pelatihan model
+- [macymoo-ds](https://github.com/A26-CS028/macymoo-ds): analisis data, dataset MooLabel, dan dataset sentimen ulasan
 
 ## Deploy
 
@@ -94,8 +94,8 @@ Isi `.env`:
 | `JWT_SECRET` | Minimal 32 karakter acak; server menolak start kalau kurang |
 | `FRONTEND_ORIGIN` | `http://localhost:5173` |
 | `TURNSTILE_SECRET_KEY` | Kunci uji Cloudflare `1x0000000000000000000000000000000AA` (selalu lolos) |
-| `AI_SERVICE_URL`, `AI_INTERNAL_SECRET` | Kosongkan bila MooLabel/MooBot tidak diuji. Bila diisi: `http://localhost:8000` (macymoo-ai lokal) dan secret yang sama dengan `INTERNAL_SECRET` di sana |
-| `AI_TIMEOUT_MS` | Kosongkan (bawaan 3000 ms). Ini batas tunggu panggilan ke macymoo-ai. Bila terlewat, pesanan tetap tersimpan tanpa label MooLabel |
+| `AI_SERVICE_URL`, `AI_INTERNAL_SECRET` | Kosongkan bila MooLabel/MooBot/sentimen tidak diuji. Bila diisi: `http://localhost:8000` (macymoo-ai lokal) dan secret yang sama dengan `INTERNAL_SECRET` di sana |
+| `AI_TIMEOUT_MS` | Kosongkan (bawaan 3000 ms). Ini batas tunggu panggilan ke macymoo-ai. Bila terlewat, pesanan tetap tersimpan tanpa label MooLabel dan daftar ulasan tampil tanpa label sentimen |
 | `BLOB_READ_WRITE_TOKEN` | Hanya untuk unggah foto menu |
 | `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Kosongkan: kode verifikasi admin dicetak di log backend. Untuk kirim email sungguhan, isi Gmail dan App Password Google |
 
@@ -118,6 +118,6 @@ Panggilan API frontend memakai satu instance Axios (`src/api/client.js`): base U
 ### 4. Tes
 
 ```bash
-npm --prefix backend test    # 204 tes, tanpa database (pool diganti tiruan)
+npm --prefix backend test    # 210 tes, tanpa database (pool diganti tiruan)
 npm --prefix frontend test   # 20 tes fungsi bantu dan pembentuk error API
 ```
