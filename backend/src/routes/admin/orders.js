@@ -11,6 +11,7 @@ const { waLink, statusLink, pesanWa } = require('../../services/waLink');
 const { payDeadline, isOverdue } = require('../../services/paymentDeadline');
 const { displayNo } = require('../../services/invoiceNumber');
 const { labelTanggal } = require('../../utils/date');
+const { publicToken } = require('../../services/token');
 const { noteFlags } = require('../../services/noteRules');
 const { confirmOrder, rescheduleOrder, cancelOrder, listQuery } = require('../../validators/adminOrder');
 
@@ -295,6 +296,27 @@ router.post('/:id(\\d+)/cancel', validate(cancelOrder), async (req, res, next) =
       );
     });
     res.json(detail);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Link status bocor: token diganti, link lama langsung 404. Tidak masuk Riwayat (event_type dibatasi CHECK di database).
+router.post('/:id(\\d+)/new-link', async (req, res, next) => {
+  try {
+    const { detail, wa_link } = await withOrder(Number(req.params.id), async (db, o) => {
+      const token = publicToken();
+      await db.query('UPDATE orders SET public_token = $1 WHERE id = $2', [token, o.id]);
+      const nama = o.customer_name ? ` ${o.customer_name}` : '';
+      return {
+        wa_link: waLink(o.phone, pesanWa(
+          `Halo Kak${nama}, ini Macyourmoo 👋 Link status pesananmu kami ganti. Link lama tidak berlaku lagi.`,
+          `📦 Kode pesanan: ${o.order_code}`,
+          statusLink(token, 'Link status baru'),
+        )),
+      };
+    });
+    res.json({ order: detail, wa_link });
   } catch (err) {
     next(err);
   }

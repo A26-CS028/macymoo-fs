@@ -109,9 +109,9 @@ test('AI 503, putus, atau belum dipasang: 503 AI_UNAVAILABLE, pesan tetap dicata
   assert.deepStrictEqual(logs, Array(3).fill(['Ada menu apa?', null]));
 });
 
-test('pesan kosong, lebih dari 500 karakter, atau Turnstile gagal: ditolak sebelum memanggil AI', async () => {
+test('pesan kosong, lebih dari 200 karakter, atau Turnstile gagal: ditolak sebelum memanggil AI', async () => {
   assert.strictEqual((await ask({ message: '   ' })).status, 400);
-  assert.strictEqual((await ask({ message: 'a'.repeat(501) })).status, 400);
+  assert.strictEqual((await ask({ message: 'a'.repeat(201) })).status, 400);
   turnstileOk = false;
   const res = await ask({ message: 'Halo' });
   assert.strictEqual(res.status, 400);

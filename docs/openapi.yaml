@@ -195,6 +195,7 @@ paths:
         - Turnstile gagal diverifikasi -> 400 `TURNSTILE_FAILED`.
         - Tanggal ditutup Nabila -> 409 `DATE_CLOSED`.
         - Ada menu yang habis -> 409 `MENU_UNAVAILABLE`.
+        - Nomor HP itu sudah punya 3 pesanan web yang menunggu konfirmasi -> 409 `TOO_MANY_PENDING`.
 
         Respons dipakai halaman ringkasan: untuk `ambil_sendiri`, `totals.grand_total` adalah
         estimasi total; untuk `antar_nabila`, `totals.shipping_pending = true` dan angka itu
@@ -340,7 +341,7 @@ paths:
                 message:
                   type: string
                   minLength: 1
-                  maxLength: 500
+                  maxLength: 200
                 turnstile_token:
                   $ref: '#/components/schemas/TurnstileToken'
             example:
@@ -1021,6 +1022,36 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+
+  /admin/orders/{id}/new-link:
+    post:
+      tags: [Admin - Pesanan]
+      summary: Buat link status baru
+      description: |
+        Mengganti `public_token` bila link status bocor. Link lama langsung 404.
+        `wa_link` berisi pesan ke pelanggan dengan link baru (null bila nomor sudah dianonimkan).
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: Link diganti
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [order, wa_link]
+                properties:
+                  order:
+                    $ref: '#/components/schemas/OrderDetail'
+                  wa_link:
+                    type: string
+                    nullable: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /admin/orders/{id}/complete:
     post:

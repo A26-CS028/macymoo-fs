@@ -14,11 +14,24 @@ const { httpError } = require('../../middleware/errorHandler');
 
 const router = express.Router();
 
+// Pesanan web yang belum dikonfirmasi penjual, per nomor HP. Rate limit per IP saja masih meloloskan puluhan pesanan palsu.
+const MAKS_MENUNGGU = 3;
+
 async function createOrder(body) {
   const client = await pool.connect();
   let broken; // ROLLBACK gagal = koneksi rusak, release(err) membuangnya dari pool
   try {
     await client.query('BEGIN');
+
+    // dikunci per nomor supaya kiriman bersamaan tidak melewati batas
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [body.phone]);
+    const menunggu = await client.query(
+      `SELECT count(*)::int AS n FROM orders WHERE phone = $1 AND source = 'web_form' AND status = 'menunggu_konfirmasi'`,
+      [body.phone]
+    );
+    if (menunggu.rows[0].n >= MAKS_MENUNGGU) {
+      throw httpError(409, 'TOO_MANY_PENDING', `Masih ada ${MAKS_MENUNGGU} pesanan dari nomor ini yang menunggu konfirmasi. Tunggu dikonfirmasi atau hubungi Macyourmoo lewat WhatsApp.`);
+    }
 
     const closed = await client.query('SELECT 1 FROM closed_dates WHERE closed_date = $1', [body.delivery_date]);
     if (closed.rowCount > 0) {

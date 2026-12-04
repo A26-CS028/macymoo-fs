@@ -63,7 +63,7 @@ const publicOrderCreate = Joi.object({
 }).prefs({ errors: { wrap: { label: false } }, messages });
 
 const moobotChat = Joi.object({
-  message: Joi.string().trim().min(1).max(500).required().label('Pesan'),
+  message: Joi.string().trim().min(1).max(200).required().label('Pesan'),
   turnstile_token: Joi.string().min(1).max(2048).required().label('Verifikasi keamanan'),
 }).prefs({ errors: { wrap: { label: false } }, messages });
 
