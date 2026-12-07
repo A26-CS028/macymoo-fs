@@ -15,6 +15,10 @@ const MAX_PHOTO = 2 * 1024 * 1024 // sama dengan batas server
 // Tombol garis untuk aksi sekunder di kartu menu (sebelumnya link teks, mudah dikira bukan tombol)
 const TOMBOL_GARIS = 'inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] border-2 border-ungu/30 bg-white px-3 text-xs font-bold text-ungu transition-colors hover:border-ungu'
 const IKON_OPSI = 'M4 20h4L18.5 9.5a2.1 2.1 0 00-3-3L5 17v3z'
+const IKON_HAPUS = 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6'
+// Tombol hapus menu tambahan: merah supaya jelas beda dari aksi lain.
+// Hanya tampil bila server eksplisit mengirim is_core === false (fail-safe: field hilang = tidak ada tombol hapus).
+const TOMBOL_HAPUS = 'inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] border-2 border-[#dc2626]/30 bg-white px-3 text-xs font-bold text-[#dc2626] transition-colors hover:border-[#dc2626]'
 const angka = (s) => Number(String(s).replace(/\D/g, '')) || 0
 const fieldErrors = (err) => Object.fromEntries((err.details || []).map((d) => [d.field, d.message]))
 const Svg = ({ d, className = 'size-4' }) => (
@@ -71,6 +75,7 @@ export default function Menus() {
   const [notice, setNotice] = useState('')
   const [saving, setSaving] = useState(null) // id | 'semua'
   const [detail, setDetail] = useState(null) // menu | 'baru'
+  const [hapus, setHapus] = useState(null) // menu tambahan yang sedang dikonfirmasi untuk dihapus
 
   const load = useCallback(() => api('/admin/menus').then((d) => setMenus(d.menus)).catch(setError), [])
   useEffect(() => { load() }, [load])
@@ -165,15 +170,23 @@ export default function Menus() {
                 <div className="mt-2 flex flex-wrap gap-2 lg:hidden">
                   <GantiFoto menu={m} onSaved={terima} onError={setError} className={TOMBOL_GARIS}><Svg d={IKON_FOTO} />Ganti foto</GantiFoto>
                   <button type="button" onClick={() => setDetail(m)} className={TOMBOL_GARIS}><Svg d={IKON_OPSI} />Detail & opsi</button>
+                  {m.is_core === false && <button type="button" onClick={() => setHapus(m)} className={TOMBOL_HAPUS}><Svg d={IKON_HAPUS} />Hapus</button>}
                 </div>
 
                 <div className="mt-3 hidden items-center justify-between rounded-[12px] bg-krem-field px-3 py-2.5 lg:flex">
                   <span className="text-sm font-semibold">Tersedia hari ini</span>
                   <Toggle on={v.is_available} onChange={(on) => ubah(m, { is_available: on })} label={`${m.name} tersedia`} />
                 </div>
-                <button type="button" onClick={() => setDetail(m)} className={`${TOMBOL_GARIS} mt-3 hidden lg:inline-flex`}>
-                  <Svg d={IKON_OPSI} />Detail & opsi ({m.options.length} opsi)
-                </button>
+                <div className="mt-3 hidden gap-2 lg:flex">
+                  <button type="button" onClick={() => setDetail(m)} className={`${TOMBOL_GARIS} min-w-0 flex-1`}>
+                    <Svg d={IKON_OPSI} />Detail & opsi ({m.options.length} opsi)
+                  </button>
+                  {m.is_core === false && (
+                    <button type="button" onClick={() => setHapus(m)} aria-label={`Hapus menu ${m.name}`} title="Hapus menu" className={`${TOMBOL_HAPUS} w-9 shrink-0 px-0`}>
+                      <Svg d={IKON_HAPUS} />
+                    </button>
+                  )}
+                </div>
                 <button type="button" onClick={() => simpan([m.id])} disabled={!berubah || !!saving}
                   className={`mt-auto hidden h-10 rounded-[10px] text-sm font-bold transition-colors lg:mt-4 lg:block ${berubah ? 'bg-ungu text-white' : 'bg-krem-field text-ungu-gelap disabled:opacity-60'}`}>
                   {saving === m.id ? 'Menyimpan…' : berubah ? 'Simpan perubahan' : 'Simpan'}
@@ -206,6 +219,16 @@ export default function Menus() {
         </div>
       )}
 
+      {hapus && (
+        <KonfirmasiHapusMenu menu={hapus} onBatal={() => setHapus(null)}
+          onSelesai={() => {
+            setMenus((l) => l.filter((x) => x.id !== hapus.id))
+            setDraft((d) => { const out = { ...d }; delete out[hapus.id]; return out })
+            setNotice(`${hapus.name} dihapus`)
+            setHapus(null)
+          }} />
+      )}
+
       {detail && (
         <DetailMenu menu={detail === 'baru' ? null : menus.find((m) => m.id === detail.id)} onClose={() => setDetail(null)}
           onSaved={(saved, baru) => {
@@ -215,6 +238,40 @@ export default function Menus() {
           }} />
       )}
     </div>
+  )
+}
+
+// ---- Konfirmasi hapus menu tambahan (menu bawaan tidak punya tombol ini; server juga menolaknya) ----
+
+function KonfirmasiHapusMenu({ menu, onBatal, onSelesai }) {
+  const [menghapus, setMenghapus] = useState(false)
+  const [error, setError] = useState(null)
+
+  async function hapusMenu() {
+    setMenghapus(true); setError(null)
+    try {
+      await api(`/admin/menus/${menu.id}`, { method: 'DELETE' })
+      onSelesai()
+    } catch (err) {
+      setError(err)
+      setMenghapus(false)
+    }
+  }
+
+  return (
+    <Modal onClose={onBatal} hideHeader titleId="judul-hapus-menu" width="lg:w-[440px]" animasi>
+      <div className="flex flex-col items-center text-center">
+        <h2 id="judul-hapus-menu" className="mt-4 font-lilita text-[30px] leading-tight text-ungu-gelap">Hapus {menu.name}?</h2>
+        <p className="mt-2 text-[15px] font-medium text-abu">
+          Menu ini hilang dari katalog pelanggan dan dasbor. Pesanan lama tetap menyimpan nama dan harga menu ini.
+        </p>
+        <div className="mt-4 w-full text-left"><ErrorBox error={error} /></div>
+        <div className="mt-6 grid w-full grid-cols-2 gap-3">
+          <Button varian="sekunder" onClick={onBatal} disabled={menghapus}>Batal</Button>
+          <Button varian="bahaya" memuat={menghapus} teksMemuat="Menghapus…" onClick={hapusMenu}>Ya, hapus</Button>
+        </div>
+      </div>
+    </Modal>
   )
 }
 

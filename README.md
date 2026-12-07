@@ -72,10 +72,11 @@ Jalankan migrasi berurutan, lalu seed menu contoh (opsional):
 psql "$DATABASE_URL" -f backend/migrations/001_init.sql
 psql "$DATABASE_URL" -f backend/migrations/002_recap_view.sql
 psql "$DATABASE_URL" -f backend/migrations/003_admin_akun.sql
+psql "$DATABASE_URL" -f backend/migrations/004_menu_hapus.sql
 psql "$DATABASE_URL" -f backend/seeds/dev_seed.sql
 ```
 
-Tanpa `psql`, isi file yang sama bisa ditempel di SQL Editor Neon. `001_init.sql` hanya untuk database kosong. `002`, `003`, dan seed aman dijalankan ulang.
+Tanpa `psql`, isi file yang sama bisa ditempel di SQL Editor Neon. `001_init.sql` hanya untuk database kosong. `002`, `003`, `004`, dan seed aman dijalankan ulang.
 
 ### 2. Backend (`http://localhost:3000/api/v1`)
 
