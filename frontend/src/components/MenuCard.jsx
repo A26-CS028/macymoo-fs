@@ -32,8 +32,8 @@ export default function MenuCard({ menu, qty, onAdd, onRemove, photoLeft, photoL
         pressed ? 'top-[5px] lg:top-[47px]' : 'top-0 lg:top-10'}`} />
 
       {/* Tombol transparan seukuran kartu: klik kartu = tambah porsi */}
-      {menu.is_available && (
-        <button type="button" onClick={onAdd} disabled={qty >= 50}
+      {menu.is_available && qty === 0 && (
+         <button type="button" onClick={onAdd} disabled={qty >= 50}
           className="absolute inset-x-1.5 top-0 z-10 h-[180px] rounded-[26px] lg:inset-x-6 lg:top-10 lg:h-[214px]"
           aria-label={`Tambah ${menu.name}${qty ? `, sekarang ${qty} porsi` : ''}`} />
       )}
