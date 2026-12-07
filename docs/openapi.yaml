@@ -1366,6 +1366,25 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Admin - Menu]
+      summary: Hapus menu tambahan
+      description: >-
+        Soft delete. Menu hilang dari katalog dan dasbor, tetapi pesanan lama tetap menyimpan
+        nama dan harganya. Menu bawaan (is_core = true) ditolak dengan 409 MENU_BAWAAN.
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/MenuId'
+      responses:
+        '204':
+          description: Menu dihapus
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 
   /admin/menus/{id}/options:
     get:
@@ -2892,6 +2911,9 @@ components:
           nullable: true
         is_available:
           type: boolean
+        is_core:
+          type: boolean
+          description: Hanya ada di GET dan PATCH /admin/menus. true = menu bawaan, tidak bisa dihapus.
         options:
           type: array
           items:

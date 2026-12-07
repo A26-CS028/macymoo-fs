@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { api } from '../api/client'
 import logo from '../assets/landing/logo-kecil.webp'
 import iconBot from '../assets/landing/icon-bot.svg'
@@ -115,7 +116,9 @@ export default function Navbar({ onMooBot, cta, menempel }) {
         </button>
       </div>
 
-      {open && (
+      {/* Portal ke body: <header> menempel (sticky + z-40) membuat stacking context, sehingga z-50 sheet
+          terkurung di dalamnya dan kalah dari bar harga (fixed z-40) yang ada setelahnya di DOM. */}
+      {open && createPortal(
         <div className="fixed inset-0 z-50 flex items-end bg-ungu-gelap/40 motion-safe:animate-latar-masuk lg:hidden" onClick={() => setOpen(false)}>
           {/* Sheet naik dari bawah, sama dengan dialog dasbor */}
           <div role="dialog" aria-modal="true" aria-label="Menu"
@@ -146,7 +149,8 @@ export default function Navbar({ onMooBot, cta, menempel }) {
               ))}
             </ul>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
       {botSendiri && <MooBotSendiri onClose={() => setBotSendiri(false)} />}
     </header>

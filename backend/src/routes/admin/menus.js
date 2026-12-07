@@ -10,7 +10,7 @@ const router = express.Router();
 // Semua route di file ini hanya untuk admin yang sudah masuk (selain itu 401).
 router.use(requireAdmin);
 
-const MENU_COLUMNS = 'id, name, description, price, photo_url, is_available';
+const MENU_COLUMNS = 'id, name, description, price, photo_url, is_available, is_core';
 const OPTION_COLUMNS = 'id, menu_id, option_group, name, extra_price';
 const notFound = () => httpError(404, 'NOT_FOUND', 'Data tidak ditemukan');
 
@@ -43,10 +43,10 @@ function buildSet(body, columns) {
   return { sets, values };
 }
 
-// Semua menu, termasuk yang habis (GET /menus publik hanya yang tersedia).
+// Semua menu, termasuk yang habis tetapi bukan yang sudah dihapus (GET /menus publik hanya yang tersedia).
 router.get('/', async (req, res, next) => {
   try {
-    const { rows } = await pool.query(`SELECT ${MENU_COLUMNS} FROM menus ORDER BY id`);
+    const { rows } = await pool.query(`SELECT ${MENU_COLUMNS} FROM menus WHERE deleted_at IS NULL ORDER BY id`);
     res.json({ menus: await attachOptions(rows) });
   } catch (err) {
     next(err);
@@ -77,11 +77,34 @@ router.patch('/:id', validate(menuUpdate), async (req, res, next) => {
     const { sets, values } = buildSet(body, ['name', 'description', 'price', 'photo_url', 'is_available']);
     values.push(id);
     const { rows } = await pool.query(
-      `UPDATE menus SET ${sets.join(', ')} WHERE id = $${values.length} RETURNING ${MENU_COLUMNS}`,
+      `UPDATE menus SET ${sets.join(', ')} WHERE id = $${values.length} AND deleted_at IS NULL RETURNING ${MENU_COLUMNS}`,
       values
     );
     if (rows.length === 0) throw notFound();
     res.json((await attachOptions(rows))[0]);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Hapus menu tambahan (soft delete). Menu bawaan ditolak di server, bukan hanya disembunyikan tombolnya.
+// Baris tetap ada: order_items dan menu_options mereferensikannya, dan pesanan lama perlu nama menu.
+// is_available = false ikut diset, jadi pesanan baru yang masih membawa menu ini ditolak (MENU_UNAVAILABLE).
+router.delete('/:id', async (req, res, next) => {
+  try {
+    const id = parseId(req.params.id);
+    // Satu query: tidak ada celah antara cek "bawaan" dan penghapusan.
+    const { rows } = await pool.query(
+      `UPDATE menus SET deleted_at = now(), is_available = false
+       WHERE id = $1 AND deleted_at IS NULL AND is_core = false RETURNING id`,
+      [id]
+    );
+    if (rows.length === 0) {
+      const ada = await pool.query('SELECT 1 FROM menus WHERE id = $1 AND deleted_at IS NULL', [id]);
+      if (ada.rowCount === 0) throw notFound();
+      throw httpError(409, 'MENU_BAWAAN', 'Menu bawaan tidak bisa dihapus');
+    }
+    res.status(204).end();
   } catch (err) {
     next(err);
   }

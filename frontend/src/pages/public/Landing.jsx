@@ -164,12 +164,15 @@ function Hero({ menus }) {
   )
 }
 
+const MENU_AWAL = 4 // jumlah menu yang tampil sebelum tombol "menu lainnya"
+
 export default function Landing() {
   const [menus, setMenus] = useState([])
   const [status, setStatus] = useState('loading') // loading | ready | error
   const [cart, setCart] = useSessionState('mm-keranjang', {}) // { [menuId]: qty }, dipakai juga di /pesan
   const [, setLastOrder] = useSessionState('mm-pesanan-terakhir', null)
   const [mooBot, setMooBot] = useState(false)
+  const [semuaMenu, setSemuaMenu] = useState(false) // tombol "menu lainnya": menu setelah 4 pertama
   const navigate = useNavigate()
   // Bagian Pre-order hanya tampil di desktop (lg); di HP form ada di /pesan, jadi jangan diunduh/dirender
   const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
@@ -204,6 +207,10 @@ export default function Landing() {
   const porsi = menus.reduce((a, m) => a + (cart[m.id] || 0), 0) // hanya menu yang masih tersedia
   // Hanya untuk tampilan; total resmi tetap dihitung server
   const subtotal = menus.reduce((sum, m) => sum + (cart[m.id] || 0) * m.price, 0)
+  // 4 menu pertama selalu tampil; menu tambahan di balik tombol. Kalau ada yang sudah di keranjang,
+  // daftar tetap terbuka supaya porsi di bar bawah tidak merujuk menu yang tersembunyi.
+  const adaTersembunyiDipilih = menus.slice(MENU_AWAL).some((m) => cart[m.id])
+  const menuTampil = semuaMenu || adaTersembunyiDipilih ? menus : menus.slice(0, MENU_AWAL)
 
   return (
     <div className={`bg-krem font-sans text-ungu-gelap ${porsi ? 'pb-[92px] lg:pb-0' : ''}`}>
@@ -243,7 +250,7 @@ export default function Landing() {
             )}
             {status === 'ready' && menus.length > 0 && (
               <div className="mx-auto mt-[47px] grid max-w-[430px] gap-12 lg:mt-7 lg:max-w-[640px] lg:gap-6 min-[1440px]:max-w-none min-[1440px]:grid-cols-2 min-[1440px]:gap-x-8">
-                {menus.map((menu, i) => (
+                {menuTampil.map((menu, i) => (
                   <MenuCard
                     key={menu.id}
                     menu={menu}
@@ -254,6 +261,14 @@ export default function Landing() {
                     photoLeftLg={i % 4 === 1 || i % 4 === 2}
                   />
                 ))}
+              </div>
+            )}
+            {status === 'ready' && menus.length > MENU_AWAL && !adaTersembunyiDipilih && (
+              <div className="mt-10 flex justify-center">
+                <button type="button" onClick={() => setSemuaMenu((v) => !v)} aria-expanded={semuaMenu}
+                  className="h-12 rounded-[10px] bg-ungu-gelap px-6 text-[15px] font-bold text-white">
+                  {semuaMenu ? 'Sembunyikan menu lainnya' : `Lihat menu lainnya (${menus.length - MENU_AWAL})`}
+                </button>
               </div>
             )}
           </div>
