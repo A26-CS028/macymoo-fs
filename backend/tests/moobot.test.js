@@ -10,6 +10,7 @@ const env = require('../src/config/env');
 const pool = require('../src/db/pool');
 
 let logs;
+let cleanups;
 let aiCalls;
 let aiReply;
 let turnstileOk;
@@ -30,6 +31,10 @@ pool.query = async (sql, params = []) => {
     };
   }
   if (sql.includes('FROM closed_dates')) return { rows: [{ d: '2026-11-25' }] };
+  if (sql.includes('DELETE FROM chat_logs')) {
+    cleanups.push(params);
+    return { rows: [] };
+  }
   if (sql.includes('INSERT INTO chat_logs')) {
     logs.push(params);
     return { rows: [] };
@@ -61,6 +66,7 @@ before(async () => {
 after(() => server.close());
 beforeEach(() => {
   logs = [];
+  cleanups = [];
   aiCalls = [];
   turnstileOk = true;
   telegramCalls = [];
@@ -115,6 +121,23 @@ test('menu sangat banyak: menu dipotong per baris, aturan dan tanggal tutup teta
   assert.match(context, /TANGGAL DITUTUP\n- 2026-11-25/);
   assert.match(context, /ATURAN\n- Tanggal kirim paling cepat besok[\s\S]+Minta pembatalan/);
   assert.match(context.split('\n\nTANGGAL DITUTUP')[0], /- Menu \d+: Rp35\.000\. x+\.$/);
+});
+
+test('chat lama dibersihkan sesekali: 30 hari, keluhan tidak ikut dihapus', async () => {
+  const random = Math.random;
+  try {
+    Math.Random = undefined;
+    Math.random = () => 0.5;
+    await ask({ message: 'Mackster berapa?' });
+    assert.deepStrictEqual(cleanups, []);
+    Math.random = () => 0.01;
+    await ask({ message: 'Mackster berapa?' });
+  } finally {
+    Math.random = random;
+  }
+  assert.strictEqual(cleanups.length, 1);
+  assert.strictEqual(cleanups[0][0], 30);
+  assert.match(cleanups[0][1], /^Mohon maaf atas ketidaknyamanannya/);
 });
 
 test('AI 503, putus, atau belum dipasang: 503 AI_UNAVAILABLE, pesan tetap dicatat tanpa jawaban', async () => {
