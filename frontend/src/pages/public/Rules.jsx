@@ -34,7 +34,7 @@ const PRIVASI = [
   ['dokumen', 'Data yang disimpan', 'Nama, nomor WhatsApp, alamat antar, dan isi pesanan.'],
   ['perisai', 'Untuk apa', 'Hanya untuk memproses & mengantar pesanan. Tidak dijual atau dibagikan.'],
   ['orang', 'Hak kamu', 'Minta data dianonimkan kapan saja lewat WhatsApp Macyourmoo.'],
-  ['bot', 'Chat MooBot', 'Disimpan tanpa identitas. Diproses Gemini API (Google) dan dapat dipakai Google; keluhan dapat dibaca dan dihapus admin. Jangan tulis data pribadi.'],
+  ['bot', 'Chat MooBot', 'Disimpan tanpa identitas selama 30 hari, lalu dihapus otomatis. Diproses Gemini API (Google) dan dapat dipakai Google. Keluhan dapat dibaca admin dan disimpan sampai admin menghapusnya. Jangan tulis data pribadi.'],
   ['gembok', 'Keamanan', 'Link status memakai token acak. Halaman ini memakai verifikasi Cloudflare Turnstile untuk menangkal bot.'],
 ]
 
