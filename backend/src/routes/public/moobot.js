@@ -49,12 +49,14 @@ async function buildContext() {
     return `- ${m.name}: ${rp(m.price)}.${m.description ? ` ${m.description}.` : ''}${opsi ? ` Opsi: ${opsi}.` : ''}`;
   });
 
-  const context = [
-    `MENU\n${menuLines.join('\n') || '- Belum ada menu yang tersedia'}`,
-    `TANGGAL DITUTUP\n${closed.map((c) => `- ${c.d}`).join('\n') || '- Tidak ada'}`,
-    ATURAN,
-  ].join('\n\n');
-  return context.slice(0, MAX_CONTEXT); // shortcut: dipotong bila menu sangat banyak; ringkas bila menu > ±30
+  const akhir = `\n\nTANGGAL DITUTUP\n${closed.map((c) => `- ${c.d}`).join('\n') || '- Tidak ada'}\n\n${ATURAN}`;
+  // Bila melebihi batas, menu yang dipotong (per baris); aturan dan tanggal tutup harus utuh.
+  let menu = `MENU\n${menuLines.join('\n') || '- Belum ada menu yang tersedia'}`;
+  if (menu.length + akhir.length > MAX_CONTEXT) {
+    menu = menu.slice(0, MAX_CONTEXT - akhir.length);
+    menu = menu.slice(0, menu.lastIndexOf('\n'));
+  }
+  return menu + akhir;
 }
 
 router.post(
