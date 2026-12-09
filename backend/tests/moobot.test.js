@@ -95,6 +95,28 @@ test('menjawab dari konteks database, dengan secret, lalu dicatat di chat_logs',
   assert.deepStrictEqual(logs, [['Mackster berapa?', 'Mackster harganya Rp35.000.']]);
 });
 
+test('menu sangat banyak: menu dipotong per baris, aturan dan tanggal tutup tetap utuh', async () => {
+  const query = pool.query;
+  pool.query = async (sql, params) => {
+    if (sql.includes('FROM menus')) {
+      const rows = Array.from({ length: 200 }, (_, i) => ({ id: i + 1, name: `Menu ${i + 1}`, description: 'x'.repeat(60), price: 35000 }));
+      return { rows };
+    }
+    if (sql.includes('FROM menu_options')) return { rows: [] };
+    return query(sql, params);
+  };
+  try {
+    await ask({ message: 'Menu apa saja?' });
+  } finally {
+    pool.query = query;
+  }
+  const { context } = aiCalls[0].body;
+  assert.ok(context.length <= 8000);
+  assert.match(context, /TANGGAL DITUTUP\n- 2026-11-25/);
+  assert.match(context, /ATURAN\n- Tanggal kirim paling cepat besok[\s\S]+Minta pembatalan/);
+  assert.match(context.split('\n\nTANGGAL DITUTUP')[0], /- Menu \d+: Rp35\.000\. x+\.$/);
+});
+
 test('AI 503, putus, atau belum dipasang: 503 AI_UNAVAILABLE, pesan tetap dicatat tanpa jawaban', async () => {
   for (const setup of [
     () => { aiReply = () => ({ ok: false, status: 503 }); },
