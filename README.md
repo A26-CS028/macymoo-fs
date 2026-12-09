@@ -121,6 +121,6 @@ Panggilan API frontend memakai satu instance Axios (`src/api/client.js`): base U
 ### 4. Tes
 
 ```bash
-npm --prefix backend test    # 224 tes, tanpa database (pool diganti tiruan)
+npm --prefix backend test    # 229 tes, tanpa database (pool diganti tiruan)
 npm --prefix frontend test   # 21 tes fungsi bantu dan pembentuk error API
 ```
