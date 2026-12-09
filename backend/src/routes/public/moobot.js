@@ -8,6 +8,7 @@ const verifyTurnstile = require('../../middleware/turnstile');
 const { moobotChat } = require('../../validators/order');
 const { httpError } = require('../../middleware/errorHandler');
 const { todayJakarta } = require('../../utils/date');
+const { AWALAN_KELUHAN } = require('../admin/complaints');
 
 const router = express.Router();
 
@@ -20,6 +21,7 @@ const ATURAN = `ATURAN
 - DP tidak ada di form; hubungi Macyourmoo lewat WhatsApp.
 - Pembatalan dan jadwal ulang dilakukan penjual. Pelanggan minta batal lewat tombol Minta pembatalan di link status; jika sudah bayar, pembatalan dan pengembalian dana dikonfirmasi dulu lewat chat dengan penjual.`;
 const MAX_CONTEXT = 8000; // batas FastAPI (MooBotChatRequest)
+const RETENSI_CHAT_HARI = 30;
 
 const rp = require('../../utils/rupiah');
 
@@ -72,6 +74,17 @@ router.post(
       await pool
         .query('INSERT INTO chat_logs (user_message, bot_reply) VALUES ($1, $2)', [req.body.message, reply])
         .catch((err) => console.error('Simpan chat_logs gagal:', err.message));
+      // Chat biasa dihapus setelah RETENSI_CHAT_HARI (bisa memuat data pribadi); keluhan tetap sampai admin menghapusnya.
+      // Dibersihkan saat menulis, tanpa cron (serverless), dan ditunggu karena proses berhenti setelah respons.
+      if (Math.random() < 0.05) {
+        await pool
+          .query(
+            `DELETE FROM chat_logs WHERE created_at < now() - make_interval(days => $1)
+             AND (bot_reply IS NULL OR NOT starts_with(bot_reply, $2))`,
+            [RETENSI_CHAT_HARI, AWALAN_KELUHAN]
+          )
+          .catch((err) => console.error('Bersihkan chat_logs gagal:', err.message));
+      }
       if (reply === null) {
         throw httpError(503, 'AI_UNAVAILABLE', 'MooBot sedang tidak bisa menjawab. Coba lagi nanti atau hubungi Macyourmoo lewat WhatsApp.');
       }
