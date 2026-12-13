@@ -1080,6 +1080,43 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
 
+  /admin/settings/ttd:
+    get:
+      tags: [Admin - Pengaturan]
+      summary: Gambar TTD (data_url, null bila belum diunggah)
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Berhasil
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      tags: [Admin - Pengaturan]
+      summary: Unggah gambar TTD (PNG atau JPG, maks 1 MB)
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          image/png: { schema: { type: string, format: binary } }
+          image/jpeg: { schema: { type: string, format: binary } }
+      responses:
+        '204':
+          description: Berhasil
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags: [Admin - Pengaturan]
+      summary: Hapus gambar TTD
+      security:
+        - cookieAuth: []
+      responses:
+        '204':
+          description: Berhasil
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
   /admin/orders/{id}/invoice.pdf:
     get:
       tags: [Admin - Pesanan]
@@ -1104,6 +1141,11 @@ paths:
         - cookieAuth: []
       parameters:
         - $ref: '#/components/parameters/OrderId'
+        - in: query
+          name: ttd
+          required: false
+          schema: { type: string, enum: ['1'] }
+          description: Isi 1 untuk menambah area tanda tangan.
       responses:
         '200':
           description: File PDF
