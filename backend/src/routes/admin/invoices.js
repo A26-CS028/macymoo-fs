@@ -53,7 +53,7 @@ router.get('/:id(\\d+)/invoice.pdf', sameOriginOnly, requireAdmin, async (req, r
       return { invoice: await issueInvoice(db, o.id, new Date(), { allowNew: o.status !== 'dibatalkan' }) };
     });
     // PDF dibuat setelah COMMIT: transaksi dan kunci baris tidak ditahan selama menggambar.
-    const pdf = await buildInvoicePdf({ detail, invoice });
+    const pdf = await buildInvoicePdf({ detail, invoice, ttd: req.query.ttd === '1' });
     res.set({
       'Content-Type': 'application/pdf',
       'Content-Disposition': `inline; filename="${fileName(invoice.invoice_no, invoice.revision)}"`,

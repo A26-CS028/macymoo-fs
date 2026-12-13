@@ -152,10 +152,19 @@ async function renderInvoicePdf(model) {
       doc.y = y + 16;
     }
 
+    if (model.ttd) {
+      ensure(110);
+      const y = doc.y + 20;
+      doc.font('Helvetica').fontSize(10).fillColor('#000000');
+      doc.text('Hormat kami,', 380, y, { width: 165, align: 'center' });
+      doc.moveTo(390, y + 70).lineTo(535, y + 70).lineWidth(0.5).strokeColor('#000000').stroke();
+      doc.text('macyourmoo', 380, y + 75, { width: 165, align: 'center' });
+    }
+
     doc.end();
   });
 }
 
-const buildInvoicePdf = ({ detail, invoice }) => renderInvoicePdf(buildInvoiceModel(detail, invoice));
+const buildInvoicePdf = ({ detail, invoice, ttd = false }) => renderInvoicePdf({ ...buildInvoiceModel(detail, invoice), ttd });
 
 module.exports = { rupiah, formatDate, buildInvoiceModel, renderInvoicePdf, buildInvoicePdf };

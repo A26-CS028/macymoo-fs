@@ -59,6 +59,7 @@ export default function OrderDetail() {
   const [modal, setModal] = useState(null)
   const [notice, setNotice] = useState(null) // { text, wa }
   const [busy, setBusy] = useState('')
+  const [ttd, setTtd] = useState(false)
 
   const load = useCallback(() => {
     api(`/admin/orders/${encodeURIComponent(id)}`).then(setO).catch((e) => setError(e.status === 404 ? 'Pesanan tidak ditemukan.' : e.message))
@@ -91,7 +92,7 @@ export default function OrderDetail() {
   const bisaBayar = tertagih || (o.status === 'dibatalkan' && t.paid_net > 0)
   const belumTerkirim = o.deliveries.filter((d) => d.delivery_status !== 'terkirim').length
   const multi = o.deliveries.length > 1
-  const pdfUrl = `${API}/admin/orders/${o.id}/invoice.pdf`
+  const pdfUrl = `${API}/admin/orders/${o.id}/invoice.pdf${ttd ? '?ttd=1' : ''}`
 
   function linkBaru() {
     if (!window.confirm('Buat link status baru?\n\nLink lama langsung tidak bisa dibuka. Kirim link baru ke pelanggan.')) return
@@ -138,7 +139,13 @@ export default function OrderDetail() {
           )}
           {/* Pesanan dibatalkan tidak mendapat invoice baru; invoice yang terbit sebelum batal tetap bisa diunduh */}
           {sudahKonfirmasi && (o.status !== 'dibatalkan' || o.invoices.length > 0) && (
-            <a href={pdfUrl} target="_blank" rel="noopener" className={`${kelasTombol('putih')} text-ungu-gelap`}>Invoice PDF</a>
+            <>
+              <label className="inline-flex items-center gap-2 text-sm font-bold text-ungu-gelap">
+                <input type="checkbox" checked={ttd} onChange={(e) => setTtd(e.target.checked)} />
+                Sertakan TTD
+              </label>
+              <a href={pdfUrl} target="_blank" rel="noopener" className={`${kelasTombol('putih')} text-ungu-gelap`}>Invoice PDF</a>
+            </>
           )}
           {aktif && <Button varian="putih" onClick={() => setModal('jadwal')}>Jadwal ulang</Button>}
           {aktif && <Button varian="putih" onClick={() => setModal('batal')} className="text-[#dc2626]">Batalkan</Button>}

@@ -1104,6 +1104,11 @@ paths:
         - cookieAuth: []
       parameters:
         - $ref: '#/components/parameters/OrderId'
+        - in: query
+          name: ttd
+          required: false
+          schema: { type: string, enum: ['1'] }
+          description: Isi 1 untuk menambah area tanda tangan.
       responses:
         '200':
           description: File PDF
