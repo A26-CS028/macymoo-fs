@@ -21,6 +21,7 @@ const Svg = ({ d, className = 'size-4' }) => (
 )
 const TRUK = 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z'
 
+const API = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '')
 const newDelivery = () => ({ delivery_date: todayJakarta(), method: 'antar_nabila', address: '', shipping_fee: '' })
 const newItem = (delivery_index = 0, item_type = 'menu') => ({ delivery_index, item_type, menu_id: '', custom_name: '', unit_price: '', qty: '1', option_ids: [], note: '' })
 // details dari server: [{ field, message }] -> { field: message }
@@ -43,6 +44,7 @@ export default function MacLab() {
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [created, setCreated] = useState(null)
+  const [ttd, setTtd] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -166,8 +168,13 @@ export default function MacLab() {
               {created.status === 'diproses' ? 'Diproses' : 'Menunggu Pembayaran'} · Total {rupiah(created.totals.grand_total)} (subtotal {rupiah(created.totals.subtotal)}, ongkir {rupiah(created.totals.shipping_total)}{created.totals.discount > 0 ? `, diskon ${rupiah(created.totals.discount)}` : ''})
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link to={`/dapur/pesanan/${created.id}`} className="rounded-[10px] bg-kuning px-4 py-2.5 text-sm font-bold text-ungu-gelap">Lihat detail pesanan (kirim tagihan, catat bayar)</Link>
+            <label className="inline-flex items-center gap-2 text-sm font-bold">
+              <input type="checkbox" checked={ttd} onChange={(e) => setTtd(e.target.checked)} />
+              Sertakan TTD
+            </label>
+            <a href={`${API}/admin/orders/${created.id}/invoice.pdf${ttd ? '?ttd=1' : ''}`} target="_blank" rel="noopener" className="rounded-[10px] bg-white px-4 py-2.5 text-sm font-bold text-ungu-gelap">Invoice PDF</a>
             <button type="button" onClick={() => setCreated(null)} aria-label="Tutup" className="rounded-[10px] px-2 text-white/80 hover:text-white">✕</button>
           </div>
         </div>
