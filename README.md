@@ -42,6 +42,11 @@ Dasbor admin di `/dapur`:
 |---|---|
 | Frontend | https://macymoo-web.vercel.app |
 | Backend (API) | https://macymoo-api.vercel.app/api/v1 |
+| Bagian | URL |
+|---|---|
+| Frontend | https://macymoo-web.vercel.app |
+| Backend (API) | https://macymoo-api.vercel.app/api/v1 |
+| Dokumentasi API (Swagger UI) | https://macymoo-api.vercel.app/api-docs |
 
 Keduanya di-deploy otomatis dari branch `main` lewat integrasi Git Vercel, dengan root directory `frontend/` dan `backend/`.
 
@@ -123,4 +128,5 @@ Panggilan API frontend memakai satu instance Axios (`src/api/client.js`): base U
 ```bash
 npm --prefix backend test    # 229 tes, tanpa database (pool diganti tiruan)
 npm --prefix frontend test   # 21 tes fungsi bantu dan pembentuk error API
+npm --prefix backend test    # 231 tes, tanpa database (pool diganti tiruan)
 ```
