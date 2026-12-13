@@ -5,6 +5,24 @@
 // (exports "node.import") tidak memakai require() ke fontkit (ESM), yang gagal di runtime Vercel.
 // Kalau tetap gagal dimuat, yang rusak hanya route invoice, bukan seluruh API.
 
+const fs = require('fs');
+const path = require('path');
+
+// backend/src/services -> backend/assets
+const LOGO_PATH = path.join(__dirname, '..', '..', 'assets', 'logo-macymoo.png');
+let logoBuf;
+function loadLogo() {
+  if (logoBuf === undefined) {
+    try {
+      logoBuf = fs.readFileSync(LOGO_PATH);
+    } catch (err) {
+      console.error('Logo tidak ditemukan:', err.message);
+      logoBuf = null;
+    }
+  }
+  return logoBuf;
+}
+
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const METHOD_LABEL = { antar_nabila: 'Antar ke Alamat', ambil_sendiri: 'Ambil Sendiri' };
 
@@ -93,6 +111,14 @@ async function renderInvoicePdf(model) {
     };
 
     // Kepala
+    const logo = loadLogo();
+    if (logo) {
+      try {
+        doc.image(logo, 465, 40, { fit: [80, 64], align: 'right', valign: 'top' });
+      } catch (err) {
+        console.error('Logo gagal dipasang:', err.message);
+      }
+    }
     doc.font('Helvetica-Bold').fontSize(20).text('INVOICE', LEFT, 50);
     doc.font('Helvetica').fontSize(10).fillColor('#444444').text('macyourmoo', LEFT, doc.y);
     doc.moveDown(1);
@@ -165,7 +191,8 @@ async function renderInvoicePdf(model) {
         }
       }
       doc.moveTo(390, y + 72).lineTo(535, y + 72).lineWidth(0.5).strokeColor('#000000').stroke();
-      doc.text('macyourmoo', 380, y + 77, { width: 165, align: 'center' });
+      doc.font('Helvetica-Bold').text('Nabila Dewi Sulistyani', 380, y + 77, { width: 165, align: 'center' });
+      doc.font('Helvetica');
     }
 
     doc.end();
