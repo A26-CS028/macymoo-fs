@@ -72,6 +72,63 @@ function Kalender({ closed, onToggle, busy }) {
   )
 }
 
+const TTD_URL = `${(import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '')}/admin/settings/ttd`
+
+function KartuTtd() {
+  const [gambar, setGambar] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [pesan, setPesan] = useState('')
+
+  async function panggil(opts) {
+    const res = await fetch(TTD_URL, { credentials: 'include', ...opts })
+    if (!res.ok) {
+      const data = await res.json().catch(() => null)
+      throw new Error(data?.error?.message || 'Gagal memproses gambar TTD')
+    }
+    return res.status === 204 ? null : res.json()
+  }
+  const muat = () => panggil().then((r) => setGambar(r.data_url)).catch((e) => setPesan(e.message))
+  useEffect(() => { muat() }, [])
+
+  async function jalankan(opts) {
+    setBusy(true); setPesan('')
+    try {
+      await panggil(opts)
+      await muat()
+    } catch (e) {
+      setPesan(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function unggahTtd(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (file.size > 1024 * 1024) return setPesan('Ukuran gambar TTD maksimal 1 MB')
+    jalankan({ method: 'PUT', headers: { 'Content-Type': file.type }, body: file })
+  }
+
+  return (
+    <section className={`${kartu} mt-4 lg:mt-5`} aria-labelledby="judul-ttd">
+      <h2 id="judul-ttd" className="text-lg font-bold">Tanda Tangan Invoice</h2>
+      <p className="text-[13px] font-medium text-abu">Tampil di invoice bila "Sertakan TTD" dicentang. PNG/JPG maks 1 MB.</p>
+      {gambar && <img src={gambar} alt="Tanda tangan tersimpan" className="mt-3 h-24 rounded-lg bg-krem-field object-contain p-2" />}
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <label className="cursor-pointer rounded-[10px] bg-krem-field px-4 py-2.5 text-sm font-bold focus-within:ring-2 focus-within:ring-ungu">
+          {busy ? 'Memproses…' : gambar ? 'Ganti gambar TTD' : 'Unggah gambar TTD'}
+          <input type="file" accept="image/png,image/jpeg" className="sr-only" onChange={unggahTtd} disabled={busy} />
+        </label>
+        {gambar && (
+          <button type="button" disabled={busy} onClick={() => window.confirm('Hapus gambar TTD?') && jalankan({ method: 'DELETE' })} className="text-sm font-bold text-[#dc2626] underline">Hapus</button>
+        )}
+      </div>
+      {pesan && <p role="alert" className="mt-2 text-xs font-semibold text-[#dc2626]">{pesan}</p>}
+    </section>
+  )
+}
+
 export default function Settings() {
   const [saved, setSaved] = useState(null)
   const [form, setForm] = useState(KOSONG)
@@ -270,6 +327,7 @@ export default function Settings() {
           <div className="mt-3"><Kalender closed={closed} onToggle={toggle} busy={busyDate} /></div>
         </section>
       </div>
+      <KartuTtd />
     </form>
   )
 }

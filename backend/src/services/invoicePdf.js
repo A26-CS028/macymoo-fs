@@ -153,18 +153,25 @@ async function renderInvoicePdf(model) {
     }
 
     if (model.ttd) {
-      ensure(110);
+      ensure(145);
       const y = doc.y + 20;
       doc.font('Helvetica').fontSize(10).fillColor('#000000');
       doc.text('Hormat kami,', 380, y, { width: 165, align: 'center' });
-      doc.moveTo(390, y + 70).lineTo(535, y + 70).lineWidth(0.5).strokeColor('#000000').stroke();
-      doc.text('macyourmoo', 380, y + 75, { width: 165, align: 'center' });
+      if (model.ttdImage) {
+        try {
+          doc.image(model.ttdImage, 375, y + 16, { fit: [170, 85], align: 'center', valign: 'bottom' });
+        } catch (err) {
+          console.error('Gambar TTD gagal dipasang:', err.message);
+        }
+      }
+      doc.moveTo(390, y + 72).lineTo(535, y + 72).lineWidth(0.5).strokeColor('#000000').stroke();
+      doc.text('macyourmoo', 380, y + 77, { width: 165, align: 'center' });
     }
 
     doc.end();
   });
 }
 
-const buildInvoicePdf = ({ detail, invoice, ttd = false }) => renderInvoicePdf({ ...buildInvoiceModel(detail, invoice), ttd });
+const buildInvoicePdf = ({ detail, invoice, ttd = false, ttdImage = null }) => renderInvoicePdf({ ...buildInvoiceModel(detail, invoice), ttd, ttdImage });
 
 module.exports = { rupiah, formatDate, buildInvoiceModel, renderInvoicePdf, buildInvoicePdf };

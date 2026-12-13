@@ -3,6 +3,7 @@
 // Terbit dan revisi dijalankan di dalam withOrder: baris pesanan terkunci, jadi dua request
 // bersamaan tidak menerbitkan dua invoice dan revisi tidak bentrok (invoiceNumber.js mensyaratkan ini).
 const express = require('express');
+const pool = require('../../db/pool');
 const { requireAdmin } = require('../../middleware/auth');
 const { httpError } = require('../../middleware/errorHandler');
 const { FRONTEND } = require('../../middleware/origin');
@@ -53,7 +54,13 @@ router.get('/:id(\\d+)/invoice.pdf', sameOriginOnly, requireAdmin, async (req, r
       return { invoice: await issueInvoice(db, o.id, new Date(), { allowNew: o.status !== 'dibatalkan' }) };
     });
     // PDF dibuat setelah COMMIT: transaksi dan kunci baris tidak ditahan selama menggambar.
-    const pdf = await buildInvoicePdf({ detail, invoice, ttd: req.query.ttd === '1' });
+    const ttd = req.query.ttd === '1';
+    let ttdImage = null;
+    if (ttd) {
+      const { rows } = await pool.query("SELECT value FROM settings WHERE key = 'ttd_image'");
+      if (rows[0]?.value) ttdImage = Buffer.from(rows[0].value, 'base64');
+    }
+    const pdf = await buildInvoicePdf({ detail, invoice, ttd, ttdImage });
     res.set({
       'Content-Type': 'application/pdf',
       'Content-Disposition': `inline; filename="${fileName(invoice.invoice_no, invoice.revision)}"`,
