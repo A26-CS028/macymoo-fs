@@ -12,5 +12,10 @@
       }
     }
   ],
-  "routes": [{ "src": "/(.*)", "dest": "src/app.js" }]
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "src/app.js"
+    }
+  ]
 }
