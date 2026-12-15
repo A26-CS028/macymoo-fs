@@ -301,12 +301,16 @@ router.post('/:id(\\d+)/cancel', validate(cancelOrder), async (req, res, next) =
   }
 });
 
-// Link status bocor: token diganti, link lama langsung 404. Tidak masuk Riwayat (event_type dibatasi CHECK di database).
+// Link status bocor: token diganti, link lama langsung 404. Dicatat di Riwayat sebagai link_renewed (migrasi 005).
 router.post('/:id(\\d+)/new-link', async (req, res, next) => {
   try {
     const { detail, wa_link } = await withOrder(Number(req.params.id), async (db, o) => {
       const token = publicToken();
       await db.query('UPDATE orders SET public_token = $1 WHERE id = $2', [token, o.id]);
+      await db.query(
+        `INSERT INTO order_events (order_id, admin_id, event_type, from_status, to_status) VALUES ($1, $2, 'link_renewed', $3, $3)`,
+        [o.id, req.admin.id, o.status]
+      );
       const nama = o.customer_name ? ` ${o.customer_name}` : '';
       return {
         wa_link: waLink(o.phone, pesanWa(
