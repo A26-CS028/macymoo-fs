@@ -25,6 +25,7 @@ const EVENT = {
   delivery_delivered: 'Pengiriman terkirim',
   completed: 'Selesai',
   cancelled: 'Dibatalkan',
+  link_renewed: 'Link status diganti',
 }
 const BAYAR = { belum_bayar: 'Belum bayar', dp: 'DP', lunas: 'Lunas', dikembalikan: 'Dikembalikan' }
 const JENIS_BAYAR = { dp: 'DP', pelunasan: 'Pelunasan', refund: 'Refund' }

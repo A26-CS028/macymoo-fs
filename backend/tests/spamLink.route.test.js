@@ -64,5 +64,10 @@ test('buat link baru: token diganti dan pesan WA memuat link baru', async () => 
   assert.strictEqual(id, 7);
   const { wa_link } = await res.json();
   assert.ok(decodeURIComponent(wa_link).includes(`http://localhost:5173/s/${token}`));
+  // tercatat di Riwayat tanpa mengubah status, dan token baru tidak ikut disimpan
+  const ev = log.find((q) => q.sql.includes("'link_renewed'"));
+  assert.ok(ev, 'event link_renewed ditulis');
+  assert.deepStrictEqual(ev.params, [7, 1, 'diproses']);
+  assert.ok(!ev.params.includes(token));
   assert.ok(log.some((q) => q.sql === 'COMMIT'));
 });

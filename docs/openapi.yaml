@@ -2271,8 +2271,11 @@ components:
         - payment_recorded
         - cancelled
         - completed
+        - link_renewed
       description: |
-        Daftar nilai `order_events.event_type`, sama dengan CHECK di `backend/migrations/001_init.sql`.
+        Daftar nilai `order_events.event_type`, sama dengan CHECK di `backend/migrations/005_event_link_baru.sql`
+        (`001_init.sql` ditambah `link_renewed`).
+        `link_renewed` = admin menekan Buat link baru; status pesanan tidak berubah.
         Penolakan pesanan = `cancelled`
         (dibedakan dari `from_status`). "Lewat batas bayar" tidak punya event (dihitung saat dibaca).
 
