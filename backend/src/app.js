@@ -17,6 +17,24 @@ app.use(cookieParser());
 
 app.use('/api/v1', routes);
 
+// Dokumentasi API (Swagger UI) dari docs/openapi.yaml.
+// Dibungkus try/catch: kalau file spesifikasi atau paketnya gagal dimuat (misalnya openapi.yaml
+// tidak ikut ter-deploy ke Vercel), hanya /api-docs yang mati, API tetap jalan.
+// Dipasang setelah /api/v1 dan sebelum penangan 404.
+try {
+  const fs = require('fs');
+  const path = require('path');
+  const yaml = require('js-yaml');
+  const swaggerUi = require('swagger-ui-express');
+
+  const spec = yaml.load(fs.readFileSync(path.join(__dirname, '../../docs/openapi.yaml'), 'utf8'));
+  // Try it out ke domain yang sama dengan halaman ini, bukan localhost:3000. File YAML tidak diubah.
+  spec.servers = [{ url: '/api/v1', description: 'Server ini' }];
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(spec));
+} catch (err) {
+  console.error('Swagger UI tidak dimuat:', err.message);
+}
+
 app.get('/', (req, res) => res.json({ name: 'macymoo-api', status: 'ok' }));
 
 // 404 dan error handler (harus paling bawah, setelah semua route)
