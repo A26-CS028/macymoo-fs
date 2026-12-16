@@ -95,7 +95,7 @@ test('export.xlsx: tipe, nama file, dan isi sama dengan JSON', async () => {
   assert.match(res.headers.get('content-disposition'), /filename="rekap-daily-2026-11-27-2026-11-29\.xlsx"/);
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(Buffer.from(await res.arrayBuffer()));
-  assert.deepEqual(wb.getWorksheet('Rekap').getRow(2).values.slice(1), ['2026-11-27', '2026-11-27', 2, 270000, 40000, 6000, 30000, 310000, 677000]);
+  assert.deepEqual(wb.getWorksheet('Rekap').getRow(6).values.slice(1), [new Date('2026-11-27T00:00:00Z'), new Date('2026-11-27T00:00:00Z'), 2, 270000, 40000, 6000, 30000, 310000, 677000]);
 });
 
 test('export.xlsx: parameter tidak valid tetap 400, bukan file', async () => {

@@ -1937,7 +1937,7 @@ paths:
     get:
       tags: [Admin - Tambahan]
       summary: Unduh rekap Excel
-      description: Parameter sama dengan `/admin/recap`. Tanpa data pribadi.
+      description: Parameter sama dengan `/admin/recap`. Tanpa data pribadi. Judul kolom di baris 5, data mulai baris 6, lalu baris Total dan Ringkasan.
       security:
         - cookieAuth: []
       parameters:
