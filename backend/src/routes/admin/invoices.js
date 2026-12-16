@@ -72,7 +72,7 @@ router.get('/:id(\\d+)/invoice.pdf', sameOriginOnly, requireAdmin, async (req, r
   }
 });
 
-// [Usulan Rama, belum ada di KF 9.8] POST karena mengubah data dan tidak boleh terpicu muat ulang halaman.
+// POST karena mengubah data dan tidak boleh terpicu muat ulang halaman.
 router.post('/:id(\\d+)/invoice/revise', requireAdmin, async (req, res, next) => {
   try {
     const { invoice } = await withOrder(Number(req.params.id), async (db, o) => {

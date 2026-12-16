@@ -1,4 +1,3 @@
-// Kirim tagihan, tandai pengiriman terkirim, dan Selesai.
 // Dipasang di /admin; requireAdmin per route (sesi admin hanya dicek sekali).
 const express = require('express');
 const pool = require('../../db/pool');

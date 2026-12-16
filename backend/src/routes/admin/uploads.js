@@ -13,7 +13,6 @@ const MAX_BYTES = 2 * 1024 * 1024; // 2 MB (batas body fungsi Vercel 4,5 MB)
 // Memori, bukan disk: Vercel tidak punya disk tulis tetap, dan file langsung diteruskan ke Blob.
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_BYTES, files: 1 } });
 
-// Ubah error multer ke format error kontrak.
 function receiveFile(req, res, next) {
   upload.single('file')(req, res, (err) => {
     if (!err) return next();

@@ -2,7 +2,7 @@ const nodemailer = require('nodemailer');
 const env = require('../config/env');
 const { httpError } = require('../middleware/errorHandler');
 
-// Kirim email teks biasa. Mode diatur di config/env.js:
+// Mode diatur di config/env.js:
 //   smtp : Gmail SMTP dengan App Password (SMTP_USER, SMTP_PASS)
 //   log  : tanpa SMTP di luar Vercel, isi email dicetak ke log server untuk uji lokal
 //   off  : tanpa SMTP di Vercel, fitur email ditolak 503 (kode tidak boleh masuk log production)
