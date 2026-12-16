@@ -3,6 +3,8 @@
 const express = require('express');
 const Joi = require('joi');
 const pool = require('../../db/pool');
+const { MAX_INT } = require('../../utils/limits');
+const { notFound } = require('../../utils/notFound');
 const validate = require('../../middleware/validate');
 const { requireAdmin } = require('../../middleware/auth');
 const { httpError } = require('../../middleware/errorHandler');
@@ -34,8 +36,8 @@ router.post('/', validate(closeDate), async (req, res, next) => {
 router.delete('/:id(\\d+)', async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const { rowCount } = id > 2147483647 ? { rowCount: 0 } : await pool.query('DELETE FROM closed_dates WHERE id = $1', [id]);
-    if (!rowCount) throw httpError(404, 'NOT_FOUND', 'Tanggal tutup tidak ditemukan');
+    const { rowCount } = id > MAX_INT ? { rowCount: 0 } : await pool.query('DELETE FROM closed_dates WHERE id = $1', [id]);
+    if (!rowCount) throw notFound('Tanggal tutup');
     res.status(204).end();
   } catch (err) {
     next(err);

@@ -2,19 +2,19 @@
 // (requireAdmin dipasang per route supaya sesi admin hanya dicek sekali).
 const express = require('express');
 const validate = require('../../middleware/validate');
+const { MAX_INT } = require('../../utils/limits');
+const { notFound } = require('../../utils/notFound');
 const { requireAdmin } = require('../../middleware/auth');
-const { httpError } = require('../../middleware/errorHandler');
 const { paymentCreate } = require('../../validators/payment');
 const { evaluatePayment } = require('../../services/paymentRules');
 const { withOrder, loadDetail } = require('./orders'); // transaksi + detail yang sama dengan dasbor
 
 const router = express.Router();
-const MAX_INT = 2147483647;
 
 router.post('/:id(\\d+)/payments', requireAdmin, validate(paymentCreate), async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    if (id > MAX_INT) throw httpError(404, 'NOT_FOUND', 'Pesanan tidak ditemukan');
+    if (id > MAX_INT) throw notFound('Pesanan');
     const { type, method, amount } = req.body;
 
     const { detail, payment } = await withOrder(id, async (db, o) => {

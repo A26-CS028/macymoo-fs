@@ -3,6 +3,8 @@
 const express = require('express');
 const Joi = require('joi');
 const pool = require('../../db/pool');
+const { MAX_INT } = require('../../utils/limits');
+const { notFound } = require('../../utils/notFound');
 const validate = require('../../middleware/validate');
 const { requireAdmin } = require('../../middleware/auth');
 const { httpError } = require('../../middleware/errorHandler');
@@ -39,10 +41,10 @@ router.get('/', async (req, res, next) => {
 router.patch('/:id(\\d+)', validate(moderate), async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const { rowCount } = id > 2147483647 ? { rowCount: 0 } : await pool.query(
+    const { rowCount } = id > MAX_INT ? { rowCount: 0 } : await pool.query(
       'UPDATE reviews SET moderation_status = $2 WHERE id = $1 AND rating IS NOT NULL', [id, req.body.moderation_status]
     );
-    if (!rowCount) throw httpError(404, 'NOT_FOUND', 'Ulasan tidak ditemukan');
+    if (!rowCount) throw notFound('Ulasan');
     const { rows } = await pool.query(`${SELECT} WHERE r.id = $1`, [id]);
     res.json(rows[0]);
   } catch (err) {

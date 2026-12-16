@@ -2,6 +2,7 @@
 // Dipasang di /admin/orders (lihat routes/index.js), jadi endpoint-nya POST /admin/orders.
 const express = require('express');
 const pool = require('../../db/pool');
+const withTransaction = require('../../db/withTransaction');
 const { calculateOrder } = require('../../services/pricing');
 const { publicToken, orderCode } = require('../../services/token');
 const validate = require('../../middleware/validate');
@@ -13,11 +14,7 @@ const { loadDetail } = require('./orders');
 const router = express.Router();
 
 async function createMaclabOrder(body, adminId) {
-  const client = await pool.connect();
-  let broken; // ROLLBACK gagal = koneksi rusak, release(err) membuangnya dari pool
-  try {
-    await client.query('BEGIN');
-
+  return withTransaction(async (client) => {
     // katalog dari database; harga item menu dari browser tidak dipakai
     const menuIds = [...new Set(body.items.filter((i) => i.item_type === 'menu').map((i) => i.menu_id))];
     const menuRes = await client.query(
@@ -114,14 +111,8 @@ async function createMaclabOrder(body, adminId) {
       [orderId, adminId, status]
     );
 
-    await client.query('COMMIT');
     return orderId;
-  } catch (err) {
-    await client.query('ROLLBACK').catch((e) => { broken = e; });
-    throw err;
-  } finally {
-    client.release(broken);
-  }
+  });
 }
 
 // Dipasang di /admin/orders bersama routes/admin/orders.js. requireAdmin per route, bukan router.use,
