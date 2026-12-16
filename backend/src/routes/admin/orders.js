@@ -2,6 +2,9 @@
 // jadwal ulang, dan batal. Dipasang di /admin/orders bersama MacLab (routes/admin/maclab.js, POST /).
 const express = require('express');
 const pool = require('../../db/pool');
+const withTransaction = require('../../db/withTransaction');
+const { MAX_INT } = require('../../utils/limits');
+const { notFound } = require('../../utils/notFound');
 const validate = require('../../middleware/validate');
 const { requireAdmin } = require('../../middleware/auth');
 const { httpError } = require('../../middleware/errorHandler');
@@ -18,7 +21,7 @@ const { confirmOrder, rescheduleOrder, cancelOrder, listQuery } = require('../..
 const router = express.Router();
 router.use(requireAdmin);
 // id di luar batas INTEGER Postgres = pasti tidak ada (tanpa ini query gagal jadi 500)
-router.param('id', (req, res, next, id) => (Number(id) > 2147483647 ? next(httpError(404, 'NOT_FOUND', 'Pesanan tidak ditemukan')) : next()));
+router.param('id', (req, res, next, id) => (Number(id) > MAX_INT ? next(notFound('Pesanan')) : next()));
 
 // Total pesanan lewat modul harga yang sama dengan pembuatan pesanan.
 // Antar Nabila yang belum dikonfirmasi = ongkir belum diisi (shipping_pending).
@@ -129,7 +132,7 @@ router.get('/', async (req, res, next) => {
 async function loadDetail(db, id) {
   const { rows } = await db.query('SELECT * FROM orders WHERE id = $1', [id]);
   const o = rows[0];
-  if (!o) throw httpError(404, 'NOT_FOUND', 'Pesanan tidak ditemukan');
+  if (!o) throw notFound('Pesanan');
 
   // Berurutan, bukan Promise.all: db bisa client transaksi withOrder, dan pg tidak mengizinkan
   // query paralel di satu client (sekarang peringatan, error mulai pg@9).
@@ -191,22 +194,13 @@ router.get('/:id(\\d+)', async (req, res, next) => {
 
 // Jalankan perubahan dalam transaksi dengan baris pesanan dikunci (dua klik bersamaan tidak dobel)
 async function withOrder(id, fn) {
-  const client = await pool.connect();
-  let broken; // ROLLBACK gagal = koneksi rusak, release(err) membuangnya dari pool
-  try {
-    await client.query('BEGIN');
+  return withTransaction(async (client) => {
     const { rows } = await client.query('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [id]);
-    if (!rows[0]) throw httpError(404, 'NOT_FOUND', 'Pesanan tidak ditemukan');
+    if (!rows[0]) throw notFound('Pesanan');
     const extra = await fn(client, rows[0]);
     const detail = await loadDetail(client, id);
-    await client.query('COMMIT');
     return { detail, ...extra };
-  } catch (err) {
-    await client.query('ROLLBACK').catch((e) => { broken = e; });
-    throw err;
-  } finally {
-    client.release(broken);
-  }
+  });
 }
 
 // Konfirmasi: isi ongkir per pengiriman Antar Nabila, diskon, dan waktu bayar (KF 4 langkah 2).

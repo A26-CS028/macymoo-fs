@@ -1,5 +1,5 @@
 const express = require('express');
-const pool = require('../../db/pool');
+const withTransaction = require('../../db/withTransaction');
 const { calculateOrder } = require('../../services/pricing');
 const { publicToken, orderCode } = require('../../services/token');
 const { waLink, statusLink, pesanWa } = require('../../services/waLink');
@@ -18,11 +18,7 @@ const router = express.Router();
 const MAKS_MENUNGGU = 3;
 
 async function createOrder(body) {
-  const client = await pool.connect();
-  let broken; // ROLLBACK gagal = koneksi rusak, release(err) membuangnya dari pool
-  try {
-    await client.query('BEGIN');
-
+  return withTransaction(async (client) => {
     // dikunci per nomor supaya kiriman bersamaan tidak melewati batas
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [body.phone]);
     const menunggu = await client.query(
@@ -142,7 +138,6 @@ async function createOrder(body) {
     );
 
     const wa = await client.query(`SELECT value FROM settings WHERE key = 'wa_number'`);
-    await client.query('COMMIT');
 
     const { per_delivery, ...publicTotals } = totals;
     return {
@@ -175,12 +170,7 @@ async function createOrder(body) {
       )),
       created_at: orderRes.rows[0].created_at,
     };
-  } catch (err) {
-    await client.query('ROLLBACK').catch((e) => { broken = e; });
-    throw err;
-  } finally {
-    client.release(broken);
-  }
+  });
 }
 
 router.post(

@@ -4,6 +4,8 @@
 // bersamaan tidak menerbitkan dua invoice dan revisi tidak bentrok (invoiceNumber.js mensyaratkan ini).
 const express = require('express');
 const pool = require('../../db/pool');
+const { MAX_INT } = require('../../utils/limits');
+const { notFound } = require('../../utils/notFound');
 const { requireAdmin } = require('../../middleware/auth');
 const { httpError } = require('../../middleware/errorHandler');
 const { FRONTEND } = require('../../middleware/origin');
@@ -14,7 +16,7 @@ const { withOrder } = require('./orders'); // transaksi + detail yang sama denga
 const router = express.Router();
 
 // id di luar batas INTEGER Postgres = pasti tidak ada (tanpa ini query gagal jadi 500)
-router.param('id', (req, res, next, id) => (Number(id) > 2147483647 ? next(httpError(404, 'NOT_FOUND', 'Pesanan tidak ditemukan')) : next()));
+router.param('id', (req, res, next, id) => (Number(id) > MAX_INT ? next(notFound('Pesanan')) : next()));
 
 function requireConfirmed(order) {
   if (order.status === 'menunggu_konfirmasi') {

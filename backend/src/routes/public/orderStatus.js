@@ -2,13 +2,12 @@
 const express = require('express');
 const pool = require('../../db/pool');
 const rateLimit = require('../../middleware/rateLimit');
-const { httpError } = require('../../middleware/errorHandler');
 const { loadDetail } = require('../admin/orders');
 const { KEYS, rowsToSettings } = require('../../services/settings');
 const { waLink, pesanWa } = require('../../services/waLink');
+const { notFound } = require('../../utils/notFound');
 
 const router = express.Router();
-const notFound = () => httpError(404, 'NOT_FOUND', 'Pesanan tidak ditemukan');
 
 // Detail admin -> tampilan publik: tanpa nama, nomor HP, alamat, label MooLabel, pembayaran, dan riwayat admin.
 // review: baris tabel reviews pesanan ini (atau undefined).
@@ -42,9 +41,9 @@ function toPublic(d, settings, review) {
 router.get('/orders/status/:token', rateLimit({ name: 'order_status', max: 300, windowMs: 10 * 60 * 1000 }) /* satu IP bisa dipakai banyak pelanggan (Wi-Fi kampus) */, async (req, res, next) => {
   try {
     const token = req.params.token;
-    if (!/^[A-Za-z0-9_-]{32,64}$/.test(token)) throw notFound(); // bentuk salah: tidak perlu ke database
+    if (!/^[A-Za-z0-9_-]{32,64}$/.test(token)) throw notFound('Pesanan'); // bentuk salah: tidak perlu ke database
     const { rows } = await pool.query('SELECT id FROM orders WHERE public_token = $1', [token]);
-    if (!rows[0]) throw notFound();
+    if (!rows[0]) throw notFound('Pesanan');
     const detail = await loadDetail(pool, rows[0].id);
     const settings = await pool.query('SELECT key, value FROM settings WHERE key = ANY($1::text[])', [KEYS]);
     const review = await pool.query('SELECT token, token_expires_at, rating FROM reviews WHERE order_id = $1', [rows[0].id]);

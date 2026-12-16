@@ -2,8 +2,9 @@
 // Tidak ada kolom penanda di chat_logs: keluhan dikenali dari balasan bot.
 const express = require('express');
 const pool = require('../../db/pool');
+const { MAX_INT } = require('../../utils/limits');
+const { notFound } = require('../../utils/notFound');
 const { requireAdmin } = require('../../middleware/auth');
-const { httpError } = require('../../middleware/errorHandler');
 
 const router = express.Router();
 router.use(requireAdmin);
@@ -27,10 +28,10 @@ router.delete('/:id(\\d+)', async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     // Syarat awalan ikut di DELETE supaya chat biasa tidak bisa dihapus lewat endpoint ini
-    const { rowCount } = id > 2147483647 ? { rowCount: 0 } : await pool.query(
+    const { rowCount } = id > MAX_INT ? { rowCount: 0 } : await pool.query(
       'DELETE FROM chat_logs WHERE id = $1 AND starts_with(bot_reply, $2)', [id, AWALAN_KELUHAN]
     );
-    if (!rowCount) throw httpError(404, 'NOT_FOUND', 'Keluhan tidak ditemukan');
+    if (!rowCount) throw notFound('Keluhan');
     res.status(204).end();
   } catch (err) {
     next(err);

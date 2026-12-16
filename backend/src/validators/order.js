@@ -1,4 +1,5 @@
 const Joi = require('joi');
+const { MAX_INT } = require('../utils/limits');
 const { isValidDate, tomorrowJakarta } = require('../utils/date');
 
 const messages = require('./messages');
@@ -41,14 +42,14 @@ const publicOrderCreate = Joi.object({
     .max(20)
     .items(
       Joi.object({
-        menu_id: Joi.number().integer().positive().max(2147483647).required().label('Menu'),
+        menu_id: Joi.number().integer().positive().max(MAX_INT).required().label('Menu'),
         qty: Joi.number().integer().min(1).max(50).required().label('Jumlah porsi').messages({
           'number.base': qtyMessage,
           'number.integer': qtyMessage,
           'number.min': qtyMessage,
           'number.max': qtyMessage,
         }),
-        option_ids: Joi.array().items(Joi.number().integer().positive().max(2147483647)).max(5).default([]).label('Opsi'), // 5 = jumlah option_group
+        option_ids: Joi.array().items(Joi.number().integer().positive().max(MAX_INT)).max(5).default([]).label('Opsi'), // 5 = jumlah option_group
         note: Joi.string().trim().max(500).allow('').label('Catatan'),
       })
     )

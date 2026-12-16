@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../../db/pool');
 const validate = require('../../middleware/validate');
 const { requireAdmin } = require('../../middleware/auth');
+const { notFound } = require('../../utils/notFound');
 const { httpError } = require('../../middleware/errorHandler');
 const { menuCreate, menuUpdate, optionCreate, optionUpdate } = require('../../validators/menu');
 
@@ -12,7 +13,6 @@ router.use(requireAdmin);
 
 const MENU_COLUMNS = 'id, name, description, price, photo_url, is_available, is_core';
 const OPTION_COLUMNS = 'id, menu_id, option_group, name, extra_price';
-const notFound = () => httpError(404, 'NOT_FOUND', 'Data tidak ditemukan');
 
 // Id di path harus bilangan bulat positif; selain itu dianggap tidak ada (404).
 function parseId(value) {

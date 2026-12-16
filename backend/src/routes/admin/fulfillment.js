@@ -1,9 +1,10 @@
 // Dipasang di /admin; requireAdmin per route (sesi admin hanya dicek sekali).
 const express = require('express');
 const pool = require('../../db/pool');
+const { MAX_INT } = require('../../utils/limits');
+const { notFound } = require('../../utils/notFound');
 const validate = require('../../middleware/validate');
 const { requireAdmin } = require('../../middleware/auth');
-const { httpError } = require('../../middleware/errorHandler');
 const { payDeadline } = require('../../services/paymentDeadline');
 const { waLink, statusLink, pesanWa } = require('../../services/waLink');
 const { assertCanSendBill, assertCanDeliver, earlyScheduledDate, assertCanComplete } = require('../../services/fulfillmentRules');
@@ -13,13 +14,11 @@ const { withOrder, loadDetail } = require('./orders'); // transaksi + detail yan
 const { publicToken } = require('../../services/token');
 
 const router = express.Router();
-const MAX_INT = 2147483647;
 const rp = require('../../utils/rupiah');
 // "Jum, 4 Des 14.30 WIB" untuk batas bayar di pesan WA
 const jamWib = (d) => `${new Intl.DateTimeFormat('id-ID', {
   weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta',
 }).format(new Date(d))} WIB`;
-const notFound = (what) => httpError(404, 'NOT_FOUND', `${what} tidak ditemukan`);
 
 // Kirim Tagihan: catat waktu; bayar di muka memulai batas 4 jam. Status tidak berubah.
 router.post('/orders/:id(\\d+)/send-bill', requireAdmin, async (req, res, next) => {
